@@ -1,0 +1,239 @@
+.ve-chroma-section {
+  display: grid;
+  gap: 8px;
+}
+.ve-chroma-section .ve-section-heading {
+  margin-bottom: 0;
+}
+.ve-chroma-enable {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 3px 7px;
+  border: 1px solid #3a4154;
+  border-radius: 999px;
+  color: #c5c9d6;
+  background: #151a26;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ve-chroma-section .ve-chroma-enable > span {
+  display: inline;
+  color: inherit;
+  font-size: inherit;
+}
+.ve-chroma-section .ve-chroma-enable input[type="checkbox"] {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: none;
+  accent-color: #8274f4;
+  background: transparent;
+}
+.ve-chroma-controls {
+  display: grid;
+  gap: 6px;
+}
+.ve-chroma-controls.is-disabled {
+  opacity: 0.45;
+}
+.ve-chroma-color-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px 24px;
+  align-items: center;
+  gap: 5px;
+}
+.ve-chroma-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+.ve-chroma-presets button,
+.ve-chroma-pick,
+.ve-chroma-reset {
+  border: 1px solid #3a4154;
+  border-radius: 5px;
+  color: #d0d4e0;
+  background: #151a26;
+  cursor: pointer;
+}
+.ve-chroma-presets button {
+  min-height: 26px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+.ve-chroma-presets button[aria-pressed="true"] {
+  border-color: #8274f4;
+  color: #ddd8ff;
+  background: #262240;
+}
+.ve-chroma-color-row .custom-color-picker {
+  width: 24px;
+  min-width: 24px;
+}
+.ve-chroma-color-row .custom-color-picker-trigger {
+  width: 24px;
+  min-height: 24px;
+  border: 1px solid #3a4154;
+  border-radius: 5px;
+  background: #151a26;
+}
+.ve-chroma-color-row .custom-color-picker-trigger > span {
+  width: 14px;
+  height: 14px;
+}
+.ve-chroma-pick {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.ve-chroma-pick svg {
+  width: 12px;
+  height: 12px;
+}
+.ve-chroma-slider {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #9aa3b7;
+  font-size: 10px;
+}
+.ve-chroma-section .ve-chroma-slider > span {
+  display: block;
+  color: inherit;
+  font-size: inherit;
+}
+.ve-chroma-section .ve-chroma-slider input[type="range"] {
+  width: 100%;
+  height: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  accent-color: #8274f4;
+}
+.ve-chroma-slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #c5cad8;
+  font-size: 10px;
+}
+.ve-chroma-reset {
+  justify-self: end;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 10px;
+  background: transparent;
+}
+.ve-chroma-section button:disabled,
+.ve-chroma-section input:disabled {
+  cursor: not-allowed;
+}
+.ve-chroma-section button:focus-visible,
+.ve-chroma-section input:focus-visible {
+  outline: 2px solid #a69cff;
+  outline-offset: 2px;
+}
+.ve-chroma-compare {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  pointer-events: none;
+}
+.ve-chroma-compare > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ve-preview-panel header .ve-chroma-compare-modes {
+  display: inline-flex;
+  flex: none;
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid #4a456f;
+  border-radius: 5px;
+  background: #17142f;
+}
+.ve-preview-panel header .ve-chroma-compare-modes button {
+  min-width: 0;
+  width: auto;
+  height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  color: #cfc9ff;
+  background: transparent;
+  font-size: 10px;
+}
+.ve-preview-panel header .ve-chroma-compare-modes button[aria-pressed="true"] {
+  color: #16122c;
+  background: #c4bcff;
+}
+.ve-preview-panel header .ve-chroma-compare-status {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 120px;
+  overflow: hidden;
+  color: #a9a3d8;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ve-chroma-compare-handle {
+  position: absolute;
+  top: 50%;
+  left: var(--compare-percent, 50%);
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #8274f4;
+  box-shadow: 0 0 0 1px #8274f466;
+  pointer-events: none;
+}
+.ve-chroma-compare.is-before .ve-chroma-compare-handle,
+.ve-chroma-compare.is-after .ve-chroma-compare-handle,
+.ve-chroma-compare.is-before::after,
+.ve-chroma-compare.is-after::after,
+.ve-chroma-compare.is-before > input,
+.ve-chroma-compare.is-after > input {
+  display: none;
+}
+.ve-chroma-compare > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+.ve-chroma-compare::after {
+  content: "";
+  position: absolute;
+  left: var(--compare-percent, 50%);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #c4bcff;
+  pointer-events: none;
+}

@@ -1,0 +1,549 @@
+.ve-segment-backdrop {
+  z-index: 80;
+  padding: 28px;
+  align-items: center;
+}
+
+.ve-segment-dialog {
+  width: min(1180px, 96vw);
+  color: var(--text);
+  max-height: 92vh;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 32px 90px rgb(0 0 0 / 55%);
+}
+
+.ve-segment-dialog > header,
+.ve-segment-dialog > footer {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ve-segment-dialog > header > div,
+.ve-segment-dialog > header > div > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ve-segment-dialog h2,
+.ve-segment-dialog p {
+  margin: 0;
+}
+
+.ve-segment-dialog h2 {
+  color: var(--text-strong);
+  font-size: 18px;
+}
+
+.ve-segment-dialog header p,
+.ve-segment-dialog footer span {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.ve-segment-dialog header svg {
+  width: 20px;
+  color: var(--accent);
+}
+
+.ve-segment-dialog button,
+.ve-segment-dialog input,
+.ve-segment-choice summary {
+  min-height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.ve-segment-dialog button {
+  padding: 0 13px;
+}
+
+.ve-segment-dialog button:hover,
+.ve-segment-dialog button.active {
+  border-color: color-mix(in srgb, var(--accent) 72%, var(--border));
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface-soft));
+  color: var(--text-strong);
+}
+
+.ve-segment-dialog button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.ve-segment-dialog button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ve-segment-scope {
+  padding: 14px 22px 0;
+  display: flex;
+  gap: 8px;
+}
+
+.ve-segment-scope button {
+  min-width: 128px;
+  font-weight: 750;
+}
+
+.ve-segment-scope span {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  color: var(--faint);
+}
+
+.ve-segment-batch {
+  margin: 14px 22px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(116px, 1fr)) auto;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.ve-segment-batch > strong {
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.ve-segment-batch .apply {
+  white-space: nowrap;
+}
+
+.ve-segment-list {
+  min-height: 0;
+  flex-shrink: 0;
+  padding: 0 22px 16px;
+  display: grid;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.ve-segment-list article {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 32px 120px minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  background: var(--surface-soft);
+}
+
+.ve-segment-thumb {
+  position: relative;
+  height: 76px;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 10px;
+  background: #07080b;
+  color: var(--faint);
+}
+
+.ve-segment-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ve-segment-thumb > span {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgb(0 0 0 / 72%);
+  color: white;
+  font-size: 10px;
+}
+
+.ve-segment-main {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.ve-segment-main label {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.ve-segment-main input,
+.ve-segment-target > input {
+  width: 100%;
+  padding: 0 11px;
+  outline: none;
+}
+
+.ve-segment-main input:focus,
+.ve-segment-target > input:focus {
+  border-color: var(--accent);
+}
+
+.ve-segment-main > small {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.ve-segment-configs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(100px, 1fr));
+  gap: 7px;
+}
+
+.ve-segment-filename {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.ve-segment-filename svg {
+  grid-row: 1 / 3;
+  width: 17px;
+  color: var(--accent);
+}
+
+.ve-segment-filename small {
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.ve-segment-filename strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ve-segment-target {
+  margin: 0 22px 16px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.ve-target-modes,
+.ve-target-projects {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+}
+
+.ve-target-projects button {
+  white-space: nowrap;
+}
+
+.ve-target-projects span,
+.ve-segment-error {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.ve-segment-error {
+  margin: -8px 22px 12px;
+  color: var(--danger);
+}
+
+.ve-segment-progress {
+  margin: -2px 22px 14px;
+  padding: 12px;
+  display: grid;
+  gap: 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-soft));
+}
+
+.ve-segment-progress-heading {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.ve-segment-progress-heading > svg {
+  width: 18px;
+  color: var(--accent);
+}
+
+.ve-segment-progress-heading > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.ve-segment-progress-heading small {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ve-segment-progress-heading b {
+  font-size: 13px;
+}
+
+.ve-segment-progress-bar {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-hover);
+}
+
+.ve-segment-progress-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 220ms ease;
+}
+
+.ve-segment-progress-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ve-segment-progress-items span {
+  padding: 4px 7px;
+  display: inline-flex;
+  gap: 5px;
+  border-radius: 6px;
+  background: var(--surface-hover);
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.ve-segment-progress-items em {
+  max-width: 150px;
+  overflow: hidden;
+  color: var(--text);
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ve-segment-dialog > footer {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  justify-content: flex-end;
+}
+
+.ve-segment-dialog > footer span {
+  margin-right: auto;
+}
+
+@media (max-width: 900px) {
+  .ve-segment-batch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ve-segment-list article {
+    grid-template-columns: 32px 100px minmax(0, 1fr);
+  }
+
+  .ve-segment-filename {
+    grid-column: 3;
+  }
+
+  .ve-segment-configs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ve-segment-body {
+  min-height: 0;
+  overflow: auto;
+}
+.ve-segment-scope {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ve-segment-dialog .ve-segment-check {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+}
+.ve-segment-check svg {
+  width: 18px;
+  height: 18px;
+}
+.ve-segment-check[aria-checked="true"],
+.ve-segment-import-toggle[aria-checked="true"] .ve-segment-check {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.ve-segment-list article[data-selected="false"] {
+  background: var(--bg);
+  border-color: var(--border);
+}
+.ve-segment-import {
+  margin: 0 22px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.ve-segment-import-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ve-segment-import small {
+  color: var(--faint);
+}
+.ve-segment-dialog :is(button, input):focus-visible,
+.ve-segment-downloads button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ve-segment-downloads {
+  min-width: 0;
+}
+.ve-segment-body > .ve-segment-downloads {
+  margin: 0 22px 16px;
+}
+.ve-segment-downloads > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ve-segment-downloads ul {
+  max-height: 220px;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+.ve-segment-downloads li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+.ve-segment-downloads li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ve-segment-downloads li button {
+  flex-shrink: 0;
+}
+.ve-segment-downloads p {
+  color: var(--danger);
+}
+@media (max-width: 600px) {
+  .ve-segment-backdrop {
+    padding: 8px;
+  }
+  .ve-segment-dialog {
+    width: 100%;
+    max-height: calc(var(--visible-height, 100dvh) - 16px);
+  }
+  .ve-segment-dialog > header > div {
+    align-items: flex-start;
+  }
+  .ve-segment-dialog > header > div > div {
+    display: block;
+  }
+  .ve-segment-scope button {
+    min-width: 0;
+  }
+  .ve-segment-list article {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .ve-segment-thumb {
+    width: 120px;
+  }
+  .ve-segment-main,
+  .ve-segment-filename {
+    grid-column: 1 / -1;
+  }
+  .ve-segment-main input {
+    min-width: 0;
+  }
+  .ve-segment-target {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ve-segment-dialog > footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ve-segment-dialog > footer > span {
+    width: 100%;
+  }
+}
+
+.ve-segment-downloads button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--surface-soft);
+}
+.ve-segment-downloads button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ve-segment-dialog .custom-select {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .ve-segment-batch > strong,
+  .ve-segment-batch > .apply {
+    grid-column: 1 / -1;
+  }
+}
+
+.ve-segment-downloads button svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}

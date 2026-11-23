@@ -1,0 +1,6 @@
+{
+  "tests/apps/video_editor/test_video_editing_ports.py": {
+    "sha256": "bc4fc0095b67c628173cd172b494c9516e6ef0c75fcdebf4f708c25281e566a1",
+    "adaptation": "owned namespace only"
+  }
+}

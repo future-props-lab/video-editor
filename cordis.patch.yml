@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-video-editor
+      name: "@dsh-plugin-fpl/dsh-video-editor"
+      config:
+        endpoint: http://127.0.0.1:9361

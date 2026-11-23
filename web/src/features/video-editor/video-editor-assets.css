@@ -1,0 +1,659 @@
+.ve-assets-panel {
+  container-type: inline-size;
+}
+.ve-assets-panel > header > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ve-assets-panel > header button {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #a99fff;
+  background: transparent;
+}
+.ve-assets-panel > header button:hover:not(:disabled),
+.ve-assets-panel > header button:focus-visible {
+  border-color: #4b456f;
+  background: #27243c;
+}
+.ve-assets-panel > header button svg {
+  width: 16px;
+}
+.ve-assets-panel > header button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 6px;
+  border: 1px solid #505975;
+  border-radius: 4px;
+  background: #202636;
+  color: #e8ebf4;
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 80ms ease,
+    visibility 80ms ease;
+}
+.ve-assets-panel > header button:hover::after,
+.ve-assets-panel > header button:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+.ve-asset-group {
+  margin-bottom: 8px;
+  border: 1px solid #292f3f;
+  border-radius: 7px;
+  background: #151a25;
+}
+.ve-asset-folder-row {
+  min-height: 34px;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 3px 2px 6px;
+  border-radius: 6px;
+  color: #c5c9d5;
+}
+.ve-asset-folder-row:hover,
+.ve-asset-folder-row:focus-within {
+  background: #202636;
+}
+.ve-folder-drag {
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: #9388f7;
+  cursor: grab;
+}
+.ve-folder-drag:active {
+  cursor: grabbing;
+}
+.ve-folder-drag svg {
+  width: 15px;
+}
+.ve-folder-toggle,
+.ve-root-assets-toggle {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 3px;
+  text-align: left;
+  border: 0;
+  background: transparent;
+}
+.ve-folder-toggle svg,
+.ve-root-assets-toggle svg {
+  width: 12px;
+  color: #7f879b;
+}
+.ve-folder-toggle strong,
+.ve-root-assets-toggle strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.ve-folder-toggle small,
+.ve-root-assets-toggle small {
+  min-width: 18px;
+  color: #7f879b;
+  text-align: center;
+  font-size: 10px;
+}
+.ve-folder-controls {
+  display: flex;
+}
+.ve-folder-controls button {
+  width: 21px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: #979fb2;
+  background: transparent;
+}
+.ve-folder-controls button:hover:not(:disabled),
+.ve-folder-controls button:focus-visible {
+  color: #c7c0ff;
+  background: #34394d;
+}
+.ve-folder-controls button:last-child {
+  color: #c8848b;
+}
+.ve-folder-controls svg {
+  width: 12px;
+}
+.ve-folder-assets {
+  min-height: 28px;
+  padding: 0 4px 4px;
+}
+.ve-folder-assets > p {
+  margin: 0;
+  padding: 8px;
+  border: 1px dashed #303748;
+  border-radius: 5px;
+  color: #666f84;
+  text-align: center;
+  font-size: 10px;
+}
+.ve-root-assets {
+  border-style: dashed;
+  background: #111620;
+}
+.ve-root-assets-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: 4px;
+}
+.ve-root-assets-toggle {
+  width: auto;
+  min-height: 34px;
+  padding: 5px 4px;
+}
+.ve-asset-wrap {
+  margin-top: 3px;
+}
+.ve-asset-wrap:first-child {
+  margin-top: 0;
+}
+.ve-asset-wrap .ve-asset {
+  margin-bottom: 0;
+}
+.ve-asset-wrap.is-previewing .ve-asset {
+  outline: 1px solid #6ea8ff;
+  outline-offset: -1px;
+  background: #243044;
+}
+.ve-asset-controls .ve-asset-rename {
+  width: auto;
+  min-width: 56px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 5px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.ve-asset-wrap[draggable="true"] {
+  cursor: grab;
+}
+.ve-asset-wrap[draggable="true"]:active {
+  cursor: grabbing;
+}
+.ve-asset-organize-menu {
+  display: grid;
+  gap: 3px;
+  margin-top: 2px;
+  padding: 6px;
+  border: 1px solid #3b4257;
+  border-radius: 6px;
+  color: #e8ebf4;
+  background: #202635;
+  box-shadow: 0 10px 25px rgb(0 0 0 / 24%);
+}
+.ve-asset-organize-menu > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.ve-asset-organize-menu > strong {
+  padding: 4px 5px 1px;
+  color: #848da2;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+.ve-asset-organize-menu button {
+  min-height: 27px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  color: #e8ebf4;
+  background: transparent;
+  font-size: 10px;
+}
+.ve-asset-organize-menu button:hover:not(:disabled),
+.ve-asset-organize-menu button:focus-visible {
+  background: #343a4e;
+}
+.ve-asset-organize-menu button:disabled {
+  opacity: 0.42;
+}
+.ve-asset-organize-menu svg {
+  width: 12px;
+}
+.ve-folder-name-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 27px 27px;
+  gap: 4px;
+  margin-bottom: 7px;
+  padding: 5px;
+  border: 1px solid #50478b;
+  border-radius: 7px;
+  background: #1c2130;
+}
+.ve-folder-name-form input {
+  min-width: 0;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid #41485c;
+  border-radius: 5px;
+  outline: 0;
+  color: #f0f1f6;
+  background: #10141e;
+}
+.ve-folder-name-form input:focus {
+  border-color: #7669ef;
+}
+.ve-folder-name-form button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: #a99fff;
+  background: #30364a;
+}
+.ve-folder-name-form button svg {
+  width: 13px;
+}
+.ve-folder-name-form small {
+  grid-column: 1 / -1;
+  color: #ff9ea6;
+  font-size: 10px;
+}
+
+.ve-upload-feedback {
+  padding: 0 12px 8px;
+  color: #b8bfd1;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.ve-upload-feedback p {
+  margin: 0;
+}
+.ve-upload-feedback ul {
+  max-height: 120px;
+  overflow-y: auto;
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: #ff9ea6;
+}
+.ve-folder-quick-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1px;
+  align-items: center;
+}
+.ve-asset-add-wrap {
+  position: relative;
+}
+.ve-folder-quick-actions > button,
+.ve-folder-controls button,
+.ve-asset-add-wrap > button {
+  position: relative;
+}
+.ve-folder-quick-actions > button,
+.ve-asset-add-wrap > button {
+  width: 21px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: #c9c3ff;
+  background: transparent;
+  cursor: pointer;
+}
+.ve-folder-quick-actions > button:hover:not(:disabled),
+.ve-folder-quick-actions > button:focus-visible,
+.ve-asset-add-wrap > button:hover:not(:disabled),
+.ve-asset-add-wrap > button:focus-visible {
+  color: #e4e0ff;
+  background: #34394d;
+}
+.ve-folder-quick-actions > button[aria-pressed="true"] {
+  color: #d4ceff;
+  background: #2f2a48;
+}
+.ve-folder-quick-actions > button svg,
+.ve-asset-add-wrap > button svg {
+  width: 12px;
+  height: 12px;
+}
+.ve-asset-add-menu {
+  z-index: 40;
+  display: grid;
+  gap: 2px;
+  min-width: 160px;
+  width: max-content;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #505975;
+  border-radius: 6px;
+  /* Author color must beat UA [popover] { color: CanvasText } (black on light OS). */
+  color: #e8ebf4;
+  background: #202636;
+  box-shadow: 0 8px 22px #0008;
+  overflow: auto;
+}
+.ve-asset-add-menu button {
+  width: auto;
+  height: auto;
+  min-width: 100%;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  white-space: nowrap;
+  color: #e8ebf4;
+  background: transparent;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.ve-asset-add-menu button:hover,
+.ve-asset-add-menu button:focus-visible {
+  background: #343a4e;
+}
+.ve-asset-add-menu button::after {
+  content: none;
+  display: none;
+}
+.ve-asset-add-menu svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: #c9c3ff;
+}
+.ve-folder-quick-actions > button::after,
+.ve-folder-controls button::after,
+.ve-asset-add-wrap > button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 6px;
+  border: 1px solid #505975;
+  border-radius: 4px;
+  background: #202636;
+  color: #e8ebf4;
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 80ms ease,
+    visibility 80ms ease;
+}
+.ve-folder-controls button:last-child::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.ve-folder-quick-actions > button:hover::after,
+.ve-folder-quick-actions > button:focus-visible::after,
+.ve-folder-controls button:hover::after,
+.ve-folder-controls button:focus-visible::after,
+.ve-asset-add-wrap > button:hover::after,
+.ve-asset-add-wrap > button:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+.ve-asset-add-wrap:has(.ve-asset-add-menu) > button::after {
+  opacity: 0;
+  visibility: hidden;
+}
+.ve-import-preview {
+  width: 44px;
+  height: 32px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #121722;
+}
+.ve-import-preview-fallback {
+  display: grid;
+  place-items: center;
+  color: #9aa3bb;
+}
+.ve-import-preview-fallback svg {
+  width: 16px;
+  height: 16px;
+}
+.ve-import-empty {
+  margin: 12px 0;
+  color: #848da2;
+  font-size: 12px;
+  text-align: center;
+}
+.ve-asset-check {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 0 0 6px;
+  cursor: pointer;
+}
+.ve-asset-check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #8274f4;
+}
+.ve-batch-selection-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 6px 4px;
+  color: #bfc5d3;
+  font-size: 10px;
+}
+.ve-batch-selection-head button {
+  border: 0;
+  background: transparent;
+  color: #aca3ff;
+  font-size: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ve-batch-toolbar {
+  position: relative;
+  padding: 6px;
+  border-top: 1px solid #384055;
+  background: #191e2b;
+}
+.ve-batch-toolbar > div:first-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ve-batch-toolbar button,
+.ve-upload-retry {
+  border: 1px solid #444b61;
+  border-radius: 5px;
+  padding: 5px 7px;
+  color: #d8dce8;
+  background: #252a3a;
+  cursor: pointer;
+  font-size: 11px;
+}
+.ve-batch-toolbar button.danger {
+  color: #f5a2ad;
+  border-color: #8f434d;
+}
+.ve-batch-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ve-batch-toolbar p,
+.ve-batch-message {
+  margin: 0 0 6px;
+  padding: 5px;
+  color: #f1cba5;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.ve-asset-chroma-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 48%);
+}
+.ve-asset-chroma-dialog-card {
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(90vh, 720px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #3a4156;
+  border-radius: 14px;
+  background: #171b27;
+  color: #e8ebf5;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 35%);
+}
+.ve-asset-chroma-dialog-card header {
+  margin-bottom: 12px;
+}
+.ve-asset-chroma-dialog-card header strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+.ve-asset-chroma-dialog-card header p {
+  margin: 0;
+  color: #9aa3ba;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ve-asset-chroma-dialog-card .ve-batch-mode-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0;
+}
+.ve-asset-chroma-dialog-card .ve-batch-mode-options button {
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 1px solid #33394a;
+  border-radius: 8px;
+  color: #b8bfd2;
+  background: #181d2a;
+  font-size: 11px;
+}
+.ve-asset-chroma-dialog-card
+  .ve-batch-mode-options
+  button[aria-pressed="true"] {
+  border-color: #6258bc;
+  color: #dedaff;
+  background: #24263c;
+}
+.ve-asset-chroma-dialog-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.ve-asset-chroma-dialog-card footer button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #3a4156;
+  border-radius: 8px;
+  color: #d7dcee;
+  background: #222836;
+  font-size: 12px;
+}
+.ve-asset-chroma-dialog-card footer button.primary {
+  border-color: #6258bc;
+  background: #3a3480;
+}
+.ve-batch-move-menu {
+  display: grid;
+  gap: 3px;
+  position: absolute;
+  bottom: 100%;
+  left: 7px;
+  min-width: 150px;
+  padding: 6px;
+  border: 1px solid #505975;
+  border-radius: 6px;
+  background: #202636;
+  box-shadow: 0 8px 22px #0008;
+  z-index: 5;
+}
+.ve-folder-quick-actions > button:focus-visible,
+.ve-asset-add-wrap > button:focus-visible,
+.ve-asset-add-menu button:focus-visible,
+.ve-batch-toolbar button:focus-visible,
+.ve-batch-selection-head button:focus-visible {
+  outline: 2px solid #a69cff;
+  outline-offset: 2px;
+}
+.ve-asset-download-error {
+  margin: 4px 6px;
+  color: var(--danger);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ve-asset-download-pending {
+    animation: none;
+  }
+}
+@container (max-width: 240px) {
+  .ve-asset-controls .ve-asset-rename {
+    width: 22px;
+    min-width: 22px;
+    padding: 0;
+  }
+  .ve-asset-rename span {
+    display: none;
+  }
+}
+
+@container (max-width: 220px) {
+  .ve-asset {
+    flex-wrap: wrap;
+  }
+  .ve-asset-main {
+    flex-basis: calc(100% - 24px);
+  }
+  .ve-asset-controls {
+    margin-left: auto;
+    padding-bottom: 3px;
+  }
+}

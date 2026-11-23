@@ -1,0 +1,86 @@
+.video-editor-brand > span {
+  color: var(--accent);
+}
+
+.video-editor-brand svg {
+  width: 24px;
+}
+
+.ve-projects {
+  max-width: 1360px;
+}
+
+.ve-projects .workshop-project-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 18px;
+}
+
+.ve-projects .workshop-project-card {
+  overflow: hidden;
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+}
+
+.ve-projects .workshop-project-card:hover {
+  border-color: var(--accent-line);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.ve-projects .workshop-project-cover.video {
+  color: var(--accent);
+  background:
+    radial-gradient(
+      circle at 18% 18%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 36%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent-soft) 78%, var(--surface)),
+      var(--surface-soft)
+    );
+}
+
+.ve-projects .workshop-project-cover.video .workshop-project-cover-label {
+  align-items: center;
+  text-align: center;
+}
+
+.ve-projects
+  .workshop-project-cover.video
+  .workshop-project-cover-label
+  strong {
+  color: var(--text-strong);
+}
+
+.ve-projects .workshop-project-cover.video .workshop-project-cover-label small {
+  color: var(--muted);
+}
+
+.ve-projects .workshop-project-actions button {
+  border-color: var(--border);
+}
+
+.ve-projects .workshop-project-actions button:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ve-projects .workshop-project-actions button.danger:hover {
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@media (max-width: 1080px) {
+  .ve-projects .workshop-project-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ve-projects .workshop-project-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  }
+}

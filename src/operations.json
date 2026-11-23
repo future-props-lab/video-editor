@@ -1,0 +1,260 @@
+[
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/import-sources",
+    "operation_id": "import_sources_v1_video_editor_import_sources_get"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects",
+    "operation_id": "list_projects_v1_video_editor_projects_get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects",
+    "operation_id": "create_project_v1_video_editor_projects_post"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/snapshot-imports",
+    "operation_id": "import_project_snapshot_v1_video_editor_projects_snapshot_imports_post"
+  },
+  {
+    "service": "video",
+    "method": "DELETE",
+    "path": "/v1/video-editor/projects/{project_id}",
+    "operation_id": "delete_project_v1_video_editor_projects__project_id__delete"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}",
+    "operation_id": "get_project_v1_video_editor_projects__project_id__get"
+  },
+  {
+    "service": "video",
+    "method": "PATCH",
+    "path": "/v1/video-editor/projects/{project_id}",
+    "operation_id": "patch_project_v1_video_editor_projects__project_id__patch"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/asset-bakes/{task_id}",
+    "operation_id": "get_asset_bake_v1_video_editor_projects__project_id__asset_bakes__task_id__get"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/assets",
+    "operation_id": "list_assets_v1_video_editor_projects__project_id__assets_get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/assets",
+    "operation_id": "upload_asset_v1_video_editor_projects__project_id__assets_post"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/assets/import",
+    "operation_id": "import_assets_v1_video_editor_projects__project_id__assets_import_post"
+  },
+  {
+    "service": "video",
+    "method": "DELETE",
+    "path": "/v1/video-editor/projects/{project_id}/assets/{asset_id}",
+    "operation_id": "delete_asset_v1_video_editor_projects__project_id__assets__asset_id__delete"
+  },
+  {
+    "service": "video",
+    "method": "PATCH",
+    "path": "/v1/video-editor/projects/{project_id}/assets/{asset_id}",
+    "operation_id": "patch_asset_v1_video_editor_projects__project_id__assets__asset_id__patch"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/assets/{asset_id}/bakes",
+    "operation_id": "create_asset_bake_v1_video_editor_projects__project_id__assets__asset_id__bakes_post"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/assets/{asset_id}/proxy/retry",
+    "operation_id": "retry_proxy_v1_video_editor_projects__project_id__assets__asset_id__proxy_retry_post"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/assets/{asset_id}/{variant}",
+    "operation_id": "asset_variant_v1_video_editor_projects__project_id__assets__asset_id___variant__get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/audio-seams/candidates",
+    "operation_id": "audio_seam_candidates_v1_video_editor_projects__project_id__audio_seams_candidates_post"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/clip-merges",
+    "operation_id": "list_clip_merges_v1_video_editor_projects__project_id__clip_merges_get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/clip-merges",
+    "operation_id": "create_clip_merge_v1_video_editor_projects__project_id__clip_merges_post"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/clip-merges/{task_id}",
+    "operation_id": "get_clip_merge_v1_video_editor_projects__project_id__clip_merges__task_id__get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/clip-merges/{task_id}/cancel",
+    "operation_id": "cancel_clip_merge_v1_video_editor_projects__project_id__clip_merges__task_id__cancel_post"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/open-folder",
+    "operation_id": "reveal_project_folder_v1_video_editor_projects__project_id__open_folder_post"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/preview/frame",
+    "operation_id": "exact_frame_v1_video_editor_projects__project_id__preview_frame_get"
+  },
+  {
+    "service": "video",
+    "method": "DELETE",
+    "path": "/v1/video-editor/projects/{project_id}/preview/renders",
+    "operation_id": "clear_previews_v1_video_editor_projects__project_id__preview_renders_delete"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/preview/renders",
+    "operation_id": "list_previews_v1_video_editor_projects__project_id__preview_renders_get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/preview/renders",
+    "operation_id": "create_preview_v1_video_editor_projects__project_id__preview_renders_post"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/preview/renders/{task_id}/cancel",
+    "operation_id": "cancel_preview_v1_video_editor_projects__project_id__preview_renders__task_id__cancel_post"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/preview/renders/{task_id}/media",
+    "operation_id": "preview_media_v1_video_editor_projects__project_id__preview_renders__task_id__media_get"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/renders",
+    "operation_id": "list_renders_v1_video_editor_projects__project_id__renders_get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders",
+    "operation_id": "create_render_v1_video_editor_projects__project_id__renders_post"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders/preflight",
+    "operation_id": "render_preflight_v1_video_editor_projects__project_id__renders_preflight_post"
+  },
+  {
+    "service": "video",
+    "method": "DELETE",
+    "path": "/v1/video-editor/projects/{project_id}/renders/{task_id}",
+    "operation_id": "delete_render_v1_video_editor_projects__project_id__renders__task_id__delete"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/renders/{task_id}",
+    "operation_id": "get_render_v1_video_editor_projects__project_id__renders__task_id__get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders/{task_id}/cancel",
+    "operation_id": "cancel_render_v1_video_editor_projects__project_id__renders__task_id__cancel_post"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/segment-exports",
+    "operation_id": "list_segment_exports_v1_video_editor_projects__project_id__segment_exports_get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/segment-exports",
+    "operation_id": "create_segment_export_v1_video_editor_projects__project_id__segment_exports_post"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/segment-exports/{task_id}",
+    "operation_id": "get_segment_export_v1_video_editor_projects__project_id__segment_exports__task_id__get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/segment-exports/{task_id}/cancel",
+    "operation_id": "cancel_segment_export_v1_video_editor_projects__project_id__segment_exports__task_id__cancel_post"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/segment-exports/{task_id}/download",
+    "operation_id": "download_segment_export_v1_video_editor_projects__project_id__segment_exports__task_id__download_get"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/snapshot",
+    "operation_id": "export_project_snapshot_v1_video_editor_projects__project_id__snapshot_get"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/text-clips/{clip_id}/layer",
+    "operation_id": "text_clip_layer_v1_video_editor_projects__project_id__text_clips__clip_id__layer_get"
+  },
+  {
+    "service": "video",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/timeline",
+    "operation_id": "get_timeline_v1_video_editor_projects__project_id__timeline_get"
+  },
+  {
+    "service": "video",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/timeline/operations",
+    "operation_id": "apply_timeline_operations_v1_video_editor_projects__project_id__timeline_operations_post"
+  }
+]
