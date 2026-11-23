@@ -115,7 +115,7 @@ export function apply(ctx, config = {}) {
           description: "确定性多轨剪辑、精确停帧与原生 FFmpeg 导出。",
           capabilities: ["视频", "多轨剪辑", "导出"],
           package_name: "@dsh-plugin-fpl/dsh-video-editor",
-          version: "0.1.0",
+          version: "0.2.0",
           icon: "film",
           ...(ready
             ? {
