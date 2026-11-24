@@ -1,0 +1,5512 @@
+[
+  {
+    "name": "fpl_video_list_projects",
+    "title": "列出剪辑项目",
+    "method": "GET",
+    "path": "/v1/video-editor/projects",
+    "requiresFfmpeg": false,
+    "description": "列出剪辑项目。返回所属服务的当前持久状态。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorProjectListOut",
+      "$defs": {
+        "VideoEditorProjectListOut": {
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorProjectOut"
+              },
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "title": "VideoEditorProjectListOut",
+          "type": "object"
+        },
+        "VideoEditorProjectOut": {
+          "properties": {
+            "createdAt": {
+              "title": "Createdat",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "preview": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ProjectPreview"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "sourceApplication": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourceapplication"
+            },
+            "sourceCompilerVersion": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourcecompilerversion"
+            },
+            "sourceProjectId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourceprojectid"
+            },
+            "sourceRevision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourcerevision"
+            },
+            "status": {
+              "enum": [
+                "draft",
+                "completed"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "updatedAt": {
+              "title": "Updatedat",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "status",
+            "revision",
+            "createdAt",
+            "updatedAt"
+          ],
+          "title": "VideoEditorProjectOut",
+          "type": "object"
+        },
+        "ProjectPreview": {
+          "properties": {
+            "cells": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/PreviewCell"
+                },
+                "type": "array"
+              },
+              "maxItems": 6,
+              "title": "Cells",
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "image",
+                "text",
+                "waveform",
+                "table",
+                "scene",
+                "empty"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "label": {
+              "default": "",
+              "maxLength": 160,
+              "title": "Label",
+              "type": "string"
+            },
+            "peaks": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 96,
+              "title": "Peaks",
+              "type": "array"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Id"
+            },
+            "source_revision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Revision"
+            },
+            "source_time": {
+              "default": 0,
+              "title": "Source Time",
+              "type": "integer"
+            },
+            "text": {
+              "default": "",
+              "maxLength": 400,
+              "title": "Text",
+              "type": "string"
+            },
+            "urls": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 4,
+              "title": "Urls",
+              "type": "array"
+            },
+            "version": {
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "version"
+          ],
+          "title": "ProjectPreview",
+          "type": "object"
+        },
+        "PreviewCell": {
+          "properties": {
+            "background": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Background"
+            },
+            "bold": {
+              "default": false,
+              "title": "Bold",
+              "type": "boolean"
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Color"
+            },
+            "text": {
+              "maxLength": 120,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "title": "PreviewCell",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_create_project",
+    "title": "创建剪辑项目",
+    "method": "POST",
+    "path": "/v1/video-editor/projects",
+    "requiresFfmpeg": false,
+    "description": "创建剪辑项目。编辑前读取当前版本，使用原请求 ID 核对未知结果；不自动重提付费任务。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/VideoEditorProjectCreateIn"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "VideoEditorProjectCreateIn": {
+          "properties": {
+            "title": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "title": "VideoEditorProjectCreateIn",
+          "type": "object"
+        }
+      }
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorProjectOut",
+      "$defs": {
+        "VideoEditorProjectOut": {
+          "properties": {
+            "createdAt": {
+              "title": "Createdat",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "preview": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ProjectPreview"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "sourceApplication": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourceapplication"
+            },
+            "sourceCompilerVersion": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourcecompilerversion"
+            },
+            "sourceProjectId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourceprojectid"
+            },
+            "sourceRevision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourcerevision"
+            },
+            "status": {
+              "enum": [
+                "draft",
+                "completed"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "updatedAt": {
+              "title": "Updatedat",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "status",
+            "revision",
+            "createdAt",
+            "updatedAt"
+          ],
+          "title": "VideoEditorProjectOut",
+          "type": "object"
+        },
+        "ProjectPreview": {
+          "properties": {
+            "cells": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/PreviewCell"
+                },
+                "type": "array"
+              },
+              "maxItems": 6,
+              "title": "Cells",
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "image",
+                "text",
+                "waveform",
+                "table",
+                "scene",
+                "empty"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "label": {
+              "default": "",
+              "maxLength": 160,
+              "title": "Label",
+              "type": "string"
+            },
+            "peaks": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 96,
+              "title": "Peaks",
+              "type": "array"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Id"
+            },
+            "source_revision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Revision"
+            },
+            "source_time": {
+              "default": 0,
+              "title": "Source Time",
+              "type": "integer"
+            },
+            "text": {
+              "default": "",
+              "maxLength": 400,
+              "title": "Text",
+              "type": "string"
+            },
+            "urls": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 4,
+              "title": "Urls",
+              "type": "array"
+            },
+            "version": {
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "version"
+          ],
+          "title": "ProjectPreview",
+          "type": "object"
+        },
+        "PreviewCell": {
+          "properties": {
+            "background": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Background"
+            },
+            "bold": {
+              "default": false,
+              "title": "Bold",
+              "type": "boolean"
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Color"
+            },
+            "text": {
+              "maxLength": 120,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "title": "PreviewCell",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_get_project",
+    "title": "读取剪辑项目",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}",
+    "requiresFfmpeg": false,
+    "description": "读取剪辑项目。返回所属服务的当前持久状态。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorProjectOut",
+      "$defs": {
+        "VideoEditorProjectOut": {
+          "properties": {
+            "createdAt": {
+              "title": "Createdat",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "preview": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ProjectPreview"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "sourceApplication": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourceapplication"
+            },
+            "sourceCompilerVersion": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourcecompilerversion"
+            },
+            "sourceProjectId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourceprojectid"
+            },
+            "sourceRevision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sourcerevision"
+            },
+            "status": {
+              "enum": [
+                "draft",
+                "completed"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "updatedAt": {
+              "title": "Updatedat",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "status",
+            "revision",
+            "createdAt",
+            "updatedAt"
+          ],
+          "title": "VideoEditorProjectOut",
+          "type": "object"
+        },
+        "ProjectPreview": {
+          "properties": {
+            "cells": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/PreviewCell"
+                },
+                "type": "array"
+              },
+              "maxItems": 6,
+              "title": "Cells",
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "image",
+                "text",
+                "waveform",
+                "table",
+                "scene",
+                "empty"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "label": {
+              "default": "",
+              "maxLength": 160,
+              "title": "Label",
+              "type": "string"
+            },
+            "peaks": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 96,
+              "title": "Peaks",
+              "type": "array"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Id"
+            },
+            "source_revision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Revision"
+            },
+            "source_time": {
+              "default": 0,
+              "title": "Source Time",
+              "type": "integer"
+            },
+            "text": {
+              "default": "",
+              "maxLength": 400,
+              "title": "Text",
+              "type": "string"
+            },
+            "urls": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 4,
+              "title": "Urls",
+              "type": "array"
+            },
+            "version": {
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "version"
+          ],
+          "title": "ProjectPreview",
+          "type": "object"
+        },
+        "PreviewCell": {
+          "properties": {
+            "background": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Background"
+            },
+            "bold": {
+              "default": false,
+              "title": "Bold",
+              "type": "boolean"
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Color"
+            },
+            "text": {
+              "maxLength": 120,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "title": "PreviewCell",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_import_media",
+    "title": "导入剪辑媒体",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/assets/import",
+    "requiresFfmpeg": false,
+    "description": "导入剪辑媒体。编辑前读取当前版本，使用原请求 ID 核对未知结果；不自动重提付费任务。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id"
+          ],
+          "additionalProperties": false
+        },
+        "body": {
+          "$ref": "#/$defs/VideoEditorAssetImportIn"
+        }
+      },
+      "required": [
+        "path",
+        "body"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "VideoEditorAssetImportIn": {
+          "properties": {
+            "assetIds": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "title": "Assetids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "assetIds"
+          ],
+          "title": "VideoEditorAssetImportIn",
+          "type": "object"
+        }
+      }
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorAssetListOut",
+      "$defs": {
+        "VideoEditorAssetListOut": {
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorAssetOut"
+              },
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "title": "VideoEditorAssetListOut",
+          "type": "object"
+        },
+        "VideoEditorAssetOut": {
+          "properties": {
+            "byteSize": {
+              "title": "Bytesize",
+              "type": "integer"
+            },
+            "createdAt": {
+              "title": "Createdat",
+              "type": "string"
+            },
+            "defaultEffects": {
+              "$ref": "#/$defs/VideoEditorDefaultEffects"
+            },
+            "displayName": {
+              "title": "Displayname",
+              "type": "string"
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "mediaKind": {
+              "title": "Mediakind",
+              "type": "string"
+            },
+            "mimeType": {
+              "title": "Mimetype",
+              "type": "string"
+            },
+            "originalFilename": {
+              "title": "Originalfilename",
+              "type": "string"
+            },
+            "probe": {
+              "additionalProperties": true,
+              "title": "Probe",
+              "type": "object"
+            },
+            "processingStatus": {
+              "title": "Processingstatus",
+              "type": "string"
+            },
+            "proxyUrl": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Proxyurl"
+            },
+            "revision": {
+              "default": 0,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "thumbnailUrl": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Thumbnailurl"
+            },
+            "waveformUrl": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Waveformurl"
+            }
+          },
+          "required": [
+            "id",
+            "displayName",
+            "originalFilename",
+            "mediaKind",
+            "mimeType",
+            "byteSize",
+            "processingStatus",
+            "createdAt"
+          ],
+          "title": "VideoEditorAssetOut",
+          "type": "object"
+        },
+        "VideoEditorDefaultEffects": {
+          "properties": {
+            "chromaKey": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorChromaKey"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "title": "VideoEditorDefaultEffects",
+          "type": "object"
+        },
+        "VideoEditorChromaKey": {
+          "properties": {
+            "color": {
+              "default": "#00ff00",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Color",
+              "type": "string"
+            },
+            "despill": {
+              "default": 30,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Despill",
+              "type": "number"
+            },
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "similarity": {
+              "default": 42,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Similarity",
+              "type": "number"
+            },
+            "softness": {
+              "default": 18,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Softness",
+              "type": "number"
+            }
+          },
+          "title": "VideoEditorChromaKey",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_get_timeline",
+    "title": "读取时间线",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/timeline",
+    "requiresFfmpeg": false,
+    "description": "读取时间线。返回所属服务的当前持久状态。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorTimelineOut",
+      "$defs": {
+        "VideoEditorTimelineOut": {
+          "properties": {
+            "document": {
+              "$ref": "#/$defs/VideoEditorTimelineDocument"
+            },
+            "projectId": {
+              "title": "Projectid",
+              "type": "string"
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "updatedAt": {
+              "title": "Updatedat",
+              "type": "string"
+            }
+          },
+          "required": [
+            "projectId",
+            "revision",
+            "document",
+            "updatedAt"
+          ],
+          "title": "VideoEditorTimelineOut",
+          "type": "object"
+        },
+        "VideoEditorTimelineDocument": {
+          "properties": {
+            "assetOrganization": {
+              "$ref": "#/$defs/VideoEditorAssetOrganization"
+            },
+            "schemaVersion": {
+              "const": "1.0",
+              "default": "1.0",
+              "title": "Schemaversion",
+              "type": "string"
+            },
+            "settings": {
+              "$ref": "#/$defs/VideoEditorProjectSettings"
+            },
+            "tracks": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorTrack"
+              },
+              "title": "Tracks",
+              "type": "array"
+            },
+            "transitions": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorTimelineTransition"
+              },
+              "title": "Transitions",
+              "type": "array"
+            }
+          },
+          "title": "VideoEditorTimelineDocument",
+          "type": "object"
+        },
+        "VideoEditorAssetOrganization": {
+          "properties": {
+            "folders": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorAssetFolder"
+              },
+              "maxItems": 100,
+              "title": "Folders",
+              "type": "array"
+            },
+            "rootAssetIds": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10000,
+              "title": "Rootassetids",
+              "type": "array"
+            }
+          },
+          "title": "VideoEditorAssetOrganization",
+          "type": "object"
+        },
+        "VideoEditorAssetFolder": {
+          "properties": {
+            "assetIds": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10000,
+              "title": "Assetids",
+              "type": "array"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "title": "VideoEditorAssetFolder",
+          "type": "object"
+        },
+        "VideoEditorProjectSettings": {
+          "properties": {
+            "backgroundColor": {
+              "default": "#000000",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Backgroundcolor",
+              "type": "string"
+            },
+            "fps": {
+              "default": 30,
+              "enum": [
+                30,
+                60
+              ],
+              "title": "Fps",
+              "type": "integer"
+            },
+            "height": {
+              "const": 1080,
+              "default": 1080,
+              "title": "Height",
+              "type": "integer"
+            },
+            "videoFitPolicyVersion": {
+              "anyOf": [
+                {
+                  "enum": [
+                    0,
+                    1
+                  ],
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Videofitpolicyversion"
+            },
+            "width": {
+              "const": 1920,
+              "default": 1920,
+              "title": "Width",
+              "type": "integer"
+            }
+          },
+          "title": "VideoEditorProjectSettings",
+          "type": "object"
+        },
+        "VideoEditorTrack": {
+          "properties": {
+            "clips": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorClip"
+              },
+              "title": "Clips",
+              "type": "array"
+            },
+            "hidden": {
+              "default": false,
+              "title": "Hidden",
+              "type": "boolean"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "visual",
+                "audio",
+                "mixed"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "locked": {
+              "default": false,
+              "title": "Locked",
+              "type": "boolean"
+            },
+            "muted": {
+              "default": false,
+              "title": "Muted",
+              "type": "boolean"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "order": {
+              "minimum": 0.0,
+              "title": "Order",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "name",
+            "order"
+          ],
+          "title": "VideoEditorTrack",
+          "type": "object"
+        },
+        "VideoEditorClip": {
+          "properties": {
+            "assetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assetid"
+            },
+            "chromaKey": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorChromaKey"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Color"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "fitMode": {
+              "default": "cover",
+              "enum": [
+                "native",
+                "cover",
+                "contain",
+                "height"
+              ],
+              "title": "Fitmode",
+              "type": "string"
+            },
+            "flipX": {
+              "default": false,
+              "title": "Flipx",
+              "type": "boolean"
+            },
+            "fontAssetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fontassetid"
+            },
+            "fontSize": {
+              "default": 72,
+              "maximum": 400.0,
+              "minimum": 8.0,
+              "title": "Fontsize",
+              "type": "integer"
+            },
+            "heightPercent": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 400.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Heightpercent"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "keyframes": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorKeyframe"
+              },
+              "maxItems": 1000,
+              "title": "Keyframes",
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "video",
+                "image",
+                "audio",
+                "text",
+                "color"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "linkGroupId": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linkgroupid"
+            },
+            "muted": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Muted"
+            },
+            "name": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "playbackRate": {
+              "anyOf": [
+                {
+                  "maximum": 4.0,
+                  "minimum": 0.25,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Playbackrate"
+            },
+            "sourceInUs": {
+              "default": 0,
+              "minimum": 0.0,
+              "title": "Sourceinus",
+              "type": "integer"
+            },
+            "sourceLoop": {
+              "default": false,
+              "title": "Sourceloop",
+              "type": "boolean"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "maxLength": 4000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Text"
+            },
+            "textColor": {
+              "default": "#ffffff",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Textcolor",
+              "type": "string"
+            },
+            "textMaxWidth": {
+              "anyOf": [
+                {
+                  "maximum": 1920.0,
+                  "minimum": 80.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Textmaxwidth"
+            },
+            "textStyle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTextStyle"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timedEffects": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorTimedEffect"
+              },
+              "maxItems": 100,
+              "title": "Timedeffects",
+              "type": "array"
+            },
+            "timelineStartUs": {
+              "minimum": 0.0,
+              "title": "Timelinestartus",
+              "type": "integer"
+            },
+            "trackId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Trackid",
+              "type": "string"
+            },
+            "transform": {
+              "$ref": "#/$defs/VideoEditorTransform"
+            },
+            "transitionIn": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTransition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "transitionOut": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTransition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "volume": {
+              "default": 1,
+              "maximum": 4.0,
+              "minimum": 0.0,
+              "title": "Volume",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "trackId",
+            "kind",
+            "name",
+            "timelineStartUs",
+            "durationUs"
+          ],
+          "title": "VideoEditorClip",
+          "type": "object"
+        },
+        "VideoEditorChromaKey": {
+          "properties": {
+            "color": {
+              "default": "#00ff00",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Color",
+              "type": "string"
+            },
+            "despill": {
+              "default": 30,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Despill",
+              "type": "number"
+            },
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "similarity": {
+              "default": 42,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Similarity",
+              "type": "number"
+            },
+            "softness": {
+              "default": 18,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Softness",
+              "type": "number"
+            }
+          },
+          "title": "VideoEditorChromaKey",
+          "type": "object"
+        },
+        "VideoEditorKeyframe": {
+          "properties": {
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "interpolation": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Interpolation",
+              "type": "string"
+            },
+            "property": {
+              "enum": [
+                "x",
+                "y",
+                "scaleX",
+                "scaleY",
+                "rotation",
+                "opacity",
+                "brightness",
+                "volume"
+              ],
+              "title": "Property",
+              "type": "string"
+            },
+            "timeUs": {
+              "minimum": 0.0,
+              "title": "Timeus",
+              "type": "integer"
+            },
+            "value": {
+              "title": "Value",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "property",
+            "timeUs",
+            "value"
+          ],
+          "title": "VideoEditorKeyframe",
+          "type": "object"
+        },
+        "VideoEditorTextStyle": {
+          "properties": {
+            "align": {
+              "default": "center",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "title": "Align",
+              "type": "string"
+            },
+            "backgroundColor": {
+              "default": "#000000",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Backgroundcolor",
+              "type": "string"
+            },
+            "backgroundOpacity": {
+              "default": 0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Backgroundopacity",
+              "type": "number"
+            },
+            "strokeColor": {
+              "default": "#000000",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Strokecolor",
+              "type": "string"
+            },
+            "strokeWidth": {
+              "default": 0,
+              "maximum": 20.0,
+              "minimum": 0.0,
+              "title": "Strokewidth",
+              "type": "integer"
+            }
+          },
+          "title": "VideoEditorTextStyle",
+          "type": "object"
+        },
+        "VideoEditorTimedEffect": {
+          "description": "A single-clip visual pulse, timed without splitting or resampling its source.",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "flash",
+                "whip-pan",
+                "light-leak",
+                "spin-blur",
+                "zoom",
+                "blur"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "progressEnd": {
+              "default": 1,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Progressend",
+              "type": "number"
+            },
+            "progressStart": {
+              "default": 0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Progressstart",
+              "type": "number"
+            },
+            "startUs": {
+              "minimum": 0.0,
+              "title": "Startus",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "startUs",
+            "durationUs"
+          ],
+          "title": "VideoEditorTimedEffect",
+          "type": "object"
+        },
+        "VideoEditorTransform": {
+          "properties": {
+            "anchor": {
+              "default": "center",
+              "enum": [
+                "center",
+                "topLeft",
+                "bottomCenter"
+              ],
+              "title": "Anchor",
+              "type": "string"
+            },
+            "brightness": {
+              "default": 1,
+              "maximum": 2.0,
+              "minimum": 0.0,
+              "title": "Brightness",
+              "type": "number"
+            },
+            "opacity": {
+              "default": 1,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Opacity",
+              "type": "number"
+            },
+            "rotation": {
+              "default": 0,
+              "maximum": 3600.0,
+              "minimum": -3600.0,
+              "title": "Rotation",
+              "type": "number"
+            },
+            "scaleX": {
+              "default": 1,
+              "maximum": 20.0,
+              "minimum": 0.01,
+              "title": "Scalex",
+              "type": "number"
+            },
+            "scaleY": {
+              "default": 1,
+              "maximum": 20.0,
+              "minimum": 0.01,
+              "title": "Scaley",
+              "type": "number"
+            },
+            "x": {
+              "default": 960,
+              "title": "X",
+              "type": "number"
+            },
+            "y": {
+              "default": 540,
+              "title": "Y",
+              "type": "number"
+            }
+          },
+          "title": "VideoEditorTransform",
+          "type": "object"
+        },
+        "VideoEditorTransition": {
+          "description": "Clip-local edge transition (fade / wipe / flash on a single clip).",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down",
+                "in",
+                "out"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "maximum": 10000000.0,
+              "minimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "cut",
+                "crossfade",
+                "fade-black",
+                "fade-white",
+                "wipe",
+                "wipe-left",
+                "wipe-right",
+                "zoom",
+                "blur",
+                "spin-blur",
+                "whip-pan",
+                "light-leak",
+                "flash",
+                "eyelid",
+                "page-curl",
+                "audio-crossfade"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "durationUs"
+          ],
+          "title": "VideoEditorTransition",
+          "type": "object"
+        },
+        "VideoEditorTimelineTransition": {
+          "description": "Seam transition between visual clips or overlapping audio clips.",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down",
+                "in",
+                "out"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "maximum": 10000000.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "fromClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Fromclipid",
+              "type": "string"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "crossfade",
+                "fade-black",
+                "fade-white",
+                "wipe",
+                "wipe-left",
+                "wipe-right",
+                "zoom",
+                "blur",
+                "spin-blur",
+                "whip-pan",
+                "light-leak",
+                "flash",
+                "eyelid",
+                "page-curl",
+                "audio-crossfade",
+                "audio-equal-power",
+                "audio-dip",
+                "audio-filter-sweep"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "placement": {
+              "const": "between",
+              "default": "between",
+              "title": "Placement",
+              "type": "string"
+            },
+            "toClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Toclipid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "durationUs",
+            "fromClipId",
+            "toClipId"
+          ],
+          "title": "VideoEditorTimelineTransition",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_edit_timeline",
+    "title": "提交时间线编辑",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/timeline/operations",
+    "requiresFfmpeg": false,
+    "description": "提交时间线编辑。编辑前读取当前版本，使用原请求 ID 核对未知结果；不自动重提付费任务。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id"
+          ],
+          "additionalProperties": false
+        },
+        "body": {
+          "$ref": "#/$defs/VideoEditorTimelineBatchIn"
+        }
+      },
+      "required": [
+        "path",
+        "body"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "VideoEditorTimelineBatchIn": {
+          "properties": {
+            "expectedRevision": {
+              "minimum": 0.0,
+              "title": "Expectedrevision",
+              "type": "integer"
+            },
+            "operations": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "addClip": "#/components/schemas/AddClipOperation",
+                    "addKeyframe": "#/components/schemas/KeyframeOperation",
+                    "addTrack": "#/components/schemas/AddTrackOperation",
+                    "addTransition": "#/components/schemas/AddTransitionOperation",
+                    "alignAudioSeam": "#/components/schemas/AlignAudioSeamOperation",
+                    "applyClipMerge": "#/components/schemas/ClipMergeOperation",
+                    "duplicateClip": "#/components/schemas/ClipIdOperation",
+                    "linkClips": "#/components/schemas/LinkClipsOperation",
+                    "moveClip": "#/components/schemas/MoveClipOperation",
+                    "removeClip": "#/components/schemas/ClipIdOperation",
+                    "removeKeyframe": "#/components/schemas/KeyframeOperation",
+                    "removeTrack": "#/components/schemas/RemoveTrackOperation",
+                    "removeTransition": "#/components/schemas/RemoveTransitionOperation",
+                    "reorderTrack": "#/components/schemas/ReorderTrackOperation",
+                    "restoreClipStates": "#/components/schemas/RestoreClipStatesOperation",
+                    "rippleDelete": "#/components/schemas/ClipIdOperation",
+                    "separateClip": "#/components/schemas/SeparateClipOperation",
+                    "setAssetOrganization": "#/components/schemas/SetAssetOrganizationOperation",
+                    "setAudioTransition": "#/components/schemas/SetAudioTransitionOperation",
+                    "setClipSpeed": "#/components/schemas/SetClipSpeedOperation",
+                    "setTransition": "#/components/schemas/SetTransitionOperation",
+                    "splitClip": "#/components/schemas/SplitClipOperation",
+                    "trimClip": "#/components/schemas/TrimClipOperation",
+                    "undoClipMerge": "#/components/schemas/ClipMergeOperation",
+                    "unlinkClips": "#/components/schemas/ClipIdOperation",
+                    "updateClip": "#/components/schemas/UpdateClipOperation",
+                    "updateKeyframe": "#/components/schemas/KeyframeOperation",
+                    "updateSettings": "#/components/schemas/UpdateSettingsOperation",
+                    "updateTrack": "#/components/schemas/UpdateTrackOperation",
+                    "updateTransition": "#/components/schemas/UpdateTransitionOperation"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/AddTrackOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/ClipMergeOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/UpdateSettingsOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/SetAssetOrganizationOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/UpdateTrackOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/RemoveTrackOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/ReorderTrackOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/AddClipOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/UpdateClipOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/ClipIdOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/MoveClipOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/TrimClipOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/SplitClipOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/SetClipSpeedOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/AlignAudioSeamOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/SetAudioTransitionOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/RestoreClipStatesOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/LinkClipsOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/SeparateClipOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/KeyframeOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/SetTransitionOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/AddTransitionOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/UpdateTransitionOperation"
+                  },
+                  {
+                    "$ref": "#/$defs/RemoveTransitionOperation"
+                  }
+                ]
+              },
+              "maxItems": 200,
+              "minItems": 1,
+              "title": "Operations",
+              "type": "array"
+            },
+            "requestId": {
+              "maxLength": 64,
+              "minLength": 8,
+              "title": "Requestid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "expectedRevision",
+            "requestId",
+            "operations"
+          ],
+          "title": "VideoEditorTimelineBatchIn",
+          "type": "object"
+        },
+        "AddTrackOperation": {
+          "properties": {
+            "track": {
+              "$ref": "#/$defs/VideoEditorTrack"
+            },
+            "type": {
+              "const": "addTrack",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "track"
+          ],
+          "title": "AddTrackOperation",
+          "type": "object"
+        },
+        "VideoEditorTrack": {
+          "properties": {
+            "clips": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorClip"
+              },
+              "title": "Clips",
+              "type": "array"
+            },
+            "hidden": {
+              "default": false,
+              "title": "Hidden",
+              "type": "boolean"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "visual",
+                "audio",
+                "mixed"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "locked": {
+              "default": false,
+              "title": "Locked",
+              "type": "boolean"
+            },
+            "muted": {
+              "default": false,
+              "title": "Muted",
+              "type": "boolean"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "order": {
+              "minimum": 0.0,
+              "title": "Order",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "name",
+            "order"
+          ],
+          "title": "VideoEditorTrack",
+          "type": "object"
+        },
+        "VideoEditorClip": {
+          "properties": {
+            "assetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assetid"
+            },
+            "chromaKey": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorChromaKey"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Color"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "fitMode": {
+              "default": "cover",
+              "enum": [
+                "native",
+                "cover",
+                "contain",
+                "height"
+              ],
+              "title": "Fitmode",
+              "type": "string"
+            },
+            "flipX": {
+              "default": false,
+              "title": "Flipx",
+              "type": "boolean"
+            },
+            "fontAssetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fontassetid"
+            },
+            "fontSize": {
+              "default": 72,
+              "maximum": 400.0,
+              "minimum": 8.0,
+              "title": "Fontsize",
+              "type": "integer"
+            },
+            "heightPercent": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 400.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Heightpercent"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "keyframes": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorKeyframe"
+              },
+              "maxItems": 1000,
+              "title": "Keyframes",
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "video",
+                "image",
+                "audio",
+                "text",
+                "color"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "linkGroupId": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linkgroupid"
+            },
+            "muted": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Muted"
+            },
+            "name": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "playbackRate": {
+              "anyOf": [
+                {
+                  "maximum": 4.0,
+                  "minimum": 0.25,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Playbackrate"
+            },
+            "sourceInUs": {
+              "default": 0,
+              "minimum": 0.0,
+              "title": "Sourceinus",
+              "type": "integer"
+            },
+            "sourceLoop": {
+              "default": false,
+              "title": "Sourceloop",
+              "type": "boolean"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "maxLength": 4000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Text"
+            },
+            "textColor": {
+              "default": "#ffffff",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Textcolor",
+              "type": "string"
+            },
+            "textMaxWidth": {
+              "anyOf": [
+                {
+                  "maximum": 1920.0,
+                  "minimum": 80.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Textmaxwidth"
+            },
+            "textStyle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTextStyle"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timedEffects": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorTimedEffect"
+              },
+              "maxItems": 100,
+              "title": "Timedeffects",
+              "type": "array"
+            },
+            "timelineStartUs": {
+              "minimum": 0.0,
+              "title": "Timelinestartus",
+              "type": "integer"
+            },
+            "trackId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Trackid",
+              "type": "string"
+            },
+            "transform": {
+              "$ref": "#/$defs/VideoEditorTransform"
+            },
+            "transitionIn": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTransition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "transitionOut": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTransition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "volume": {
+              "default": 1,
+              "maximum": 4.0,
+              "minimum": 0.0,
+              "title": "Volume",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "trackId",
+            "kind",
+            "name",
+            "timelineStartUs",
+            "durationUs"
+          ],
+          "title": "VideoEditorClip",
+          "type": "object"
+        },
+        "VideoEditorChromaKey": {
+          "properties": {
+            "color": {
+              "default": "#00ff00",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Color",
+              "type": "string"
+            },
+            "despill": {
+              "default": 30,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Despill",
+              "type": "number"
+            },
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "similarity": {
+              "default": 42,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Similarity",
+              "type": "number"
+            },
+            "softness": {
+              "default": 18,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Softness",
+              "type": "number"
+            }
+          },
+          "title": "VideoEditorChromaKey",
+          "type": "object"
+        },
+        "VideoEditorKeyframe": {
+          "properties": {
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "interpolation": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Interpolation",
+              "type": "string"
+            },
+            "property": {
+              "enum": [
+                "x",
+                "y",
+                "scaleX",
+                "scaleY",
+                "rotation",
+                "opacity",
+                "brightness",
+                "volume"
+              ],
+              "title": "Property",
+              "type": "string"
+            },
+            "timeUs": {
+              "minimum": 0.0,
+              "title": "Timeus",
+              "type": "integer"
+            },
+            "value": {
+              "title": "Value",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "property",
+            "timeUs",
+            "value"
+          ],
+          "title": "VideoEditorKeyframe",
+          "type": "object"
+        },
+        "VideoEditorTextStyle": {
+          "properties": {
+            "align": {
+              "default": "center",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "title": "Align",
+              "type": "string"
+            },
+            "backgroundColor": {
+              "default": "#000000",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Backgroundcolor",
+              "type": "string"
+            },
+            "backgroundOpacity": {
+              "default": 0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Backgroundopacity",
+              "type": "number"
+            },
+            "strokeColor": {
+              "default": "#000000",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Strokecolor",
+              "type": "string"
+            },
+            "strokeWidth": {
+              "default": 0,
+              "maximum": 20.0,
+              "minimum": 0.0,
+              "title": "Strokewidth",
+              "type": "integer"
+            }
+          },
+          "title": "VideoEditorTextStyle",
+          "type": "object"
+        },
+        "VideoEditorTimedEffect": {
+          "description": "A single-clip visual pulse, timed without splitting or resampling its source.",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "flash",
+                "whip-pan",
+                "light-leak",
+                "spin-blur",
+                "zoom",
+                "blur"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "progressEnd": {
+              "default": 1,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Progressend",
+              "type": "number"
+            },
+            "progressStart": {
+              "default": 0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Progressstart",
+              "type": "number"
+            },
+            "startUs": {
+              "minimum": 0.0,
+              "title": "Startus",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "startUs",
+            "durationUs"
+          ],
+          "title": "VideoEditorTimedEffect",
+          "type": "object"
+        },
+        "VideoEditorTransform": {
+          "properties": {
+            "anchor": {
+              "default": "center",
+              "enum": [
+                "center",
+                "topLeft",
+                "bottomCenter"
+              ],
+              "title": "Anchor",
+              "type": "string"
+            },
+            "brightness": {
+              "default": 1,
+              "maximum": 2.0,
+              "minimum": 0.0,
+              "title": "Brightness",
+              "type": "number"
+            },
+            "opacity": {
+              "default": 1,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Opacity",
+              "type": "number"
+            },
+            "rotation": {
+              "default": 0,
+              "maximum": 3600.0,
+              "minimum": -3600.0,
+              "title": "Rotation",
+              "type": "number"
+            },
+            "scaleX": {
+              "default": 1,
+              "maximum": 20.0,
+              "minimum": 0.01,
+              "title": "Scalex",
+              "type": "number"
+            },
+            "scaleY": {
+              "default": 1,
+              "maximum": 20.0,
+              "minimum": 0.01,
+              "title": "Scaley",
+              "type": "number"
+            },
+            "x": {
+              "default": 960,
+              "title": "X",
+              "type": "number"
+            },
+            "y": {
+              "default": 540,
+              "title": "Y",
+              "type": "number"
+            }
+          },
+          "title": "VideoEditorTransform",
+          "type": "object"
+        },
+        "VideoEditorTransition": {
+          "description": "Clip-local edge transition (fade / wipe / flash on a single clip).",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down",
+                "in",
+                "out"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "maximum": 10000000.0,
+              "minimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "cut",
+                "crossfade",
+                "fade-black",
+                "fade-white",
+                "wipe",
+                "wipe-left",
+                "wipe-right",
+                "zoom",
+                "blur",
+                "spin-blur",
+                "whip-pan",
+                "light-leak",
+                "flash",
+                "eyelid",
+                "page-curl",
+                "audio-crossfade"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "durationUs"
+          ],
+          "title": "VideoEditorTransition",
+          "type": "object"
+        },
+        "ClipMergeOperation": {
+          "properties": {
+            "newClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Newclipid",
+              "type": "string"
+            },
+            "taskId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Taskid",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "applyClipMerge",
+                "undoClipMerge"
+              ],
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "taskId",
+            "newClipId"
+          ],
+          "title": "ClipMergeOperation",
+          "type": "object"
+        },
+        "UpdateSettingsOperation": {
+          "properties": {
+            "patch": {
+              "additionalProperties": true,
+              "title": "Patch",
+              "type": "object"
+            },
+            "type": {
+              "const": "updateSettings",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "patch"
+          ],
+          "title": "UpdateSettingsOperation",
+          "type": "object"
+        },
+        "SetAssetOrganizationOperation": {
+          "properties": {
+            "organization": {
+              "$ref": "#/$defs/VideoEditorAssetOrganization"
+            },
+            "type": {
+              "const": "setAssetOrganization",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "organization"
+          ],
+          "title": "SetAssetOrganizationOperation",
+          "type": "object"
+        },
+        "VideoEditorAssetOrganization": {
+          "properties": {
+            "folders": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorAssetFolder"
+              },
+              "maxItems": 100,
+              "title": "Folders",
+              "type": "array"
+            },
+            "rootAssetIds": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10000,
+              "title": "Rootassetids",
+              "type": "array"
+            }
+          },
+          "title": "VideoEditorAssetOrganization",
+          "type": "object"
+        },
+        "VideoEditorAssetFolder": {
+          "properties": {
+            "assetIds": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10000,
+              "title": "Assetids",
+              "type": "array"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "title": "VideoEditorAssetFolder",
+          "type": "object"
+        },
+        "UpdateTrackOperation": {
+          "properties": {
+            "patch": {
+              "additionalProperties": true,
+              "title": "Patch",
+              "type": "object"
+            },
+            "trackId": {
+              "title": "Trackid",
+              "type": "string"
+            },
+            "type": {
+              "const": "updateTrack",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "trackId",
+            "patch"
+          ],
+          "title": "UpdateTrackOperation",
+          "type": "object"
+        },
+        "RemoveTrackOperation": {
+          "properties": {
+            "trackId": {
+              "title": "Trackid",
+              "type": "string"
+            },
+            "type": {
+              "const": "removeTrack",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "trackId"
+          ],
+          "title": "RemoveTrackOperation",
+          "type": "object"
+        },
+        "ReorderTrackOperation": {
+          "properties": {
+            "order": {
+              "minimum": 0.0,
+              "title": "Order",
+              "type": "integer"
+            },
+            "trackId": {
+              "title": "Trackid",
+              "type": "string"
+            },
+            "type": {
+              "const": "reorderTrack",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "trackId",
+            "order"
+          ],
+          "title": "ReorderTrackOperation",
+          "type": "object"
+        },
+        "AddClipOperation": {
+          "properties": {
+            "clip": {
+              "$ref": "#/$defs/VideoEditorClip"
+            },
+            "type": {
+              "const": "addClip",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clip"
+          ],
+          "title": "AddClipOperation",
+          "type": "object"
+        },
+        "UpdateClipOperation": {
+          "properties": {
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "patch": {
+              "additionalProperties": true,
+              "title": "Patch",
+              "type": "object"
+            },
+            "type": {
+              "const": "updateClip",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId",
+            "patch"
+          ],
+          "title": "UpdateClipOperation",
+          "type": "object"
+        },
+        "ClipIdOperation": {
+          "properties": {
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "newClipId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Newclipid"
+            },
+            "type": {
+              "enum": [
+                "removeClip",
+                "duplicateClip",
+                "rippleDelete",
+                "unlinkClips"
+              ],
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId"
+          ],
+          "title": "ClipIdOperation",
+          "type": "object"
+        },
+        "MoveClipOperation": {
+          "properties": {
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "timelineStartUs": {
+              "minimum": 0.0,
+              "title": "Timelinestartus",
+              "type": "integer"
+            },
+            "trackId": {
+              "title": "Trackid",
+              "type": "string"
+            },
+            "type": {
+              "const": "moveClip",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId",
+            "trackId",
+            "timelineStartUs"
+          ],
+          "title": "MoveClipOperation",
+          "type": "object"
+        },
+        "TrimClipOperation": {
+          "properties": {
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "sourceInUs": {
+              "minimum": 0.0,
+              "title": "Sourceinus",
+              "type": "integer"
+            },
+            "timelineStartUs": {
+              "minimum": 0.0,
+              "title": "Timelinestartus",
+              "type": "integer"
+            },
+            "type": {
+              "const": "trimClip",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId",
+            "timelineStartUs",
+            "durationUs",
+            "sourceInUs"
+          ],
+          "title": "TrimClipOperation",
+          "type": "object"
+        },
+        "SplitClipOperation": {
+          "properties": {
+            "atUs": {
+              "exclusiveMinimum": 0.0,
+              "title": "Atus",
+              "type": "integer"
+            },
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "linkedNewClipIds": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Linkednewclipids",
+              "type": "object"
+            },
+            "newClipId": {
+              "title": "Newclipid",
+              "type": "string"
+            },
+            "newLinkGroupId": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Newlinkgroupid"
+            },
+            "type": {
+              "const": "splitClip",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId",
+            "atUs",
+            "newClipId"
+          ],
+          "title": "SplitClipOperation",
+          "type": "object"
+        },
+        "SetClipSpeedOperation": {
+          "properties": {
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "playbackRate": {
+              "maximum": 4.0,
+              "minimum": 0.25,
+              "title": "Playbackrate",
+              "type": "number"
+            },
+            "ripple": {
+              "default": false,
+              "title": "Ripple",
+              "type": "boolean"
+            },
+            "type": {
+              "const": "setClipSpeed",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId",
+            "playbackRate"
+          ],
+          "title": "SetClipSpeedOperation",
+          "type": "object"
+        },
+        "AlignAudioSeamOperation": {
+          "properties": {
+            "fadeDurationUs": {
+              "maximum": 1000000.0,
+              "minimum": 50000.0,
+              "title": "Fadedurationus",
+              "type": "integer"
+            },
+            "fromClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Fromclipid",
+              "type": "string"
+            },
+            "sourceInUs": {
+              "minimum": 0.0,
+              "title": "Sourceinus",
+              "type": "integer"
+            },
+            "toClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Toclipid",
+              "type": "string"
+            },
+            "transitionId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Transitionid",
+              "type": "string"
+            },
+            "type": {
+              "const": "alignAudioSeam",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "fromClipId",
+            "toClipId",
+            "sourceInUs",
+            "fadeDurationUs",
+            "transitionId"
+          ],
+          "title": "AlignAudioSeamOperation",
+          "type": "object"
+        },
+        "SetAudioTransitionOperation": {
+          "properties": {
+            "durationUs": {
+              "maximum": 10000000.0,
+              "minimum": 50000.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "ease-in-out",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "fromClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Fromclipid",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "audio-crossfade",
+                "audio-equal-power",
+                "audio-dip",
+                "audio-filter-sweep"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "toClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Toclipid",
+              "type": "string"
+            },
+            "transitionId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Transitionid",
+              "type": "string"
+            },
+            "type": {
+              "const": "setAudioTransition",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "fromClipId",
+            "toClipId",
+            "transitionId",
+            "kind",
+            "durationUs"
+          ],
+          "title": "SetAudioTransitionOperation",
+          "type": "object"
+        },
+        "RestoreClipStatesOperation": {
+          "properties": {
+            "clips": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorClip"
+              },
+              "minItems": 1,
+              "title": "Clips",
+              "type": "array"
+            },
+            "type": {
+              "const": "restoreClipStates",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clips"
+          ],
+          "title": "RestoreClipStatesOperation",
+          "type": "object"
+        },
+        "LinkClipsOperation": {
+          "properties": {
+            "clipIds": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 2,
+              "title": "Clipids",
+              "type": "array"
+            },
+            "linkGroupId": {
+              "title": "Linkgroupid",
+              "type": "string"
+            },
+            "type": {
+              "const": "linkClips",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipIds",
+            "linkGroupId"
+          ],
+          "title": "LinkClipsOperation",
+          "type": "object"
+        },
+        "SeparateClipOperation": {
+          "properties": {
+            "audioClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Audioclipid",
+              "type": "string"
+            },
+            "audioTrackId": {
+              "title": "Audiotrackid",
+              "type": "string"
+            },
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "type": {
+              "const": "separateClip",
+              "title": "Type",
+              "type": "string"
+            },
+            "visualTrackId": {
+              "title": "Visualtrackid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId",
+            "visualTrackId",
+            "audioTrackId",
+            "audioClipId"
+          ],
+          "title": "SeparateClipOperation",
+          "type": "object"
+        },
+        "KeyframeOperation": {
+          "properties": {
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "keyframe": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorKeyframe"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "keyframeId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Keyframeid"
+            },
+            "type": {
+              "enum": [
+                "addKeyframe",
+                "updateKeyframe",
+                "removeKeyframe"
+              ],
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId"
+          ],
+          "title": "KeyframeOperation",
+          "type": "object"
+        },
+        "SetTransitionOperation": {
+          "properties": {
+            "clipId": {
+              "title": "Clipid",
+              "type": "string"
+            },
+            "edge": {
+              "enum": [
+                "in",
+                "out"
+              ],
+              "title": "Edge",
+              "type": "string"
+            },
+            "transition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTransition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "const": "setTransition",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "clipId",
+            "edge"
+          ],
+          "title": "SetTransitionOperation",
+          "type": "object"
+        },
+        "AddTransitionOperation": {
+          "properties": {
+            "transition": {
+              "$ref": "#/$defs/VideoEditorTimelineTransition"
+            },
+            "type": {
+              "const": "addTransition",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "transition"
+          ],
+          "title": "AddTransitionOperation",
+          "type": "object"
+        },
+        "VideoEditorTimelineTransition": {
+          "description": "Seam transition between visual clips or overlapping audio clips.",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down",
+                "in",
+                "out"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "maximum": 10000000.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "fromClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Fromclipid",
+              "type": "string"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "crossfade",
+                "fade-black",
+                "fade-white",
+                "wipe",
+                "wipe-left",
+                "wipe-right",
+                "zoom",
+                "blur",
+                "spin-blur",
+                "whip-pan",
+                "light-leak",
+                "flash",
+                "eyelid",
+                "page-curl",
+                "audio-crossfade",
+                "audio-equal-power",
+                "audio-dip",
+                "audio-filter-sweep"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "placement": {
+              "const": "between",
+              "default": "between",
+              "title": "Placement",
+              "type": "string"
+            },
+            "toClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Toclipid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "durationUs",
+            "fromClipId",
+            "toClipId"
+          ],
+          "title": "VideoEditorTimelineTransition",
+          "type": "object"
+        },
+        "UpdateTransitionOperation": {
+          "properties": {
+            "patch": {
+              "additionalProperties": true,
+              "title": "Patch",
+              "type": "object"
+            },
+            "transitionId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Transitionid",
+              "type": "string"
+            },
+            "type": {
+              "const": "updateTransition",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "transitionId",
+            "patch"
+          ],
+          "title": "UpdateTransitionOperation",
+          "type": "object"
+        },
+        "RemoveTransitionOperation": {
+          "properties": {
+            "transitionId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Transitionid",
+              "type": "string"
+            },
+            "type": {
+              "const": "removeTransition",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "transitionId"
+          ],
+          "title": "RemoveTransitionOperation",
+          "type": "object"
+        }
+      }
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorTimelineOut",
+      "$defs": {
+        "VideoEditorTimelineOut": {
+          "properties": {
+            "document": {
+              "$ref": "#/$defs/VideoEditorTimelineDocument"
+            },
+            "projectId": {
+              "title": "Projectid",
+              "type": "string"
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "updatedAt": {
+              "title": "Updatedat",
+              "type": "string"
+            }
+          },
+          "required": [
+            "projectId",
+            "revision",
+            "document",
+            "updatedAt"
+          ],
+          "title": "VideoEditorTimelineOut",
+          "type": "object"
+        },
+        "VideoEditorTimelineDocument": {
+          "properties": {
+            "assetOrganization": {
+              "$ref": "#/$defs/VideoEditorAssetOrganization"
+            },
+            "schemaVersion": {
+              "const": "1.0",
+              "default": "1.0",
+              "title": "Schemaversion",
+              "type": "string"
+            },
+            "settings": {
+              "$ref": "#/$defs/VideoEditorProjectSettings"
+            },
+            "tracks": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorTrack"
+              },
+              "title": "Tracks",
+              "type": "array"
+            },
+            "transitions": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorTimelineTransition"
+              },
+              "title": "Transitions",
+              "type": "array"
+            }
+          },
+          "title": "VideoEditorTimelineDocument",
+          "type": "object"
+        },
+        "VideoEditorAssetOrganization": {
+          "properties": {
+            "folders": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorAssetFolder"
+              },
+              "maxItems": 100,
+              "title": "Folders",
+              "type": "array"
+            },
+            "rootAssetIds": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10000,
+              "title": "Rootassetids",
+              "type": "array"
+            }
+          },
+          "title": "VideoEditorAssetOrganization",
+          "type": "object"
+        },
+        "VideoEditorAssetFolder": {
+          "properties": {
+            "assetIds": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10000,
+              "title": "Assetids",
+              "type": "array"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "title": "VideoEditorAssetFolder",
+          "type": "object"
+        },
+        "VideoEditorProjectSettings": {
+          "properties": {
+            "backgroundColor": {
+              "default": "#000000",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Backgroundcolor",
+              "type": "string"
+            },
+            "fps": {
+              "default": 30,
+              "enum": [
+                30,
+                60
+              ],
+              "title": "Fps",
+              "type": "integer"
+            },
+            "height": {
+              "const": 1080,
+              "default": 1080,
+              "title": "Height",
+              "type": "integer"
+            },
+            "videoFitPolicyVersion": {
+              "anyOf": [
+                {
+                  "enum": [
+                    0,
+                    1
+                  ],
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Videofitpolicyversion"
+            },
+            "width": {
+              "const": 1920,
+              "default": 1920,
+              "title": "Width",
+              "type": "integer"
+            }
+          },
+          "title": "VideoEditorProjectSettings",
+          "type": "object"
+        },
+        "VideoEditorTrack": {
+          "properties": {
+            "clips": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorClip"
+              },
+              "title": "Clips",
+              "type": "array"
+            },
+            "hidden": {
+              "default": false,
+              "title": "Hidden",
+              "type": "boolean"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "visual",
+                "audio",
+                "mixed"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "locked": {
+              "default": false,
+              "title": "Locked",
+              "type": "boolean"
+            },
+            "muted": {
+              "default": false,
+              "title": "Muted",
+              "type": "boolean"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "order": {
+              "minimum": 0.0,
+              "title": "Order",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "name",
+            "order"
+          ],
+          "title": "VideoEditorTrack",
+          "type": "object"
+        },
+        "VideoEditorClip": {
+          "properties": {
+            "assetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assetid"
+            },
+            "chromaKey": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorChromaKey"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Color"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "fitMode": {
+              "default": "cover",
+              "enum": [
+                "native",
+                "cover",
+                "contain",
+                "height"
+              ],
+              "title": "Fitmode",
+              "type": "string"
+            },
+            "flipX": {
+              "default": false,
+              "title": "Flipx",
+              "type": "boolean"
+            },
+            "fontAssetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fontassetid"
+            },
+            "fontSize": {
+              "default": 72,
+              "maximum": 400.0,
+              "minimum": 8.0,
+              "title": "Fontsize",
+              "type": "integer"
+            },
+            "heightPercent": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 400.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Heightpercent"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "keyframes": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorKeyframe"
+              },
+              "maxItems": 1000,
+              "title": "Keyframes",
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "video",
+                "image",
+                "audio",
+                "text",
+                "color"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "linkGroupId": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Linkgroupid"
+            },
+            "muted": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Muted"
+            },
+            "name": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "playbackRate": {
+              "anyOf": [
+                {
+                  "maximum": 4.0,
+                  "minimum": 0.25,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Playbackrate"
+            },
+            "sourceInUs": {
+              "default": 0,
+              "minimum": 0.0,
+              "title": "Sourceinus",
+              "type": "integer"
+            },
+            "sourceLoop": {
+              "default": false,
+              "title": "Sourceloop",
+              "type": "boolean"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "maxLength": 4000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Text"
+            },
+            "textColor": {
+              "default": "#ffffff",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Textcolor",
+              "type": "string"
+            },
+            "textMaxWidth": {
+              "anyOf": [
+                {
+                  "maximum": 1920.0,
+                  "minimum": 80.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Textmaxwidth"
+            },
+            "textStyle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTextStyle"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timedEffects": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorTimedEffect"
+              },
+              "maxItems": 100,
+              "title": "Timedeffects",
+              "type": "array"
+            },
+            "timelineStartUs": {
+              "minimum": 0.0,
+              "title": "Timelinestartus",
+              "type": "integer"
+            },
+            "trackId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Trackid",
+              "type": "string"
+            },
+            "transform": {
+              "$ref": "#/$defs/VideoEditorTransform"
+            },
+            "transitionIn": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTransition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "transitionOut": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorTransition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "volume": {
+              "default": 1,
+              "maximum": 4.0,
+              "minimum": 0.0,
+              "title": "Volume",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "trackId",
+            "kind",
+            "name",
+            "timelineStartUs",
+            "durationUs"
+          ],
+          "title": "VideoEditorClip",
+          "type": "object"
+        },
+        "VideoEditorChromaKey": {
+          "properties": {
+            "color": {
+              "default": "#00ff00",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Color",
+              "type": "string"
+            },
+            "despill": {
+              "default": 30,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Despill",
+              "type": "number"
+            },
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "similarity": {
+              "default": 42,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Similarity",
+              "type": "number"
+            },
+            "softness": {
+              "default": 18,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Softness",
+              "type": "number"
+            }
+          },
+          "title": "VideoEditorChromaKey",
+          "type": "object"
+        },
+        "VideoEditorKeyframe": {
+          "properties": {
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "interpolation": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Interpolation",
+              "type": "string"
+            },
+            "property": {
+              "enum": [
+                "x",
+                "y",
+                "scaleX",
+                "scaleY",
+                "rotation",
+                "opacity",
+                "brightness",
+                "volume"
+              ],
+              "title": "Property",
+              "type": "string"
+            },
+            "timeUs": {
+              "minimum": 0.0,
+              "title": "Timeus",
+              "type": "integer"
+            },
+            "value": {
+              "title": "Value",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "property",
+            "timeUs",
+            "value"
+          ],
+          "title": "VideoEditorKeyframe",
+          "type": "object"
+        },
+        "VideoEditorTextStyle": {
+          "properties": {
+            "align": {
+              "default": "center",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "title": "Align",
+              "type": "string"
+            },
+            "backgroundColor": {
+              "default": "#000000",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Backgroundcolor",
+              "type": "string"
+            },
+            "backgroundOpacity": {
+              "default": 0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Backgroundopacity",
+              "type": "number"
+            },
+            "strokeColor": {
+              "default": "#000000",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Strokecolor",
+              "type": "string"
+            },
+            "strokeWidth": {
+              "default": 0,
+              "maximum": 20.0,
+              "minimum": 0.0,
+              "title": "Strokewidth",
+              "type": "integer"
+            }
+          },
+          "title": "VideoEditorTextStyle",
+          "type": "object"
+        },
+        "VideoEditorTimedEffect": {
+          "description": "A single-clip visual pulse, timed without splitting or resampling its source.",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "flash",
+                "whip-pan",
+                "light-leak",
+                "spin-blur",
+                "zoom",
+                "blur"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "progressEnd": {
+              "default": 1,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Progressend",
+              "type": "number"
+            },
+            "progressStart": {
+              "default": 0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Progressstart",
+              "type": "number"
+            },
+            "startUs": {
+              "minimum": 0.0,
+              "title": "Startus",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "startUs",
+            "durationUs"
+          ],
+          "title": "VideoEditorTimedEffect",
+          "type": "object"
+        },
+        "VideoEditorTransform": {
+          "properties": {
+            "anchor": {
+              "default": "center",
+              "enum": [
+                "center",
+                "topLeft",
+                "bottomCenter"
+              ],
+              "title": "Anchor",
+              "type": "string"
+            },
+            "brightness": {
+              "default": 1,
+              "maximum": 2.0,
+              "minimum": 0.0,
+              "title": "Brightness",
+              "type": "number"
+            },
+            "opacity": {
+              "default": 1,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Opacity",
+              "type": "number"
+            },
+            "rotation": {
+              "default": 0,
+              "maximum": 3600.0,
+              "minimum": -3600.0,
+              "title": "Rotation",
+              "type": "number"
+            },
+            "scaleX": {
+              "default": 1,
+              "maximum": 20.0,
+              "minimum": 0.01,
+              "title": "Scalex",
+              "type": "number"
+            },
+            "scaleY": {
+              "default": 1,
+              "maximum": 20.0,
+              "minimum": 0.01,
+              "title": "Scaley",
+              "type": "number"
+            },
+            "x": {
+              "default": 960,
+              "title": "X",
+              "type": "number"
+            },
+            "y": {
+              "default": 540,
+              "title": "Y",
+              "type": "number"
+            }
+          },
+          "title": "VideoEditorTransform",
+          "type": "object"
+        },
+        "VideoEditorTransition": {
+          "description": "Clip-local edge transition (fade / wipe / flash on a single clip).",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down",
+                "in",
+                "out"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "maximum": 10000000.0,
+              "minimum": 0.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "cut",
+                "crossfade",
+                "fade-black",
+                "fade-white",
+                "wipe",
+                "wipe-left",
+                "wipe-right",
+                "zoom",
+                "blur",
+                "spin-blur",
+                "whip-pan",
+                "light-leak",
+                "flash",
+                "eyelid",
+                "page-curl",
+                "audio-crossfade"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "durationUs"
+          ],
+          "title": "VideoEditorTransition",
+          "type": "object"
+        },
+        "VideoEditorTimelineTransition": {
+          "description": "Seam transition between visual clips or overlapping audio clips.",
+          "properties": {
+            "direction": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "up",
+                "down",
+                "in",
+                "out"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "durationUs": {
+              "exclusiveMinimum": 0.0,
+              "maximum": 10000000.0,
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "easing": {
+              "default": "linear",
+              "enum": [
+                "linear",
+                "ease-in",
+                "ease-out",
+                "ease-in-out"
+              ],
+              "title": "Easing",
+              "type": "string"
+            },
+            "fromClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Fromclipid",
+              "type": "string"
+            },
+            "id": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "crossfade",
+                "fade-black",
+                "fade-white",
+                "wipe",
+                "wipe-left",
+                "wipe-right",
+                "zoom",
+                "blur",
+                "spin-blur",
+                "whip-pan",
+                "light-leak",
+                "flash",
+                "eyelid",
+                "page-curl",
+                "audio-crossfade",
+                "audio-equal-power",
+                "audio-dip",
+                "audio-filter-sweep"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "placement": {
+              "const": "between",
+              "default": "between",
+              "title": "Placement",
+              "type": "string"
+            },
+            "toClipId": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Toclipid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "durationUs",
+            "fromClipId",
+            "toClipId"
+          ],
+          "title": "VideoEditorTimelineTransition",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_render",
+    "title": "提交视频渲染",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders",
+    "requiresFfmpeg": true,
+    "description": "提交视频渲染。编辑前读取当前版本，使用原请求 ID 核对未知结果；不自动重提付费任务。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id"
+          ],
+          "additionalProperties": false
+        },
+        "body": {
+          "$ref": "#/$defs/VideoEditorRenderCreateIn"
+        }
+      },
+      "required": [
+        "path",
+        "body"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "VideoEditorRenderCreateIn": {
+          "properties": {
+            "endUs": {
+              "anyOf": [
+                {
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Endus"
+            },
+            "expectedRevision": {
+              "minimum": 0.0,
+              "title": "Expectedrevision",
+              "type": "integer"
+            },
+            "preset": {
+              "default": "1080p30",
+              "enum": [
+                "720p30",
+                "1080p30",
+                "720p60",
+                "1080p60"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "previewFingerprint": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Previewfingerprint",
+              "type": "string"
+            },
+            "requestId": {
+              "maxLength": 64,
+              "minLength": 8,
+              "title": "Requestid",
+              "type": "string"
+            },
+            "startUs": {
+              "default": 0,
+              "minimum": 0.0,
+              "title": "Startus",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "expectedRevision",
+            "requestId",
+            "previewFingerprint"
+          ],
+          "title": "VideoEditorRenderCreateIn",
+          "type": "object"
+        }
+      }
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorTaskOut",
+      "$defs": {
+        "VideoEditorTaskOut": {
+          "properties": {
+            "createdAt": {
+              "title": "Createdat",
+              "type": "string"
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "media",
+                "render",
+                "segment_export",
+                "asset_bake",
+                "clip_merge",
+                "preview_render"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "outputAssetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Outputassetid"
+            },
+            "progress": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Progress",
+              "type": "integer"
+            },
+            "projectId": {
+              "title": "Projectid",
+              "type": "string"
+            },
+            "requestId": {
+              "title": "Requestid",
+              "type": "string"
+            },
+            "resultDetail": {
+              "additionalProperties": true,
+              "title": "Resultdetail",
+              "type": "object"
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "status": {
+              "enum": [
+                "queued",
+                "running",
+                "completed",
+                "failed",
+                "cancelled"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "updatedAt": {
+              "title": "Updatedat",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "projectId",
+            "requestId",
+            "kind",
+            "status",
+            "progress",
+            "revision",
+            "createdAt",
+            "updatedAt"
+          ],
+          "title": "VideoEditorTaskOut",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_render_status",
+    "title": "查询视频渲染",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/renders/{task_id}",
+    "requiresFfmpeg": false,
+    "description": "查询视频渲染。返回所属服务的当前持久状态。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id",
+            "task_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorTaskOut",
+      "$defs": {
+        "VideoEditorTaskOut": {
+          "properties": {
+            "createdAt": {
+              "title": "Createdat",
+              "type": "string"
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "media",
+                "render",
+                "segment_export",
+                "asset_bake",
+                "clip_merge",
+                "preview_render"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "outputAssetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Outputassetid"
+            },
+            "progress": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Progress",
+              "type": "integer"
+            },
+            "projectId": {
+              "title": "Projectid",
+              "type": "string"
+            },
+            "requestId": {
+              "title": "Requestid",
+              "type": "string"
+            },
+            "resultDetail": {
+              "additionalProperties": true,
+              "title": "Resultdetail",
+              "type": "object"
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "status": {
+              "enum": [
+                "queued",
+                "running",
+                "completed",
+                "failed",
+                "cancelled"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "updatedAt": {
+              "title": "Updatedat",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "projectId",
+            "requestId",
+            "kind",
+            "status",
+            "progress",
+            "revision",
+            "createdAt",
+            "updatedAt"
+          ],
+          "title": "VideoEditorTaskOut",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_cancel_render",
+    "title": "取消视频渲染",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders/{task_id}/cancel",
+    "requiresFfmpeg": false,
+    "description": "取消视频渲染。编辑前读取当前版本，使用原请求 ID 核对未知结果；不自动重提付费任务。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id",
+            "task_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorTaskOut",
+      "$defs": {
+        "VideoEditorTaskOut": {
+          "properties": {
+            "createdAt": {
+              "title": "Createdat",
+              "type": "string"
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "media",
+                "render",
+                "segment_export",
+                "asset_bake",
+                "clip_merge",
+                "preview_render"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "outputAssetId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Outputassetid"
+            },
+            "progress": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Progress",
+              "type": "integer"
+            },
+            "projectId": {
+              "title": "Projectid",
+              "type": "string"
+            },
+            "requestId": {
+              "title": "Requestid",
+              "type": "string"
+            },
+            "resultDetail": {
+              "additionalProperties": true,
+              "title": "Resultdetail",
+              "type": "object"
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "status": {
+              "enum": [
+                "queued",
+                "running",
+                "completed",
+                "failed",
+                "cancelled"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "updatedAt": {
+              "title": "Updatedat",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "projectId",
+            "requestId",
+            "kind",
+            "status",
+            "progress",
+            "revision",
+            "createdAt",
+            "updatedAt"
+          ],
+          "title": "VideoEditorTaskOut",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_get_media",
+    "title": "读取剪辑素材原件",
+    "method": "GET",
+    "path": "/v1/files/{asset_id}/content",
+    "service": "assets",
+    "description": "读取剪辑素材原件。返回所属服务的当前持久状态。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "asset_id": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "asset_id"
+          ],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {}
+  },
+  {
+    "name": "fpl_video_upload_media",
+    "title": "上传剪辑媒体",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/assets",
+    "description": "上传剪辑媒体。编辑前读取当前版本，使用原请求 ID 核对未知结果；不自动重提付费任务。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id"
+          ],
+          "additionalProperties": false
+        },
+        "files": {
+          "type": "object",
+          "properties": {
+            "upload": {
+              "type": "string",
+              "minLength": 1,
+              "description": "当前账号可读取的 Core 资源 ID"
+            }
+          },
+          "required": [
+            "upload"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "path",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorAssetOut",
+      "$defs": {
+        "VideoEditorAssetOut": {
+          "properties": {
+            "byteSize": {
+              "title": "Bytesize",
+              "type": "integer"
+            },
+            "createdAt": {
+              "title": "Createdat",
+              "type": "string"
+            },
+            "defaultEffects": {
+              "$ref": "#/$defs/VideoEditorDefaultEffects"
+            },
+            "displayName": {
+              "title": "Displayname",
+              "type": "string"
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "mediaKind": {
+              "title": "Mediakind",
+              "type": "string"
+            },
+            "mimeType": {
+              "title": "Mimetype",
+              "type": "string"
+            },
+            "originalFilename": {
+              "title": "Originalfilename",
+              "type": "string"
+            },
+            "probe": {
+              "additionalProperties": true,
+              "title": "Probe",
+              "type": "object"
+            },
+            "processingStatus": {
+              "title": "Processingstatus",
+              "type": "string"
+            },
+            "proxyUrl": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Proxyurl"
+            },
+            "revision": {
+              "default": 0,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "thumbnailUrl": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Thumbnailurl"
+            },
+            "waveformUrl": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Waveformurl"
+            }
+          },
+          "required": [
+            "id",
+            "displayName",
+            "originalFilename",
+            "mediaKind",
+            "mimeType",
+            "byteSize",
+            "processingStatus",
+            "createdAt"
+          ],
+          "title": "VideoEditorAssetOut",
+          "type": "object"
+        },
+        "VideoEditorDefaultEffects": {
+          "properties": {
+            "chromaKey": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VideoEditorChromaKey"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "title": "VideoEditorDefaultEffects",
+          "type": "object"
+        },
+        "VideoEditorChromaKey": {
+          "properties": {
+            "color": {
+              "default": "#00ff00",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "title": "Color",
+              "type": "string"
+            },
+            "despill": {
+              "default": 30,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Despill",
+              "type": "number"
+            },
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "similarity": {
+              "default": 42,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Similarity",
+              "type": "number"
+            },
+            "softness": {
+              "default": 18,
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Softness",
+              "type": "number"
+            }
+          },
+          "title": "VideoEditorChromaKey",
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "fpl_video_render_preflight",
+    "title": "检查视频渲染参数",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders/preflight",
+    "requiresFfmpeg": true,
+    "description": "检查视频渲染参数。编辑前读取当前版本，使用原请求 ID 核对未知结果；不自动重提付费任务。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id"
+          ],
+          "additionalProperties": false
+        },
+        "body": {
+          "$ref": "#/$defs/VideoEditorRenderPreviewIn"
+        }
+      },
+      "required": [
+        "path",
+        "body"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "VideoEditorRenderPreviewIn": {
+          "properties": {
+            "endUs": {
+              "anyOf": [
+                {
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Endus"
+            },
+            "expectedRevision": {
+              "minimum": 0.0,
+              "title": "Expectedrevision",
+              "type": "integer"
+            },
+            "preset": {
+              "default": "1080p30",
+              "enum": [
+                "720p30",
+                "1080p30",
+                "720p60",
+                "1080p60"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "startUs": {
+              "default": 0,
+              "minimum": 0.0,
+              "title": "Startus",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "expectedRevision"
+          ],
+          "title": "VideoEditorRenderPreviewIn",
+          "type": "object"
+        }
+      }
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/VideoEditorRenderPreviewOut",
+      "$defs": {
+        "VideoEditorRenderPreviewOut": {
+          "properties": {
+            "blockers": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorRenderIssue"
+              },
+              "title": "Blockers",
+              "type": "array"
+            },
+            "durationUs": {
+              "title": "Durationus",
+              "type": "integer"
+            },
+            "fingerprint": {
+              "title": "Fingerprint",
+              "type": "string"
+            },
+            "frameCount": {
+              "title": "Framecount",
+              "type": "integer"
+            },
+            "preset": {
+              "enum": [
+                "720p30",
+                "1080p30",
+                "720p60",
+                "1080p60"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "ready": {
+              "title": "Ready",
+              "type": "boolean"
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "warnings": {
+              "items": {
+                "$ref": "#/$defs/VideoEditorRenderIssue"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "ready",
+            "revision",
+            "preset",
+            "durationUs",
+            "frameCount",
+            "fingerprint"
+          ],
+          "title": "VideoEditorRenderPreviewOut",
+          "type": "object"
+        },
+        "VideoEditorRenderIssue": {
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "endUs": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Endus"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "startUs": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Startus"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "title": "VideoEditorRenderIssue",
+          "type": "object"
+        }
+      }
+    }
+  }
+]

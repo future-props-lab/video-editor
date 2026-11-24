@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import re
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -50,7 +51,8 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
 
     def plugin_actor(request):
         prefix = "/v1/video-editor"
-        if request.url.path != prefix and not request.url.path.startswith(prefix + "/"):
+        original = request.method == "GET" and re.fullmatch(r"/v1/files/[^/]+/content", request.url.path)
+        if request.url.path != prefix and not request.url.path.startswith(prefix + "/") and not original:
             return None
         expected = hmac.new(
             access.state["session_secret"].encode(), b"dsh-plugin-v1", hashlib.sha256

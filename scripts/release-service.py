@@ -8,7 +8,8 @@ root = Path(__file__).resolve().parents[1]
 subprocess.run(["node", "scripts/build-web.mjs"], cwd=root, check=True)
 out = root / ".runtime/packages"
 out.mkdir(parents=True, exist_ok=True)
-target = out / "dsh-video-editor-service-0.2.0.tar.gz"
+version = __import__("json").loads((root / "package.json").read_text())["version"]
+target = out / f"dsh-video-editor-service-{version}.tar.gz"
 with tarfile.open(target, "w:gz") as archive:
     for name in [
         "python",

@@ -2,6 +2,30 @@ import httpx
 from fpl_video.owner_access import create_ticket
 
 
+async def test_native_original_download_is_account_scoped(paired_application):
+    import hashlib
+    import hmac
+    import io
+    import wave
+
+    app, clients, _, _ = paired_application
+    data = io.BytesIO()
+    with wave.open(data, "wb") as stream:
+        stream.setnchannels(1); stream.setsampwidth(2); stream.setframerate(16000)
+        stream.writeframes(b"\0\0" * 1600)
+    files = {"upload": ("sample.wav", data.getvalue(), "audio/wav")}
+    first = await clients[0].post("/v1/files", files=files)
+    other = await clients[1].post("/v1/files", files=files)
+    assert first.status_code == other.status_code == 200
+    token = hmac.new(app.state.owner_access.state["session_secret"].encode(), b"dsh-plugin-v1", hashlib.sha256).hexdigest()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1:9361",
+        headers={"Authorization": "Bearer " + token}) as plugin:
+        response = await plugin.get("/v1/files/" + first.json()["id"] + "/content")
+        assert response.status_code == 200 and response.content == data.getvalue()
+        assert (await plugin.get("/v1/files/" + other.json()["id"] + "/content")).status_code == 404
+        assert (await plugin.post("/v1/auth/logout")).status_code == 403
+
+
 async def test_core_session_revocation_is_checked_on_each_request(paired_application):
     app, clients, root, authority = paired_application
     client = clients[0]

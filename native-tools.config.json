@@ -1,0 +1,85 @@
+[
+  {
+    "name": "fpl_video_list_projects",
+    "title": "列出剪辑项目",
+    "method": "GET",
+    "path": "/v1/video-editor/projects",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_video_create_project",
+    "title": "创建剪辑项目",
+    "method": "POST",
+    "path": "/v1/video-editor/projects",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_video_get_project",
+    "title": "读取剪辑项目",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_video_import_media",
+    "title": "导入剪辑媒体",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/assets/import",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_video_get_timeline",
+    "title": "读取时间线",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/timeline",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_video_edit_timeline",
+    "title": "提交时间线编辑",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/timeline/operations",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_video_render",
+    "title": "提交视频渲染",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders",
+    "requiresFfmpeg": true
+  },
+  {
+    "name": "fpl_video_render_status",
+    "title": "查询视频渲染",
+    "method": "GET",
+    "path": "/v1/video-editor/projects/{project_id}/renders/{task_id}",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_video_cancel_render",
+    "title": "取消视频渲染",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders/{task_id}/cancel",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_video_get_media",
+    "title": "读取剪辑素材原件",
+    "method": "GET",
+    "path": "/v1/files/{asset_id}/content",
+    "service": "assets"
+  },
+  {
+    "name": "fpl_video_upload_media",
+    "title": "上传剪辑媒体",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/assets"
+  },
+  {
+    "name": "fpl_video_render_preflight",
+    "title": "检查视频渲染参数",
+    "method": "POST",
+    "path": "/v1/video-editor/projects/{project_id}/renders/preflight",
+    "requiresFfmpeg": true
+  }
+]

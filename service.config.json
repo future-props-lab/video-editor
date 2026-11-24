@@ -1,0 +1,6 @@
+{
+  "id": "dsh-video-editor",
+  "name": "视频剪辑工坊",
+  "module": "fpl_video",
+  "port": 9361
+}
