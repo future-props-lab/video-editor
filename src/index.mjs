@@ -8,6 +8,12 @@ const operations = JSON.parse(
 export const inject = ["dshCore"];
 export const name = "dsh-video-editor";
 export const Config = Schema.object({
+  manageService: Schema.boolean()
+    .default(true)
+    .description("随插件开关启动和正常停止服务"),
+  serviceDirectory: Schema.string().description(
+    "独立服务安装目录；留空使用本机安装包登记",
+  ),
   endpoint: Schema.string()
     .default("http://127.0.0.1:9361")
     .description("独立工坊服务地址"),
@@ -15,7 +21,7 @@ export const Config = Schema.object({
     "应用初始化生成的 plugin.json 路径",
   ),
 });
-export function apply(ctx, config = {}) {
+export const apply = (ctx, config = {}) => {
   const endpoint = new URL(config.endpoint || "http://127.0.0.1:9361");
   if (
     endpoint.protocol !== "http:" ||
@@ -27,7 +33,25 @@ export function apply(ctx, config = {}) {
     endpoint.pathname !== "/"
   )
     throw new Error("应用连接必须是本机独立服务地址。");
-  ctx.effect(() => {
+  return (async function* () {
+    const service =
+      config.manageService === false
+        ? null
+        : ctx.dshCore.manageLocalService?.({
+            id: "dsh-video-editor",
+            endpoint: endpoint.href,
+            installation: new URL(
+              "./service-installation.json",
+              import.meta.url,
+            ),
+            serviceDirectory: config.serviceDirectory,
+          });
+    if (config.manageService !== false && !service)
+      throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
+    yield async () => {
+      await service?.stop();
+    };
+    await service?.start();
     let disposed = false,
       unregister,
       state;
@@ -115,7 +139,7 @@ export function apply(ctx, config = {}) {
           description: "确定性多轨剪辑、精确停帧与原生 FFmpeg 导出。",
           capabilities: ["视频", "多轨剪辑", "导出"],
           package_name: "@dsh-plugin-fpl/dsh-video-editor",
-          version: "0.2.0",
+          version: "0.3.0",
           icon: "film",
           ...(ready
             ? {
@@ -145,10 +169,10 @@ export function apply(ctx, config = {}) {
     register(false);
     void probe();
     const timer = setInterval(() => void probe(), 5000);
-    return () => {
+    yield () => {
       disposed = true;
       clearInterval(timer);
       unregister?.();
     };
-  });
-}
+  })();
+};
