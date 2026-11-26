@@ -2,6 +2,10 @@
 
 Core 通过公共 Python 包 `fpl-core` 装配在本产品后端进程中；账号、模型、集成与公共 UI 的实现统一维护在公共仓库。用户无需安装或另行启动 Core。
 
+Dock 与窗口使用本应用 Logo；本机有品牌头像时优先使用，否则使用仓库自带的通用图标。
+
+桌面启动后先打开本产品的 Core 首页（`/core/`），点击项目入口进入对应工坊。工坊的“返回首页”回到同一产品的 Core 首页；编辑器的“返回项目列表”仍保留原有含义。
+
 ## 开发
 
 独立克隆本仓库后即可安装。需要 Git、Python 3.11+（安装脚本）、Node.js 22.12+、pnpm、uv；后端 Python 由 uv 按项目要求准备。
@@ -45,7 +49,7 @@ pnpm run setup --desktop --core-source ../fpl-core
 ```sh
 python3 .runtime/core-source/scripts/package-desktop.py \
   --product . --module fpl_video --application-id dsh-video-editor \
-  --title '视频剪辑工坊' --path /apps/video-editor --port 9361 --dmg
+  --title '视频剪辑工坊' --path /core/ --port 9361 --dmg
 ```
 
 先完成 `pnpm build`。候选放在 `.runtime/desktop/<desktop版本>/`；包括 Python、生产依赖、Core wheel、Electron、媒体工具及界面，不依赖开发源码。已有候选不可覆盖。当前支持 macOS Apple Silicon，本地 ad-hoc 签名不代表公证或公开发布；第三方许可材料与正式签名须在公开分发前完成。验收结果见联合工作区的 TestWithProof 报告，人工审阅由用户完成。
