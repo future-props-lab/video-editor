@@ -92,3 +92,6 @@ macOS 用户可在 DSH `0.2.2-rc.1` 或 `0.2.2-rc.5` 中启用 Core 和本插件
 素材只用于本机，来源与 SHA256 记录在 `.runtime/assets/brand/loading-source.json`。运行与构建不依赖原 FPL 目录；通用分发继续使用 `pnpm build`，不包含个人角色素材。
 
 浏览器刷新也使用原 FPL 的 HTML 首屏加载动画：在 React 与工坊代码下载前即可展示，加载完成后自然交给应用；快速刷新不人为延长等待。
+
+
+桌面模式使用同进程公共 Core 库，安装后无需单独启动 Core；开发、打包与旧状态导入见[桌面入口](docs/desktop.md)。

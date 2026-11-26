@@ -10,7 +10,7 @@ const moduleDefinition = {
     className: "video-editor-shell",
     brandClassName: "video-editor-brand",
     subtitle: "Video Editor",
-    backSubtitle: "浏览全部应用",
+    backSubtitle: "视频剪辑工坊",
     navigation: [
       {
         page: "video-editor-projects",

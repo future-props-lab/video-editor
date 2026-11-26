@@ -52,7 +52,7 @@ function VideoWorkspace() {
       module={video}
       page={page}
       navigate={navigate}
-      onBack={() => window.location.assign("http://127.0.0.1:9310/apps")}
+      onBack={() => window.location.assign("/core/")}
     >
       {page === "video-editor-tasks" ? (
         <Tasks utilities={utilities} onOpenProject={openProject} />
