@@ -4,15 +4,24 @@ Core 通过公共 Python 包 `fpl-core` 装配在本产品后端进程中；账�
 
 ## 开发
 
-先在联合工作区构建公共 UI，再准备本产品依赖：
+独立克隆本仓库后即可安装。需要 Git、Python 3.11+（安装脚本）、Node.js 22.12+、pnpm、uv；后端 Python 由 uv 按项目要求准备。
 
 ```sh
-pnpm --dir ../fpl-core/web exec vite build --config vite.library.config.ts
-pnpm setup
-pnpm --dir web install --frozen-lockfile
-pnpm --dir desktop install --frozen-lockfile
+pnpm run setup --desktop
 pnpm --dir desktop start
 ```
+
+`setup` 按 `fpl-core.lock.json` 下载固定提交到 `.runtime/core-sources/`，通过 `.runtime/core-source` 选择依赖；自动安装 Python 包、构建公共 UI 和产品界面。无需手动克隆或启动 Core。再次运行默认 setup 会回到固定版本，不会自动跟随 Core 的 main。
+
+联合开发时显式选择本地 Core（保留 editable Python 引用）：
+
+```sh
+pnpm run setup --desktop --core-source ../fpl-core
+```
+
+本地 Core 的 Python 实现修改后重启产品；公共 UI 修改后重新运行此命令来构建并刷新产品依赖。选择只保存在忽略的 `.runtime` 中，不改提交内的依赖锁。切回固定版本使用 `pnpm run setup --desktop`。更换来源前先退出产品。
+
+升级公共依赖时更新 `fpl-core.lock.json` 的完整提交 SHA；若包版本或依赖变化，同时更新 Python/npm 清单与锁文件，再重新运行 setup 和验收。
 
 默认用户数据目录是 `~/Library/Application Support/FPL/dsh-video-editor`，可用 `FPL_DESKTOP_STATE_ROOT` 指定已有迁移副本。优先使用端口 9361，被占用时自动选择空闲端口。现有配对凭据用于更新回调端口，账号和授权保持稳定。
 
@@ -34,7 +43,7 @@ pnpm --dir desktop start
 ## 自包含桌面构建
 
 ```sh
-python3 ../fpl-core/scripts/package-desktop.py \
+python3 .runtime/core-source/scripts/package-desktop.py \
   --product . --module fpl_video --application-id dsh-video-editor \
   --title '视频剪辑工坊' --path /apps/video-editor --port 9361 --dmg
 ```
