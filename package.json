@@ -50,10 +50,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/dsh-plugin-fpl/dsh-video-editor.git"
+    "url": "https://github.com/future-props-lab/video-editor.git"
   },
   "bugs": {
-    "url": "https://github.com/dsh-plugin-fpl/dsh-video-editor/issues"
+    "url": "https://github.com/future-props-lab/video-editor/issues"
   },
   "keywords": [
     "dsh-plugin",
