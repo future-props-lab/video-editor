@@ -1,3 +1,7 @@
+import {
+  LibraryBrowser,
+  readLibraryFile,
+} from "@shared/ui/LibraryAttachmentPicker";
 import { useTransferProgress } from "@platform/api/useTransferProgress";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { CustomSelect } from "@shared/ui/CustomSelect";
@@ -33,7 +37,6 @@ import {
   listVideoEditorAssets,
   applyVideoEditorOperations,
   importVideoEditorAssets,
-  listVideoEditorImportSources,
   patchVideoEditorAsset,
   uploadVideoEditorAsset,
 } from "./api";
@@ -53,7 +56,6 @@ import {
   VideoEditorAssetBatchToolbar,
 } from "./VideoEditorAssetBatchToolbar";
 import { VideoEditorAssetDefaultChromaDialog } from "./VideoEditorAssetDefaultChromaDialog";
-import { VideoEditorAssetImportDialog } from "./VideoEditorAssetImportDialog";
 import { VideoEditorAssetRow } from "./VideoEditorAssetRow";
 import type { ChromaKey } from "./chromaPresets";
 import {
@@ -153,11 +155,6 @@ export function VideoEditorAssetPanel({
     });
     if (batchFolderId && !batchFolderExists) setBatchFolderId(undefined);
   }, [batchFolderAssetIds, batchFolderExists, batchFolderId]);
-  const sources = useQuery({
-    queryKey: videoEditorQueryKeys.importSources,
-    queryFn: listVideoEditorImportSources,
-    enabled: showImport,
-  });
   const refresh = () =>
     void client.invalidateQueries({
       queryKey: videoEditorQueryKeys.assets(projectId),
@@ -233,35 +230,6 @@ export function VideoEditorAssetPanel({
       return { succeeded, failures };
     },
     retry: false,
-  });
-  const importAssets = useMutation({
-    mutationFn: async () => {
-      const imported = await importVideoEditorAssets(projectId, chosen);
-      const folderId = importFolderId.current;
-      if (folderId && imported.items.length) {
-        try {
-          await placeInFolder(
-            folderId,
-            imported.items.map((item) => item.id),
-          );
-        } catch (error) {
-          setPendingPlacements((current) => [
-            ...current,
-            { folderId, ids: imported.items.map((item) => item.id) },
-          ]);
-          setBatchMessage(
-            `已导入 ${imported.items.length} 个素材，但归入文件夹失败；素材暂在“未分类”。${apiErrorMessage(error, "请重试归类。")}`,
-          );
-        }
-      }
-      return imported;
-    },
-    onSuccess: () => {
-      setChosen([]);
-      setShowImport(false);
-      importFolderId.current = undefined;
-      refresh();
-    },
   });
   const remove = useMutation({
     mutationFn: (assetId: string) => deleteVideoEditorAsset(projectId, assetId),
@@ -935,24 +903,62 @@ export function VideoEditorAssetPanel({
         onApply={(chromaKey) => void applyDefaultChroma(chromaKey)}
       />
       {showImport ? (
-        <VideoEditorAssetImportDialog
-          items={sources.data?.items ?? []}
-          chosen={chosen}
-          pending={importAssets.isPending}
-          onToggle={(assetId) =>
-            setChosen((items) =>
-              items.includes(assetId)
-                ? items.filter((id) => id !== assetId)
-                : [...items, assetId],
-            )
-          }
-          onCancel={() => {
-            setShowImport(false);
-            setChosen([]);
-            importFolderId.current = undefined;
-          }}
-          onConfirm={() => importAssets.mutate()}
-        />
+        <div className="ve-dialog-backdrop">
+          <section
+            className="ve-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="选择剪辑素材"
+            style={{
+              width: "min(1040px, 92vw)",
+              maxHeight: "90vh",
+              overflow: "auto",
+            }}
+          >
+            <LibraryBrowser
+              picker
+              projectId={projectId}
+              accept="image/*,audio/*,video/*"
+              multiple
+              close={() => {
+                setShowImport(false);
+                importFolderId.current = undefined;
+              }}
+              onSelect={async (items, signal) => {
+                const importedIds: string[] = [];
+                for (const item of items) {
+                  signal.throwIfAborted();
+                  if (
+                    item.source === "project" &&
+                    item.projectId === projectId
+                  ) {
+                    importedIds.push(item.id);
+                    continue;
+                  }
+                  if (item.source === "core") {
+                    const file = await readLibraryFile(item, signal);
+                    const asset = await uploadVideoEditorAsset(
+                      projectId,
+                      file,
+                      signal,
+                    );
+                    importedIds.push(asset.id);
+                  } else {
+                    const result = await importVideoEditorAssets(projectId, [
+                      item.id,
+                    ]);
+                    importedIds.push(...result.items.map((asset) => asset.id));
+                  }
+                  refresh();
+                }
+                signal.throwIfAborted();
+                if (importFolderId.current && importedIds.length)
+                  await placeInFolder(importFolderId.current, importedIds);
+                refresh();
+              }}
+            />
+          </section>
+        </div>
       ) : null}
       <ConfirmDialog
         open={confirmBatchDelete}
