@@ -1,4 +1,3 @@
-import {ProjectFilesLink} from '@shared/ui/ProjectFilesLink';
 import {
   assistantElementSource,
   useAssistantElements,
@@ -418,7 +417,6 @@ export function VideoEditorPage({
         style={workspaceLayout.style}
       >
         <header className="ve-editor-topbar">
-        <ProjectFilesLink />
           <button className="ve-back" onClick={onBack}>
             <ArrowLeft aria-hidden />
           </button>
