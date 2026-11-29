@@ -25,12 +25,7 @@ function VideoWorkspace() {
   const writable = useAccountPermission("content.write");
   const registerNavigationGuard = useNavigationGuardRegistration();
   const { route, navigate } = useWorkshopNavigation(video);
-  const utilities = (
-    <WorkshopUtilities
-      application={video.definition.name}
-      projectId={route?.projectId}
-    />
-  );
+  const utilities = <WorkshopUtilities />;
   const openProject = (id: string) => navigate("video-editor-editor", id);
   const back = () => navigate("video-editor-projects");
   if (writable && route?.page === "video-editor-editor" && route.projectId)

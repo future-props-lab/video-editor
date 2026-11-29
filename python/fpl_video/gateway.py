@@ -4,7 +4,7 @@ import hashlib
 import hmac
 import re
 from pathlib import Path
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager, nullcontext
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -14,14 +14,14 @@ from fpl_video.runtime.lifecycle.locking import service_lock
 from fpl_video.service import APP_ID, PORT, PROJECT_ROOT, SERVICE, create_components
 
 
-def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core=None, launch_secret=None):
+def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core=None, launch_secret=None, lock_held=False):
     root = root.resolve()
     access, catalog, transport = create_components(root, run_worker=run_worker, embedded_core=embedded_core)
     web = web_root or PROJECT_ROOT / ".runtime/web"
 
     @asynccontextmanager
     async def lifespan(app):
-        with service_lock(root / "application"):
+        with nullcontext() if lock_held else service_lock(root / "application"):
             async with AsyncExitStack() as stack:
                 if embedded_core is not None:
                     await stack.enter_async_context(embedded_core)
@@ -86,6 +86,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
                 "/v1/app/session",
                 "/v1/app/login",
                 "/v1/app/password-session",
+                "/v1/app/local-session",
                 "/v1/app/appearance",
             }:
                 if request.headers.get("authorization"):
@@ -114,7 +115,7 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None, embedded_core
         ):
             if request.headers.get("origin") != origin:
                 return JSONResponse({"code": "origin_not_allowed"}, status_code=403)
-            if request.url.path not in {"/v1/app/session", "/v1/app/login", "/v1/app/password-session"}:
+            if request.url.path not in {"/v1/app/session", "/v1/app/login", "/v1/app/password-session", "/v1/app/local-session"}:
                 try:
                     current = actor(request)
                     if not hmac.compare_digest(
