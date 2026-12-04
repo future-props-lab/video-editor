@@ -107,10 +107,12 @@ func TestConcurrentIdenticalTimelineCommandsExecuteOnce(t *testing.T) {
 	p := timelineProject(t, s)
 	service := timelinecase.Service{Repository: s, Media: s}
 	batch := timelineCommand(t, addColorCommand)
-	results := make(chan error, 2)
+	results := make(chan error, 8)
 	var wg sync.WaitGroup
-	for range 2 {
+	start := make(chan struct{})
+	for range 8 {
 		wg.Go(func() {
+			<-start
 			out, err := service.Execute(context.Background(), "owner", p.ID, batch, func(context.Context) error { return nil })
 			if err == nil && out.Revision != 1 {
 				err = errors.New("unexpected revision")
@@ -118,6 +120,7 @@ func TestConcurrentIdenticalTimelineCommandsExecuteOnce(t *testing.T) {
 			results <- err
 		})
 	}
+	close(start)
 	wg.Wait()
 	close(results)
 	for err := range results {

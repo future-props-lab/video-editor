@@ -18,6 +18,13 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 	if _, err := s.Get(ctx, owner, id); err != nil {
 		return project.Timeline{}, err
 	}
+	// Read the revision before the receipt: observing a new revision must also
+	// observe the receipt committed with it. The reverse order can report a
+	// stale-version conflict for an identical request that just finished.
+	current, err := s.Timeline(ctx, owner, id)
+	if err != nil {
+		return project.Timeline{}, err
+	}
 	if replay, err := s.ReplayTimeline(ctx, owner, id, batch); err != nil {
 		return project.Timeline{}, err
 	} else if replay {
@@ -25,10 +32,6 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 	}
 	if batch.Expected < 0 || batch.Expected == math.MaxInt64 {
 		return project.Timeline{}, fault.New(422, "validation_error", "时间线版本超出可写范围")
-	}
-	current, err := s.Timeline(ctx, owner, id)
-	if err != nil {
-		return project.Timeline{}, err
 	}
 	if current.Revision != batch.Expected {
 		return project.Timeline{}, fault.Revision(batch.Expected, current.Revision, current)
@@ -47,13 +50,14 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 	ids := candidate.ReferenceIDs()
 	prepared, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "timeline", ResourceID: id, Expected: batch.Expected, Assets: ids})
 	if err != nil {
+		latest, readErr := s.Timeline(ctx, owner, id)
 		if replay, replayErr := s.ReplayTimeline(ctx, owner, id, batch); replay || replayErr != nil {
 			if replayErr != nil {
 				return project.Timeline{}, replayErr
 			}
 			return s.Timeline(ctx, owner, id)
 		}
-		if latest, readErr := s.Timeline(ctx, owner, id); readErr == nil && latest.Revision != batch.Expected {
+		if readErr == nil && latest.Revision != batch.Expected {
 			return project.Timeline{}, fault.Revision(batch.Expected, latest.Revision, latest)
 		}
 		return project.Timeline{}, err
