@@ -12,6 +12,7 @@ configureCorePlatform({
   assetPrefix: "/core-assets",
   localBrand: import.meta.env.VITE_FPL_LOCAL_BRAND === "1",
   product: {
+    application: "dsh-video-editor",
     fileBrowser,
     name: "视频剪辑工坊",
     projectsUrl: "/apps/video-editor",
