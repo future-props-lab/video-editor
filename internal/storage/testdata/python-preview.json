@@ -1,0 +1,27 @@
+{
+  "project": "e7926528-5fe5-5156-ad87-7cbeb94016b0",
+  "document": {
+    "tracks": [
+      {
+        "id": "track",
+        "kind": "visual",
+        "name": "颜色🧭",
+        "order": 0,
+        "clips": [
+          {
+            "id": "clip",
+            "trackId": "track",
+            "kind": "color",
+            "name": "颜色🧭",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "color": "#123456"
+          }
+        ]
+      }
+    ],
+    "transitions": []
+  },
+  "fingerprint": "1643846ad218b3fefd2c1b0b95343e88952d8dbb2fad3467a01a4f196b9dd88d",
+  "ready": true
+}

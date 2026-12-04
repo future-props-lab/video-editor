@@ -57,7 +57,7 @@ func definition() apphost.Definition {
 			cleanup()
 			return nil, nil, err
 		}
-		store := storage.NewProjects(db, refs)
+		store := storage.NewProjects(db, refs, files)
 		workers, cancel := context.WithCancel(context.Background())
 		var group sync.WaitGroup
 		group.Go(func() { refs.Run(workers) })
@@ -65,6 +65,7 @@ func definition() apphost.Definition {
 		closeApp := func() error { cancel(); group.Wait(); return cleanup() }
 		mux := http.NewServeMux()
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
+		(httpapi.Reads{Records: store}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
 		return mux, closeApp, nil

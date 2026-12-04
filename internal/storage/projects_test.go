@@ -2,6 +2,7 @@ package storage
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
@@ -10,6 +11,7 @@ import (
 	"github.com/future-props-lab/video-editor/internal/schema"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sync"
 	"testing"
 )
@@ -44,7 +46,7 @@ func fixture(t *testing.T) *Projects {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return NewProjects(db, refs)
+	return NewProjects(db, refs, files)
 }
 func TestProjectAtomicCreateReplayCASAndOwnerIsolation(t *testing.T) {
 	s := fixture(t)
@@ -72,7 +74,10 @@ func TestProjectAtomicCreateReplayCASAndOwnerIsolation(t *testing.T) {
 		t.Fatal("cross owner list", err)
 	}
 	timeline, err := s.Timeline(ctx, "owner", created.ID)
-	if err != nil || timeline.Revision != 0 || string(timeline.Document) != string(project.DefaultTimeline()) {
+	var actualDocument, expectedDocument any
+	json.Unmarshal(timeline.Document, &actualDocument)
+	json.Unmarshal(project.DefaultTimeline(), &expectedDocument)
+	if err != nil || timeline.Revision != 0 || !reflect.DeepEqual(actualDocument, expectedDocument) {
 		t.Fatal("initial editable document", err)
 	}
 	expected := jsonio.Integer64(0)

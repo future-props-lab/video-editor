@@ -13,6 +13,7 @@ import (
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/jsonio"
 	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/video-editor/internal/document"
 	"github.com/future-props-lab/video-editor/internal/project"
 	"github.com/google/uuid"
 	"time"
@@ -21,9 +22,16 @@ import (
 type Projects struct {
 	db         *sql.DB
 	References *retention.Source
+	Files      ProjectMedia
 }
 
-func NewProjects(db *sql.DB, refs *retention.Source) *Projects { return &Projects{db, refs} }
+type ProjectMedia interface {
+	ProjectFiles(context.Context, string, string, assets.ProjectScope) ([]assets.Asset, error)
+}
+
+func NewProjects(db *sql.DB, refs *retention.Source, files ProjectMedia) *Projects {
+	return &Projects{db: db, References: refs, Files: files}
+}
 
 type query interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
@@ -76,6 +84,21 @@ func (s *Projects) List(ctx context.Context, owner string) ([]project.Project, e
 	return out, rows.Err()
 }
 func (s *Projects) Timeline(ctx context.Context, owner, id string) (project.Timeline, error) {
+	out, err := s.TimelineSnapshot(ctx, owner, id)
+	if err != nil {
+		return out, err
+	}
+	doc, err := document.Normalize(out.Document)
+	if err != nil {
+		return out, err
+	}
+	out.Document, err = doc.JSON()
+	return out, err
+}
+
+// TimelineSnapshot retains the stored wire input for exact source fingerprints
+// and one-pass normalization at the frame/use-case boundary.
+func (s *Projects) TimelineSnapshot(ctx context.Context, owner, id string) (project.Timeline, error) {
 	var out project.Timeline
 	var raw string
 	err := s.db.QueryRowContext(ctx, `SELECT t.project_id,t.document,t.revision,CAST(t.updated_at AS TEXT) FROM video_editor_timelines t JOIN video_editor_projects p ON p.id=t.project_id WHERE p.owner_user_id=? AND p.id=?`, owner, id).Scan(&out.ProjectID, &raw, &out.Revision, &out.Updated)
