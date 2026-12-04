@@ -67,6 +67,7 @@ func definition() apphost.Definition {
 		closeApp := func() error { cancel(); group.Wait(); return cleanup() }
 		mux := http.NewServeMux()
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
+		(httpapi.FileBrowser{Store: store}).Install(mux)
 		frameEngine := compositor.New(os.Getenv("FPL_VIDEO_ENGINE_PYTHON"), os.Getenv("FPL_VIDEO_ENGINE_SCRIPT"), filepath.Join(runtime.Root, "rendering"), os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY"), files)
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
