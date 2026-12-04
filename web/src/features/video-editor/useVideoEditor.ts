@@ -1,3 +1,4 @@
+import {useEditorSave} from '@fpl/core-ui/lifecycle';
 import type { TransformDraft } from "./transformModel";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
 import { DEFAULT_EDITOR_LAYOUT } from "./editorLayout";
@@ -130,6 +131,10 @@ export function useVideoEditor(projectId: string) {
     [client, projectId],
   );
   useEffect(() => saveQueue.attach(), [saveQueue]);
+  useEditorSave(async () => {
+    if (!project.data || !timeline.data) throw new Error('时间线仍在加载，请稍后重试。');
+    await saveQueue.whenSaved();
+  });
   const renameMutation = useMutation({
     mutationFn: (title: string) => {
       if (!project.data) throw new Error("项目尚未就绪");
