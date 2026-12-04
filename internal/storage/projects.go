@@ -1,0 +1,204 @@
+package storage
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/apphost/operations"
+	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-kit/jsonio"
+	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/video-editor/internal/project"
+	"github.com/google/uuid"
+	"time"
+)
+
+type Projects struct {
+	db         *sql.DB
+	References *retention.Source
+}
+
+func NewProjects(db *sql.DB, refs *retention.Source) *Projects { return &Projects{db, refs} }
+
+type query interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+type scanner interface{ Scan(...any) error }
+
+const columns = "id,title,status,revision,CAST(created_at AS TEXT),CAST(updated_at AS TEXT),source_application,source_project_id,source_revision,source_compiler_version"
+
+func stamp() string {
+	return time.Now().UTC().Truncate(time.Microsecond).Format("2006-01-02T15:04:05.000000Z")
+}
+func timestamp(value string) string {
+	for _, layout := range []string{time.RFC3339Nano, "2006-01-02 15:04:05.999999999", "2006-01-02 15:04:05.999999999-07:00"} {
+		if parsed, err := time.Parse(layout, value); err == nil {
+			return parsed.UTC().Format("2006-01-02T15:04:05.000000Z")
+		}
+	}
+	return value
+}
+func scan(row scanner) (project.Project, error) {
+	var out project.Project
+	err := row.Scan(&out.ID, &out.Title, &out.Status, &out.Revision, &out.Created, &out.Updated, &out.SourceApplication, &out.SourceProject, &out.SourceRevision, &out.Compiler)
+	if err == sql.ErrNoRows {
+		return out, fault.New(404, "not_found", "剪辑项目不存在")
+	}
+	out.Created = timestamp(out.Created)
+	out.Updated = timestamp(out.Updated)
+	return out, err
+}
+func load(ctx context.Context, q query, owner, id string) (project.Project, error) {
+	return scan(q.QueryRowContext(ctx, "SELECT "+columns+" FROM video_editor_projects WHERE owner_user_id=? AND id=?", owner, id))
+}
+func (s *Projects) Get(ctx context.Context, owner, id string) (project.Project, error) {
+	return load(ctx, s.db, owner, id)
+}
+func (s *Projects) List(ctx context.Context, owner string) ([]project.Project, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT "+columns+" FROM video_editor_projects WHERE owner_user_id=? ORDER BY updated_at DESC,created_at DESC,id", owner)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []project.Project{}
+	for rows.Next() {
+		row, err := scan(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, row)
+	}
+	return out, rows.Err()
+}
+func (s *Projects) Timeline(ctx context.Context, owner, id string) (project.Timeline, error) {
+	var out project.Timeline
+	var raw string
+	err := s.db.QueryRowContext(ctx, `SELECT t.project_id,t.document,t.revision,CAST(t.updated_at AS TEXT) FROM video_editor_timelines t JOIN video_editor_projects p ON p.id=t.project_id WHERE p.owner_user_id=? AND p.id=?`, owner, id).Scan(&out.ProjectID, &raw, &out.Revision, &out.Updated)
+	if err == sql.ErrNoRows {
+		return out, fault.New(404, "not_found", "时间轴不存在")
+	}
+	if err != nil {
+		return out, err
+	}
+	if !json.Valid([]byte(raw)) {
+		return out, fault.New(409, "timeline_invalid", "原时间轴内容无效，请保留原件后核对")
+	}
+	out.Document = json.RawMessage(raw)
+	out.Updated = timestamp(out.Updated)
+	return out, nil
+}
+func replay(ctx context.Context, q operations.Query, scope operations.Scope) (project.Project, bool, error) {
+	raw, found, err := operations.Lookup(ctx, q, scope)
+	var out project.Project
+	if err != nil || !found {
+		return out, found, err
+	}
+	err = json.Unmarshal(raw, &out)
+	if err == nil && out.ID == "" {
+		err = errors.New("项目回执缺少原身份")
+	}
+	return out, true, err
+}
+func (s *Projects) abort(prepared retention.Prepared) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if s.References.AbortAfterRollback(ctx, prepared) == nil {
+		_ = s.References.Deliver(ctx, prepared.Owner, prepared.RequestID)
+	}
+}
+func (s *Projects) Create(ctx context.Context, owner, request string, input project.CreateInput, fresh func(context.Context) error) (project.Project, error) {
+	raw, err := jsonio.PythonJSONCompact(input)
+	if err != nil {
+		return project.Project{}, err
+	}
+	sum := sha256.Sum256(raw)
+	id := uuid.NewSHA1(uuid.NameSpaceURL, []byte("video-project\x00"+owner+"\x00"+request)).String()
+	scope := operations.Scope{Owner: owner, Kind: "video-project-create", Resource: id, Request: request, Fingerprint: hex.EncodeToString(sum[:])}
+	if saved, found, err := replay(ctx, s.db, scope); found || err != nil {
+		return saved, err
+	}
+	if err := operations.Reserve(ctx, s.db, scope); err != nil {
+		return project.Project{}, err
+	}
+	prepared, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "project", ResourceID: id, Expected: -1, Assets: []string{}})
+	if err != nil {
+		if saved, found, replayErr := replay(ctx, s.db, scope); found || replayErr != nil {
+			return saved, replayErr
+		}
+		return project.Project{}, err
+	}
+	if err := fresh(ctx); err != nil {
+		s.abort(prepared)
+		return project.Project{}, err
+	}
+	var result project.Project
+	created := false
+	err = sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+		if saved, found, err := replay(ctx, tx, scope); found || err != nil {
+			result = saved
+			return err
+		}
+		now := stamp()
+		_, err := tx.ExecContext(ctx, `INSERT INTO video_editor_projects(id,owner_user_id,title,status,revision,created_at,updated_at) VALUES(?,?,?,'draft',0,?,?)`, id, owner, input.Title, now, now)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, "INSERT INTO video_editor_timelines(project_id,document,revision,updated_at) VALUES(?,?,0,?)", id, string(project.DefaultTimeline()), now); err != nil {
+			return err
+		}
+		if err := s.References.Record(ctx, tx, prepared, 0, false); err != nil {
+			return err
+		}
+		result = project.Project{ID: id, Title: input.Title, Status: "draft", Created: now, Updated: now}
+		if err := operations.Record(ctx, tx, scope, result); err != nil {
+			return err
+		}
+		created = true
+		return nil
+	})
+	var unknown *sqlite.CommitError
+	if err != nil {
+		if !errors.As(err, &unknown) {
+			s.abort(prepared)
+		}
+		return project.Project{}, err
+	}
+	if !created {
+		s.abort(prepared)
+		return result, nil
+	}
+	if err := s.References.Deliver(ctx, owner, prepared.RequestID); err != nil {
+		return result, fault.New(503, "retention_unconfirmed", "项目已保存，素材引用仍待核对，请读取原请求")
+	}
+	return result, nil
+}
+func (s *Projects) Patch(ctx context.Context, owner, id string, input project.PatchInput) (project.Project, error) {
+	var out project.Project
+	err := sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+		current, err := load(ctx, tx, owner, id)
+		if err != nil {
+			return err
+		}
+		expected := int64(*input.Expected)
+		if current.Revision != expected {
+			return fault.Revision(expected, current.Revision, current)
+		}
+		if input.Title != nil {
+			current.Title = *input.Title
+		}
+		if input.Status != nil {
+			current.Status = *input.Status
+		}
+		current.Revision++
+		current.Updated = stamp()
+		_, err = tx.ExecContext(ctx, "UPDATE video_editor_projects SET title=?,status=?,revision=?,updated_at=? WHERE owner_user_id=? AND id=? AND revision=?", current.Title, current.Status, current.Revision, current.Updated, owner, id, expected)
+		out = current
+		return err
+	})
+	return out, err
+}
