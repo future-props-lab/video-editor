@@ -3,7 +3,10 @@ import { lazy } from "react";
 import { useStudioSession } from "@app/StudioSession";
 import { WorkshopShell } from "@app/layout/WorkshopShell";
 import { RuntimeAccessProvider } from "@features/accounts";
-import { AmadeusPageProvider } from "@features/amadeus/PageProvider";
+import {
+  AmadeusPageProvider,
+  AmadeusWorkspace,
+} from "@features/amadeus/PageProvider";
 import { VIDEO_EDITOR_MODULE as video } from "@features/video-editor/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
 import { NavigationProtection } from "@shared/ui/NavigationProtection";
@@ -68,14 +71,23 @@ function VideoWorkspace() {
 
 export default function VideoApplication() {
   const session = useStudioSession();
+  const assistantOnly = location.pathname.replace(/\/+$/, "") === "/amadeus";
   return (
     <RuntimeAccessProvider>
-      <AmadeusPageProvider key={session.me.user.id} session={session}>
+      <AmadeusPageProvider
+        key={session.me.user.id}
+        session={session}
+        workspaceOnly={assistantOnly}
+      >
         <NavigationProtection>
           <ApplicationUpdate />
-          <ApplicationPage>
-            <VideoWorkspace />
-          </ApplicationPage>
+          {assistantOnly ? (
+            <AmadeusWorkspace session={session} />
+          ) : (
+            <ApplicationPage>
+              <VideoWorkspace />
+            </ApplicationPage>
+          )}
         </NavigationProtection>
       </AmadeusPageProvider>
     </RuntimeAccessProvider>
