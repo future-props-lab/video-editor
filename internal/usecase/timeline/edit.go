@@ -53,5 +53,11 @@ func (s Service) Execute(ctx context.Context, owner, id string, batch document.B
 	if err := candidate.ValidateAssets(facts); err != nil {
 		return project.Timeline{}, err
 	}
+	for _, id := range batch.AlignmentAssets(candidate) {
+		fact, ok := facts[id]
+		if !ok || fact.Kind != "audio" || fact.Processing != "ready" {
+			return project.Timeline{}, fault.New(422, "audio_not_ready", "音频素材尚未准备好")
+		}
+	}
 	return s.Repository.CommitTimeline(ctx, owner, id, batch, candidate, fresh)
 }

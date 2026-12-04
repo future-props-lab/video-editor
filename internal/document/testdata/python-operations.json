@@ -4972,5 +4972,2185 @@
         }
       ]
     }
+  },
+  {
+    "name": "align audio seam",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1000000,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "alignAudioSeam",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "sourceInUs": 300000,
+          "fadeDurationUs": 100000,
+          "transitionId": "seam"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "alignAudioSeam",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "sourceInUs": 300000,
+        "fadeDurationUs": 100000,
+        "transitionId": "seam"
+      }
+    ],
+    "expected": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [
+        {
+          "id": "seam",
+          "kind": "audio-crossfade",
+          "durationUs": 100000,
+          "placement": "between",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "direction": "left",
+          "easing": "linear"
+        }
+      ],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": [
+            {
+              "id": "a",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 0,
+              "durationUs": 1000000,
+              "sourceInUs": 0,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": []
+            },
+            {
+              "id": "b",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 900000,
+              "durationUs": 1000000,
+              "sourceInUs": 300000,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "set audio transition",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1000000,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "setAudioTransition",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "durationUs": 200000,
+          "transitionId": "seam",
+          "kind": "audio-equal-power"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "setAudioTransition",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "transitionId": "seam",
+        "kind": "audio-equal-power",
+        "durationUs": 200000,
+        "easing": "ease-in-out"
+      }
+    ],
+    "expected": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [
+        {
+          "id": "seam",
+          "kind": "audio-equal-power",
+          "durationUs": 200000,
+          "placement": "between",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "direction": "left",
+          "easing": "ease-in-out"
+        }
+      ],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": [
+            {
+              "id": "a",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 0,
+              "durationUs": 1000000,
+              "sourceInUs": 0,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": []
+            },
+            {
+              "id": "b",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 800000,
+              "durationUs": 1000000,
+              "sourceInUs": 0,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "resize audio transition",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1000000,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "setAudioTransition",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "durationUs": 200000,
+          "transitionId": "seam",
+          "kind": "audio-equal-power"
+        },
+        {
+          "type": "setAudioTransition",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "durationUs": 300000,
+          "transitionId": "seam",
+          "kind": "audio-dip"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "setAudioTransition",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "transitionId": "seam",
+        "kind": "audio-equal-power",
+        "durationUs": 200000,
+        "easing": "ease-in-out"
+      },
+      {
+        "type": "setAudioTransition",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "transitionId": "seam",
+        "kind": "audio-dip",
+        "durationUs": 300000,
+        "easing": "ease-in-out"
+      }
+    ],
+    "expected": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [
+        {
+          "id": "seam",
+          "kind": "audio-dip",
+          "durationUs": 300000,
+          "placement": "between",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "direction": "left",
+          "easing": "ease-in-out"
+        }
+      ],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": [
+            {
+              "id": "a",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 0,
+              "durationUs": 1000000,
+              "sourceInUs": 0,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": []
+            },
+            {
+              "id": "b",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 700000,
+              "durationUs": 1000000,
+              "sourceInUs": 0,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "audio seam too long",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1000000,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "setAudioTransition",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "durationUs": 1000000,
+          "transitionId": "seam",
+          "kind": "audio-equal-power"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "setAudioTransition",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "transitionId": "seam",
+        "kind": "audio-equal-power",
+        "durationUs": 1000000,
+        "easing": "ease-in-out"
+      }
+    ],
+    "invalid": true
+  },
+  {
+    "name": "audio seam gap",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1500000,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "setAudioTransition",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "durationUs": 200000,
+          "transitionId": "seam",
+          "kind": "audio-equal-power"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1500000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "setAudioTransition",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "transitionId": "seam",
+        "kind": "audio-equal-power",
+        "durationUs": 200000,
+        "easing": "ease-in-out"
+      }
+    ],
+    "invalid": true
+  },
+  {
+    "name": "align other audio asset",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1000000,
+            "durationUs": 1000000,
+            "assetId": "other"
+          }
+        },
+        {
+          "type": "alignAudioSeam",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "sourceInUs": 300000,
+          "fadeDurationUs": 100000,
+          "transitionId": "seam"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "other",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "alignAudioSeam",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "sourceInUs": 300000,
+        "fadeDurationUs": 100000,
+        "transitionId": "seam"
+      }
+    ],
+    "invalid": true
+  },
+  {
+    "name": "align looped audio",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio",
+            "sourceLoop": true
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1000000,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "alignAudioSeam",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "sourceInUs": 300000,
+          "fadeDurationUs": 100000,
+          "transitionId": "seam"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": true,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "alignAudioSeam",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "sourceInUs": 300000,
+        "fadeDurationUs": 100000,
+        "transitionId": "seam"
+      }
+    ],
+    "invalid": true
+  },
+  {
+    "name": "align shifts linked following",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1000000,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "c",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 2000000,
+            "durationUs": 1000000,
+            "assetId": "audio",
+            "linkGroupId": "following"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "visual-follower",
+            "trackId": "visual-1",
+            "kind": "color",
+            "name": "Clip",
+            "timelineStartUs": 2000000,
+            "durationUs": 1000000,
+            "color": "#123456",
+            "linkGroupId": "following"
+          }
+        },
+        {
+          "type": "alignAudioSeam",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "sourceInUs": 300000,
+          "fadeDurationUs": 100000,
+          "transitionId": "seam"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "c",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 2000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": [],
+          "linkGroupId": "following"
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "visual-follower",
+          "trackId": "visual-1",
+          "kind": "color",
+          "name": "Clip",
+          "timelineStartUs": 2000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "color": "#123456",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": [],
+          "linkGroupId": "following"
+        }
+      },
+      {
+        "type": "alignAudioSeam",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "sourceInUs": 300000,
+        "fadeDurationUs": 100000,
+        "transitionId": "seam"
+      }
+    ],
+    "expected": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [
+        {
+          "id": "seam",
+          "kind": "audio-crossfade",
+          "durationUs": 100000,
+          "placement": "between",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "direction": "left",
+          "easing": "linear"
+        }
+      ],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": [
+            {
+              "id": "visual-follower",
+              "trackId": "visual-1",
+              "kind": "color",
+              "name": "Clip",
+              "timelineStartUs": 1900000,
+              "durationUs": 1000000,
+              "sourceInUs": 0,
+              "sourceLoop": false,
+              "color": "#123456",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": [],
+              "linkGroupId": "following"
+            }
+          ]
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": [
+            {
+              "id": "a",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 0,
+              "durationUs": 1000000,
+              "sourceInUs": 0,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": []
+            },
+            {
+              "id": "b",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 900000,
+              "durationUs": 1000000,
+              "sourceInUs": 300000,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": []
+            },
+            {
+              "id": "c",
+              "trackId": "audio-1",
+              "kind": "audio",
+              "name": "Clip",
+              "timelineStartUs": 1900000,
+              "durationUs": 1000000,
+              "sourceInUs": 0,
+              "sourceLoop": false,
+              "assetId": "audio",
+              "fontSize": 72,
+              "textColor": "#ffffff",
+              "fitMode": "cover",
+              "flipX": false,
+              "volume": 1.0,
+              "transform": {
+                "x": 960.0,
+                "y": 540.0,
+                "anchor": "center",
+                "scaleX": 1.0,
+                "scaleY": 1.0,
+                "rotation": 0.0,
+                "opacity": 1.0,
+                "brightness": 1.0
+              },
+              "keyframes": [],
+              "timedEffects": [],
+              "linkGroupId": "following"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "align locked linked following",
+    "document": {
+      "schemaVersion": "1.0",
+      "settings": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "backgroundColor": "#000000",
+        "videoFitPolicyVersion": 1
+      },
+      "assetOrganization": {
+        "folders": [],
+        "rootAssetIds": []
+      },
+      "transitions": [],
+      "tracks": [
+        {
+          "id": "visual-1",
+          "kind": "visual",
+          "name": "画面 1",
+          "order": 0,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "mixed-1",
+          "kind": "mixed",
+          "name": "混合 1",
+          "order": 1,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        },
+        {
+          "id": "audio-1",
+          "kind": "audio",
+          "name": "音频 1",
+          "order": 2,
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "clips": []
+        }
+      ]
+    },
+    "body": {
+      "expectedRevision": 0,
+      "requestId": "synthetic-request",
+      "operations": [
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "a",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 0,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "b",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 1000000,
+            "durationUs": 1000000,
+            "assetId": "audio"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "c",
+            "trackId": "audio-1",
+            "kind": "audio",
+            "name": "Clip",
+            "timelineStartUs": 2000000,
+            "durationUs": 1000000,
+            "assetId": "audio",
+            "linkGroupId": "following"
+          }
+        },
+        {
+          "type": "addClip",
+          "clip": {
+            "id": "visual-follower",
+            "trackId": "visual-1",
+            "kind": "color",
+            "name": "Clip",
+            "timelineStartUs": 2000000,
+            "durationUs": 1000000,
+            "color": "#123456",
+            "linkGroupId": "following"
+          }
+        },
+        {
+          "type": "updateTrack",
+          "trackId": "visual-1",
+          "patch": {
+            "locked": true
+          }
+        },
+        {
+          "type": "alignAudioSeam",
+          "fromClipId": "a",
+          "toClipId": "b",
+          "sourceInUs": 300000,
+          "fadeDurationUs": 100000,
+          "transitionId": "seam"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "a",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 0,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "b",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 1000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": []
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "c",
+          "trackId": "audio-1",
+          "kind": "audio",
+          "name": "Clip",
+          "timelineStartUs": 2000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "assetId": "audio",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": [],
+          "linkGroupId": "following"
+        }
+      },
+      {
+        "type": "addClip",
+        "clip": {
+          "id": "visual-follower",
+          "trackId": "visual-1",
+          "kind": "color",
+          "name": "Clip",
+          "timelineStartUs": 2000000,
+          "durationUs": 1000000,
+          "sourceInUs": 0,
+          "sourceLoop": false,
+          "color": "#123456",
+          "fontSize": 72,
+          "textColor": "#ffffff",
+          "fitMode": "cover",
+          "flipX": false,
+          "volume": 1.0,
+          "transform": {
+            "x": 960.0,
+            "y": 540.0,
+            "anchor": "center",
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "rotation": 0.0,
+            "opacity": 1.0,
+            "brightness": 1.0
+          },
+          "keyframes": [],
+          "timedEffects": [],
+          "linkGroupId": "following"
+        }
+      },
+      {
+        "type": "updateTrack",
+        "trackId": "visual-1",
+        "patch": {
+          "locked": true
+        }
+      },
+      {
+        "type": "alignAudioSeam",
+        "fromClipId": "a",
+        "toClipId": "b",
+        "sourceInUs": 300000,
+        "fadeDurationUs": 100000,
+        "transitionId": "seam"
+      }
+    ],
+    "invalid": true
   }
 ]

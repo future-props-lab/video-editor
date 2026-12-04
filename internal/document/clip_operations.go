@@ -182,7 +182,9 @@ func applyClipOperation(value, op map[string]any) error {
 			}
 		}
 		return editError("transition_not_found", "找不到指定转场")
-	case "alignAudioSeam", "setAudioTransition", "applyClipMerge", "undoClipMerge":
+	case "alignAudioSeam", "setAudioTransition":
+		return applyAudioOperation(value, op)
+	case "applyClipMerge", "undoClipMerge":
 		return fault.New(503, "timeline_operation_unavailable", "此专业操作的上下文验证仍待接入；原时间轴未改动")
 	}
 	return invalid("未知时间线操作")

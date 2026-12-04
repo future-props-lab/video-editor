@@ -57,6 +57,18 @@ case("speed video",[add(clip(kind="video",assetId="video")),op("setClipSpeed",cl
 case("speed invalid color",[add(clip()),op("setClipSpeed",clipId="clip",playbackRate=2)])
 case("split timed effect",[add(clip(kind="image",assetId="image",timedEffects=[{"id":"pulse","kind":"blur","startUs":0,"durationUs":1000000,"progressStart":0.2,"progressEnd":0.8}])),op("splitClip",clipId="clip",atUs=400000,newClipId="right")])
 case("source references in folders",[op("setAssetOrganization",organization={"folders":[{"id":"folder","name":" Clips ","assetIds":["image"]}]})])
+audio_pair=[add(clip("a",kind="audio",trackId="audio-1",assetId="audio")),add(clip("b",kind="audio",trackId="audio-1",assetId="audio",timelineStartUs=1000000))]
+alignment=op("alignAudioSeam",fromClipId="a",toClipId="b",sourceInUs=300000,fadeDurationUs=100000,transitionId="seam")
+transition=op("setAudioTransition",fromClipId="a",toClipId="b",durationUs=200000,transitionId="seam",kind="audio-equal-power")
+case("align audio seam",[*audio_pair,alignment])
+case("set audio transition",[*audio_pair,transition])
+case("resize audio transition",[*audio_pair,transition,{**transition,"durationUs":300000,"kind":"audio-dip"}])
+case("audio seam too long",[*audio_pair,{**transition,"durationUs":1000000}])
+case("audio seam gap",[audio_pair[0],add(clip("b",kind="audio",trackId="audio-1",assetId="audio",timelineStartUs=1500000)),transition])
+case("align other audio asset",[audio_pair[0],add(clip("b",kind="audio",trackId="audio-1",assetId="other",timelineStartUs=1000000)),alignment])
+case("align looped audio",[add(clip("a",kind="audio",trackId="audio-1",assetId="audio",sourceLoop=True)),audio_pair[1],alignment])
+case("align shifts linked following",[*audio_pair,add(clip("c",kind="audio",trackId="audio-1",assetId="audio",timelineStartUs=2000000,linkGroupId="following")),add(clip("visual-follower",timelineStartUs=2000000,linkGroupId="following")),alignment])
+case("align locked linked following",[*audio_pair,add(clip("c",kind="audio",trackId="audio-1",assetId="audio",timelineStartUs=2000000,linkGroupId="following")),add(clip("visual-follower",timelineStartUs=2000000,linkGroupId="following")),op("updateTrack",trackId="visual-1",patch={"locked":True}),alignment])
 
 target=Path(__file__).resolve().parents[1]/"internal/document/testdata/python-operations.json"
 target.write_text(json.dumps(cases,ensure_ascii=False,indent=2)+"\n")
