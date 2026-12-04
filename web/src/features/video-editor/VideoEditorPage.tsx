@@ -417,7 +417,7 @@ export function VideoEditorPage({
         style={workspaceLayout.style}
       >
         <header className="ve-editor-topbar">
-          <button className="ve-back" onClick={onBack}>
+          <button className="ve-back" aria-label="返回剪辑列表" onClick={onBack}>
             <ArrowLeft aria-hidden />
           </button>
           <div className="ve-editor-title">
