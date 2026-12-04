@@ -23,3 +23,15 @@ func Read(name string, value any) (json.RawMessage, error) {
 	}
 	return bundle.Project(name, raw)
 }
+
+func NonNull(name string, value any) (json.RawMessage, error) {
+	bundle, err := reads()
+	if err != nil {
+		return nil, err
+	}
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	return bundle.ProjectNonNull(name, raw)
+}

@@ -17,7 +17,13 @@ type EditorReadModel interface {
 	Previews(context.Context, string, string) ([]json.RawMessage, error)
 	TimelineSnapshot(context.Context, string, string) (project.Timeline, error)
 }
-type Reads struct{ Records EditorReadModel }
+type FrameRenderer interface {
+	Frame(context.Context, string, string, document.Document, int64, int, string) ([]byte, error)
+}
+type Reads struct {
+	Records  EditorReadModel
+	Renderer FrameRenderer
+}
 
 func (a Reads) Install(mux *http.ServeMux) {
 	const base = "/v1/video-editor/projects/{project}"
@@ -75,7 +81,12 @@ func (a Reads) Install(mux *http.ServeMux) {
 		if err != nil {
 			return err
 		}
-		data, err := doc.EmptyFrame(timeUS, width, q.Get("withoutChromaClipId"))
+		var data []byte
+		if !doc.HasClips() || a.Renderer == nil {
+			data, err = doc.EmptyFrame(timeUS, width, q.Get("withoutChromaClipId"))
+		} else {
+			data, err = a.Renderer.Frame(r.Context(), p.OwnerID, r.PathValue("project"), doc, timeUS, width, q.Get("withoutChromaClipId"))
+		}
 		if err != nil {
 			return err
 		}

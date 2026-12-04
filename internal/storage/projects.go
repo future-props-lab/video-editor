@@ -99,9 +99,12 @@ func (s *Projects) Timeline(ctx context.Context, owner, id string) (project.Time
 // TimelineSnapshot retains the stored wire input for exact source fingerprints
 // and one-pass normalization at the frame/use-case boundary.
 func (s *Projects) TimelineSnapshot(ctx context.Context, owner, id string) (project.Timeline, error) {
+	return timelineSnapshot(ctx, s.db, owner, id)
+}
+func timelineSnapshot(ctx context.Context, q query, owner, id string) (project.Timeline, error) {
 	var out project.Timeline
 	var raw string
-	err := s.db.QueryRowContext(ctx, `SELECT t.project_id,t.document,t.revision,CAST(t.updated_at AS TEXT) FROM video_editor_timelines t JOIN video_editor_projects p ON p.id=t.project_id WHERE p.owner_user_id=? AND p.id=?`, owner, id).Scan(&out.ProjectID, &raw, &out.Revision, &out.Updated)
+	err := q.QueryRowContext(ctx, `SELECT t.project_id,t.document,t.revision,CAST(t.updated_at AS TEXT) FROM video_editor_timelines t JOIN video_editor_projects p ON p.id=t.project_id WHERE p.owner_user_id=? AND p.id=?`, owner, id).Scan(&out.ProjectID, &raw, &out.Revision, &out.Updated)
 	if err == sql.ErrNoRows {
 		return out, fault.New(404, "not_found", "时间轴不存在")
 	}
@@ -155,8 +158,17 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 		}
 		return project.Project{}, err
 	}
-	if err := fresh(ctx); err != nil {
+	timelinePins, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "timeline", ResourceID: id, Expected: -1, Assets: []string{}})
+	if err != nil {
 		s.abort(prepared)
+		if saved, found, replayErr := replay(ctx, s.db, scope); found || replayErr != nil {
+			return saved, replayErr
+		}
+		return project.Project{}, err
+	}
+	abortCreation := func() { s.abort(prepared); s.abort(timelinePins) }
+	if err := fresh(ctx); err != nil {
+		abortCreation()
 		return project.Project{}, err
 	}
 	var result project.Project
@@ -177,6 +189,9 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 		if err := s.References.Record(ctx, tx, prepared, 0, false); err != nil {
 			return err
 		}
+		if err := s.References.Record(ctx, tx, timelinePins, 0, false); err != nil {
+			return err
+		}
 		result = project.Project{ID: id, Title: input.Title, Status: "draft", Created: now, Updated: now}
 		if err := operations.Record(ctx, tx, scope, result); err != nil {
 			return err
@@ -187,16 +202,19 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 	var unknown *sqlite.CommitError
 	if err != nil {
 		if !errors.As(err, &unknown) {
-			s.abort(prepared)
+			abortCreation()
 		}
 		return project.Project{}, err
 	}
 	if !created {
-		s.abort(prepared)
+		abortCreation()
 		return result, nil
 	}
 	if err := s.References.Deliver(ctx, owner, prepared.RequestID); err != nil {
 		return result, fault.New(503, "retention_unconfirmed", "项目已保存，素材引用仍待核对，请读取原请求")
+	}
+	if err := s.References.Deliver(ctx, owner, timelinePins.RequestID); err != nil {
+		return result, fault.New(503, "retention_unconfirmed", "项目已保存，时间线素材引用仍待核对，请读取原请求")
 	}
 	return result, nil
 }

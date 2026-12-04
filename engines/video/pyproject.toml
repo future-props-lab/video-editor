@@ -1,0 +1,9 @@
+[project]
+name = "fpl-video-compositor-engine"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "Pillow==12.3.0",
+  "numpy==2.5.5",
+  "pydantic==2.14.4",
+]

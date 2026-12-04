@@ -1,0 +1,86 @@
+{
+  "source": "python-baseline-2026-12-03",
+  "purpose": "deterministic compositor only; no HTTP, database, identity, task queue or model execution",
+  "files": {
+    "contracts/video_editor/timeline_document.py": {
+      "source": "python/fpl_video/contracts/video_editor/timeline_document.py",
+      "source_sha256": "0d31ebdcf21cbc2f5b3ff4b61fa000b4f852c16c6ad2c5d1a694bd3dcca8f6fb",
+      "engine_sha256": "0d31ebdcf21cbc2f5b3ff4b61fa000b4f852c16c6ad2c5d1a694bd3dcca8f6fb"
+    },
+    "rendering/local/audio_transitions.py": {
+      "source": "python/fpl_video/rendering/local/audio_transitions.py",
+      "source_sha256": "d17ba08bf0e120fbb695cf408614d325f0321be50e789d3282a528f4d372c3b5",
+      "engine_sha256": "d17ba08bf0e120fbb695cf408614d325f0321be50e789d3282a528f4d372c3b5"
+    },
+    "rendering/local/chroma_key.py": {
+      "source": "python/fpl_video/rendering/local/chroma_key.py",
+      "source_sha256": "f432def59183b6e5d5fe77a25d0a463f9f78dc9e892f0e64b7c15345d7f5f5fb",
+      "engine_sha256": "adbb0bf06908e3194eb66e833136f67063fdb7b636cd2baeeabc39dd616392c4"
+    },
+    "rendering/local/directional_transitions.py": {
+      "source": "python/fpl_video/rendering/local/directional_transitions.py",
+      "source_sha256": "4a6c2b05f4009ae9e554dee1f2770c0e3b426000a1323e3e88ab5af5eb6c1188",
+      "engine_sha256": "4a6c2b05f4009ae9e554dee1f2770c0e3b426000a1323e3e88ab5af5eb6c1188"
+    },
+    "rendering/local/evaluator.py": {
+      "source": "python/fpl_video/rendering/local/evaluator.py",
+      "source_sha256": "aa7127c684d493d0ef16f8b9fd81c64b71240aa0005d18ea910b7b5136304c01",
+      "engine_sha256": "5388ed37fbb91e83cbbdf1f76de32c171cf97d93d22f58483f83b04989eea80a"
+    },
+    "rendering/local/frame_renderer.py": {
+      "source": "python/fpl_video/rendering/local/frame_renderer.py",
+      "source_sha256": "51c372b96161da5c39aada1192afde36cbd51617832f0e5c9a57de3d1479c8af",
+      "engine_sha256": "16011a7417566a06b429020420a689511e2ec26e10af8493c650dbe740792e4f"
+    },
+    "rendering/local/inputs.py": {
+      "source": "python/fpl_video/rendering/local/inputs.py",
+      "source_sha256": "43f6bc90dc1c5caaeb7aa440dfcb6f1c390546e813f300643baa4a6e2787821e",
+      "engine_sha256": "a88b8d27a8cd0ce9b1c9a53d1245d6c5ef7ac7273f7a906d5e95c404cce859b3"
+    },
+    "rendering/local/page_curl.py": {
+      "source": "python/fpl_video/rendering/local/page_curl.py",
+      "source_sha256": "70161ff49ff7e0fb5b562e375079b98f11caac4b4a2642c85b94e1263a02d101",
+      "engine_sha256": "70161ff49ff7e0fb5b562e375079b98f11caac4b4a2642c85b94e1263a02d101"
+    },
+    "rendering/local/speed.py": {
+      "source": "python/fpl_video/rendering/local/speed.py",
+      "source_sha256": "f4cd9a9aa5e61076bbc91d13bb17b3bc9ef5c12775d47b768c318b545a843600",
+      "engine_sha256": "05928c2c35a698ea675db228761d4a34919f6fed7da2a64415c566603e0ed0d1"
+    },
+    "rendering/local/spin_blur.py": {
+      "source": "python/fpl_video/rendering/local/spin_blur.py",
+      "source_sha256": "b018018ffadbda495005630e97694d8ca988eeb89124dd26ada0fa3c7138299b",
+      "engine_sha256": "b018018ffadbda495005630e97694d8ca988eeb89124dd26ada0fa3c7138299b"
+    },
+    "rendering/local/text_layer.py": {
+      "source": "python/fpl_video/rendering/local/text_layer.py",
+      "source_sha256": "adbf4b35d34dc8eafb960ce88959836fac10562b752a7626f4a86114d6e78261",
+      "engine_sha256": "3c0f530f250c1b8549f5ec44df98a408b6f0683b20f3dc5522d3630ebb8843c6"
+    },
+    "rendering/local/timed_effects.py": {
+      "source": "python/fpl_video/rendering/local/timed_effects.py",
+      "source_sha256": "1b5221de796550b5b5bbccea30cb261ba41790fb19393c3cbb4f5a77e127082e",
+      "engine_sha256": "85849259ea2cffa5ee93ce12a204966b589f9a8a40a3745af9a4d096ff1de723"
+    },
+    "rendering/local/timeline_ranges.py": {
+      "source": "python/fpl_video/rendering/local/timeline_ranges.py",
+      "source_sha256": "9c38f7e98b3a98119ed09036ca27f71ca6489f6333b8fc354d462f268b23aeb8",
+      "engine_sha256": "c9d462b0906fb81c37d9a970b4126d300e8dbbd15937220e71d783c8a3bb20f4"
+    },
+    "rendering/local/video_sampling.py": {
+      "source": "python/fpl_video/rendering/local/video_sampling.py",
+      "source_sha256": "04f12333054a9098f35e261cadfed5c108b9ac7dff14dbc5ee67c6ee3072083d",
+      "engine_sha256": "04f12333054a9098f35e261cadfed5c108b9ac7dff14dbc5ee67c6ee3072083d"
+    },
+    "rendering/local/assets/NotoSansSC-Regular.ttf": {
+      "source": "python/fpl_video/rendering/local/assets/NotoSansSC-Regular.ttf",
+      "source_sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+      "engine_sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b"
+    },
+    "rendering/local/assets/OFL.txt": {
+      "source": "python/fpl_video/rendering/local/assets/OFL.txt",
+      "source_sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
+      "engine_sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+    }
+  }
+}

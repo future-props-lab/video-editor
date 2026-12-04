@@ -8,10 +8,12 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/video-editor/internal/compositor"
 	"github.com/future-props-lab/video-editor/internal/httpapi"
 	"github.com/future-props-lab/video-editor/internal/project"
 	"github.com/future-props-lab/video-editor/internal/schema"
 	"github.com/future-props-lab/video-editor/internal/storage"
+	timelinecase "github.com/future-props-lab/video-editor/internal/usecase/timeline"
 	"net/http"
 	"os"
 	"os/signal"
@@ -65,7 +67,9 @@ func definition() apphost.Definition {
 		closeApp := func() error { cancel(); group.Wait(); return cleanup() }
 		mux := http.NewServeMux()
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
-		(httpapi.Reads{Records: store}).Install(mux)
+		frameEngine := compositor.New(os.Getenv("FPL_VIDEO_ENGINE_PYTHON"), os.Getenv("FPL_VIDEO_ENGINE_SCRIPT"), filepath.Join(runtime.Root, "rendering"), os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY"), files)
+		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
+		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
 		return mux, closeApp, nil
