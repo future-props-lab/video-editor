@@ -11,7 +11,7 @@ export const name = "dsh-video-editor";
 export const Config = Schema.object({
   manageService: Schema.boolean()
     .default(true)
-    .description("随插件开关启动和正常停止服务"),
+    .description("需要连接时启动服务；停用插件保持应用运行"),
   serviceDirectory: Schema.string().description(
     "独立服务安装目录；留空使用本机安装包登记",
   ),
@@ -44,16 +44,17 @@ export const apply = (ctx, config = {}) => {
             ),
             serviceDirectory: config.serviceDirectory,
             manageService: config.manageService,
+            keepRunningOnDispose: true,
             manifest: new URL("./runtime/service.json", import.meta.url),
           });
     if (config.manageService !== false && !service)
       throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
     yield async () => {
       if (service?.dispose) await service.dispose();
-      else await service?.stop();
+      // Disconnection never owns the lifetime of the application process.
     };
-    try { await service?.start(); }
-    catch (error) { if (error.code !== "setup_required") throw error; }
+    // Activation only registers capabilities. The first business request owns startup.
+    config = {...config, ensureService: () => service?.start()};
     const removeNative = ctx.dshCore.registerNativeTools?.(ctx, nativeTools,
       (operation, args, execution) => applicationRequest(ctx, config, endpoint, "video-editor", operation, args, execution));
     yield () => removeNative?.();
