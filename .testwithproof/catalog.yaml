@@ -1,0 +1,24 @@
+version: 1
+features:
+  - id: native-assets-page
+    title: 原生剪辑素材页面
+    description: 独立临时根、生产Core普通用户SSO、已提交Go与精确CoreUI pin、实际Chrome；0模型。
+    criteria:
+      - id: native-assets-page.roundtrip
+        title: 大素材上传、编辑、引用保护、删除与重启
+        expected: 从项目页创建剪辑，在UI上传超过1MiB素材并读取真实派生预览；UI下载原件完整SHA一致；名称和默认效果保存刷新保持；通过UI上clip后删除被拒且原件保持；独立未引用副本由UI删除，刷新及公开CLI同根重启不再出现；保留宽窄屏和明暗截图及真实网络trace，无未说明API错误，无模型调用。截图由人审。
+        tests: [{executor: nativeAssetsPage, id: native-assets-page.roundtrip}]
+        evidence: [steps, file, screenshot, trace]
+        reviewRequired: true
+      - id: native-assets-page.other-kinds
+        title: 音频、视频、字体的完整页面素材路径
+        expected: 后续使用实际音视频和字体分别通过对应处理、预览、编辑与引用界面；PNG流程不替代这些界面证据。
+        tests: []
+        evidence: [steps, file, screenshot, trace]
+        reviewRequired: true
+      - id: native-assets-page.formal-payload
+        title: 正式安装载荷与平台交付
+        expected: 正式清单、安装及启动入口单独验收；本地已初始化根与隔离源码构建不代表正式载荷完成。
+        tests: []
+        evidence: [steps, file]
+        reviewRequired: false

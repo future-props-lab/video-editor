@@ -42,9 +42,44 @@ class NativeFixture(Fixture):
         revisions["fpl-core"] = CORE_REVISION
         if self.reuse:
             self.versions = json.loads((self.reuse / "go-versions.json").read_text())
-            for name in ("fpl-core", "fpl-kit", "video-editor"):
-                if self.versions[name] != revisions[name]:
-                    raise RuntimeError("Cannot reuse binaries from different provider revisions")
+            if getattr(self, "browser_reuse", False):
+                if self.versions["fpl-core"] != CORE_REVISION:
+                    raise RuntimeError("Browser binary input differs from the fixed Core contract")
+                subprocess.run(
+                    [
+                        "git",
+                        "diff",
+                        "--exit-code",
+                        self.versions["video-editor"],
+                        "HEAD",
+                        "--",
+                        "go.mod",
+                        "go.sum",
+                        "cmd",
+                        "internal",
+                        "engines",
+                        "python",
+                        "contracts",
+                    ],
+                    cwd=REPO,
+                    check=True,
+                    capture_output=True,
+                )
+                prior = json.loads((self.reuse / "report.json").read_text())
+                if prior.get("error") or not prior.get("checks"):
+                    raise RuntimeError("Browser requires a passing immutable native binary input")
+                for name, executable in (("core", "fpl-core"), ("video", "fpl-video")):
+                    if (
+                        hashlib.sha256((self.reuse / executable).read_bytes()).hexdigest()
+                        != prior["binary_sha256"][name]
+                    ):
+                        raise RuntimeError("Native binary input hash changed")
+            else:
+                for name in ("fpl-core", "fpl-kit", "video-editor"):
+                    if self.versions[name] != revisions[name]:
+                        raise RuntimeError(
+                            "Cannot reuse binaries from different provider revisions"
+                        )
             self.source = self.reuse / "source"
         else:
             self.source = self.directory / "source"
@@ -185,11 +220,16 @@ def main():
         "--report-root", type=Path, default=WORKSPACE / ".local/video-project-assets-native"
     )
     parser.add_argument("--reuse-build", type=Path)
+    parser.add_argument("--browser", action="store_true")
     options = parser.parse_args()
+    if options.browser and options.report_root == WORKSPACE / ".local/video-project-assets-native":
+        options.report_root = WORKSPACE / ".local/video-project-assets-browser"
     runs = options.report_root / "runs"
     runs.mkdir(parents=True, exist_ok=True)
     f = NativeFixture(applications=["video-editor"], runtime_parent=runs)
     f.reuse = options.reuse_build
+    f.browser_reuse = options.browser
+    web = None
     report = {
         "models_called": 0,
         "identity": "real-production-Core-password-account",
@@ -202,6 +242,28 @@ def main():
         print(json.dumps({"checked": label}), flush=True)
 
     try:
+        if options.browser:
+            if not options.reuse_build:
+                raise RuntimeError("Browser mode requires explicit passing native binary input")
+            from build_page_frontends import build_page_frontends
+
+            web_source, web_versions = build_page_frontends(["video-editor"])
+            (f.directory / "web-versions.json").write_bytes(web_versions.read_bytes())
+            web = web_source / "video-editor/.runtime/web"
+            # Shared trace redaction uses a CJS dependency. Supply only this
+            # provider's existing checked node_modules, without repairing another repo.
+            f.env["NODE_PATH"] = str(REPO / "web/node_modules")
+            dependency = REPO / "web/node_modules/fflate/package.json"
+            (f.directory / "browser-dependencies.json").write_text(
+                json.dumps(
+                    {
+                        "fflate": {
+                            "path": str(dependency.resolve()),
+                            "version": json.loads(dependency.read_text())["version"],
+                        }
+                    }
+                )
+            )
         f.snapshot_sources()
         report["versions"] = f.versions
         if f.reuse:
@@ -300,11 +362,79 @@ def main():
         f.apps["video-editor"] = {
             "control": {"binary": str(video_binary), "dataRoot": str(video_data)}
         }
-        f.start(video_binary, video_data, port)
+        f.start(video_binary, video_data, port, web)
         cookies = {}
         sso(core, user, video, cookies)
         me, _ = expect(video, cookies, "GET", "/v1/auth/me")
         assert me["user"]["platform_role"] == "user"
+        if options.browser:
+            rng = random.Random(362026)
+            image = Image.frombytes("RGB", (1024, 512), rng.randbytes(1024 * 512 * 3))
+            source_image = f.directory / "原生页面大图.png"
+            image.save(source_image, format="PNG")
+            assert source_image.stat().st_size > 1 << 20
+            manifest = f.directory / "private-browser-manifest.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "origin": video,
+                        "cookies": cookies,
+                        "source": str(source_image),
+                        "sha256": hashlib.sha256(source_image.read_bytes()).hexdigest(),
+                    }
+                )
+            )
+            manifest.chmod(0o600)
+            browser = f.directory / "video-assets-browser"
+            result = subprocess.run(
+                [
+                    "node",
+                    str(REPO / "scripts/video-project-assets-browser.mjs"),
+                    str(manifest),
+                    str(browser),
+                    "initial",
+                ],
+                cwd=WORKSPACE,
+                env=f.env,
+                capture_output=True,
+                text=True,
+                timeout=240,
+            )
+            if not (browser / "browser.json").is_file():
+                raise RuntimeError("Browser startup/evidence failed: " + result.stderr[-4000:])
+            report["browser"] = json.loads((browser / "browser.json").read_text())
+            report["browser"]["returncode"] = result.returncode
+            if result.returncode:
+                raise RuntimeError(
+                    "Actual Chrome asset workflow failed: "
+                    + report["browser"].get("failure", "unknown browser error")
+                )
+            stopped = cli(f, video_binary, "stop", video_data)
+            assert not stopped["running"] and stopped["pid"] == 0
+            f.start(video_binary, video_data, port, web)
+            restarted = f.directory / "video-assets-restart-browser"
+            result = subprocess.run(
+                [
+                    "node",
+                    str(REPO / "scripts/video-project-assets-browser.mjs"),
+                    str(manifest),
+                    str(restarted),
+                    "restart",
+                    str(browser / "browser.json"),
+                ],
+                cwd=WORKSPACE,
+                env=f.env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            report["restart_browser"] = json.loads((restarted / "browser.json").read_text())
+            report["restart_browser"]["returncode"] = result.returncode
+            assert result.returncode == 0, "Actual Chrome restart persistence failed"
+            check(
+                "actual Chrome material lifecycle and same-root restart completed with screenshots pending human review"
+            )
+            return
         project, _ = expect(
             video,
             cookies,
@@ -510,7 +640,7 @@ def main():
         sso(core, user, video, cookies)
         stopped = cli(f, video_binary, "stop", video_data)
         assert not stopped["running"] and stopped["pid"] == 0
-        f.start(video_binary, video_data, port)
+        f.start(video_binary, video_data, port, web)
         after = wait_asset(video, cookies, project["id"], uploaded["id"])
         assert after["revision"] == ready["revision"]
         content, _ = expect(video, cookies, "GET", variant)
@@ -536,7 +666,7 @@ def main():
         time.sleep(1.2)
         stopped = cli(f, video_binary, "stop", video_data)
         assert not stopped["running"] and stopped["pid"] == 0
-        f.start(video_binary, video_data, port)
+        f.start(video_binary, video_data, port, web)
         assets, _ = expect(video, cookies, "GET", base)
         assert all(item["id"] != copy_id for item in assets["items"])
         expect(video, cookies, "GET", f"/v1/files/{copy_id}/content", status=404)
