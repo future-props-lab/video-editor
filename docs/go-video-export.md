@@ -36,8 +36,24 @@ Python 入口只接暂存目录中的普通文件名，所有 FFmpeg/FFprobe 输
 
 仅本次新准入成功后返回不可序列化 `OwnedVideoExport`。它在 SQL 事务之外重新核验授权，随后在同一领取事务内核对任务/分发/原快照/请求完整绑定，至多推进一次 queued→running。未知领取结果会消耗句柄，不自动再次发送。旧记录、导入记录、重启后的排队记录和重提请求只能读取事实，不能重新构造执行权。
 
-公开适配器 `httpapi.VideoExports` 提供原 `/projects/{id}/renders/preflight` 与账号任务 GET。主入口仍需显式装配。提交与取消由独立 Submitter/Canceller 小接口提供；没有连接拥有执行和发布事实的控制器时明确返回 503，不接受后留一个永不执行的假任务。原 schema/迁移账本均未改变。
+公开适配器 `httpapi.VideoExports` 提供原 `/projects/{id}/renders/preflight` 与账号任务 GET。主入口通过该适配器显式装配。提交与取消由独立 Submitter/Canceller 小接口提供；没有连接拥有执行和发布事实的控制器时明确返回 503，不接受后留一个永不执行的假任务。原 schema/迁移账本均未改变。
 
 回归覆盖并发准入只一任务/句柄、并发领取只一次、同请求/新存储适配器不重获执行、跨账号拒绝、过期预检/CAS、原快照或分发被修改、准备后撤销、SQL IGNORE 回滚和未登录 HTTP 入口。这里尚未实现正式 Publisher、最终任务交付/取消恢复、未知旧任务对账或浏览器导出闭环。
 
-异步正式提交还须补导出专属原件保留：当前 Video 引用策略仅有 project/timeline，不能用某一时刻的时间线 pin 替代已冻结导出在后续编辑期间的原件持有。任务快照/摘要不等于物理 pin。此缺口与 Publisher/最终结果交付均未满足前，不开放后台提交；现成普通任务查询仍保留原项目/账号边界。
+## 导出独立原件保留
+
+`VideoExportStore` 显式绑定 Projects、同一个 `ExportReferenceScopes` 和本应用 Originals 端口。创建阶段先完整流式核对冻结原件的格式、长度与 SHA，再准备独立 export 引用集；新任务、分发与 Source.Record 同事务。来源回执交付确认后才返回 live handle，Issue 再核对这份已交付 pin 事实。准备后的撤销或已知 SQL 回滚会对账并撤销本次准备；未知提交/交付失败保留原件保护，不授予新的执行句柄。
+
+引用仍为原 base envelope：`resource_kind=export`、`resource_id=task_id`、`expected_resource_revision=-1` 与完整 `asset_ids`，没有新增 `project_id`、metadata 或 carried 字段。Video-owned 准备上下文把 owner/task/project/完整变更摘要与冻结 ID→SHA 绑定，仅在准备窗口内有效；Core 公共层不读取 Video 任务库或猜测项目归属。上下文关闭不释放物理 pin；已接受回执的恢复仍可规范化并提交。原 base 摘要有固定 Python 对照。
+
+真实原表与原件测试已验证：独立物理 pin 在后续时间线改动后仍存在，外键阻止原件删除；丢失来源交付确认时任务/原 pin 已持久保存但无执行权，对账后同请求仍不会重放。完成/取消后的 pin 释放还须随正式最终结果控制器接入，当前不按超时或重启释放。
+
+## 应用自有输出发布
+
+Video Publisher 以完整原件 FD、固定输出描述和 fresh 授权驱动 `OriginalStager` 小端口；原件准备租约默认保留，只有明确无提交或并发另一回执胜出才 discard 自己的独占准备，未知 COMMIT 不删除。`Close` 只关 FD；确认 SQL 后 `Committed` 仅收口私有准备证据。
+
+`VideoPublicationRepository` 在构造时检查显式注入的本应用 Assets 原账本；按原 `asset_video_file_write_receipts` 保存 owner/request32hex/project/SHA 和单个 VideoAsset 描述，资产行与回执同事务。发布时核对 Video 项目未删除/未在删除栅栏；描述严格属于本 owner 和唯一 VideoProject，其他项目字段为空。不写 Core 或其他应用库，不改 SQL/迁移账本。并发只一个发布身份；原件后来删除仍保留历史回执，重试不重建原件。
+
+Publisher 测试使用合成 Stager，覆盖已知回滚可清理、未知结果默认保留、晚撤销、坏描述、重试完整 SHA；仓库实际 SQLite 覆盖八并发、资产/回执双表原子提交、SQL IGNORE、真实延迟约束 COMMIT 失败保留 unknown，以及项目删除栅栏。这些测试不冒充 Core 通用文件准备的真实验收。
+
+仍待完整联调：通用原件 Stager 的 Core 薄适配、正式 Publisher 真实 MP4 发布、最终结果/取消/恢复控制器与停止屏障、终结 pin 释放、旧未知任务对账和浏览器导出。未满足这些条件前，公开 Submitter/Canceller 继续不可用；不以内部事务通过替代端到端导出完成。

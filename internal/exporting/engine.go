@@ -11,7 +11,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/future-props-lab/fpl-core/apphost/assets"
@@ -134,44 +133,23 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 	staged := map[string]string{}
 	var total int64
 	for i, input := range request.Files {
-		file, record, readErr := e.originals.Content(ctx, owner, input.ID)
-		if readErr != nil {
-			return out, readErr
-		}
-		if record.OwnerID != owner || !record.VideoProjectID.Valid || record.VideoProjectID.String != projectID || record.ProjectID.Valid || record.GalgameProjectID.Valid || record.MotionProjectID.Valid {
-			file.Close()
-			return out, fault.New(404, "not_found", "导出原件不属于当前项目")
-		}
-		if record.ByteSize < 0 || record.ByteSize > MaxInputBytes-total {
-			file.Close()
-			return out, fault.New(413, "export_capacity_exceeded", "导出原件总量超过容量")
-		}
-		total += record.ByteSize
 		name := "input-" + strconv.Itoa(i)
-		extension := filepath.Ext(record.OriginalFilename)
-		if len(extension) <= 16 && !strings.ContainsAny(extension, "/\\") {
-			name += extension
-		}
 		target, openErr := os.OpenFile(filepath.Join(root, name), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 		if openErr != nil {
-			file.Close()
 			return out, openErr
 		}
-		hash := sha256.New()
-		n, copyErr := io.Copy(io.MultiWriter(target, hash), io.LimitReader(contextReader{ctx, file}, record.ByteSize+1))
+		record, copyErr := CopyOriginal(ctx, e.originals, owner, projectID, input, target, MaxInputBytes-total)
 		closeErr := target.Close()
-		file.Close()
 		if copyErr != nil {
 			return out, copyErr
 		}
 		if closeErr != nil {
 			return out, closeErr
 		}
-		if n != record.ByteSize || hex.EncodeToString(hash.Sum(nil)) != input.SHA256 {
-			return out, fault.New(409, "source_changed", "冻结导出原件摘要与当前内容不匹配")
-		}
+		total += record.ByteSize
 		staged[input.ID] = name
 	}
+
 	raw, err := json.Marshal(map[string]any{"schema_version": 1, "operation": "export", "document": request.Document, "preset": request.Preset, "start_us": request.StartUS, "end_us": request.EndUS, "assets": staged})
 	if err != nil {
 		return out, err

@@ -4,16 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"errors"
-	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/future-props-lab/fpl-kit/fault"
-	"github.com/future-props-lab/fpl-kit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/document"
 	"github.com/future-props-lab/video-editor/internal/exporting"
-	"github.com/google/uuid"
 )
 
 type exportQuery interface {
@@ -160,111 +156,4 @@ func exportWriteOne(ctx context.Context, tx *sql.Tx, statement string, args ...a
 		return fault.New(503, "render_write_unconfirmed", "成片任务或回执写入未确认")
 	}
 	return nil
-}
-
-// AdmitExport preserves the source request-ID replay behavior. Only a newly
-// committed admission returns a live handle. Existing/imported/unknown rows are
-// readable, but neither a request-ID replay nor restart recreates execution.
-func (s *Projects) AdmitExport(ctx context.Context, owner, projectID string, input exporting.CreateInput, fresh func(context.Context) error) (ExportTask, *OwnedVideoExport, error) {
-	if err := input.Validate(); err != nil {
-		return ExportTask{}, nil, err
-	}
-	if fresh == nil {
-		return ExportTask{}, nil, fault.New(403, "forbidden", "需要当前账号的导出授权")
-	}
-	if err := fresh(ctx); err != nil {
-		return ExportTask{}, nil, err
-	}
-	if _, err := load(ctx, s.db, owner, projectID); err != nil {
-		return ExportTask{}, nil, err
-	}
-	if prior, err := scanExportTask(s.db.QueryRowContext(ctx, `SELECT `+exportTaskColumns+` FROM video_editor_tasks WHERE owner_user_id=? AND project_id=? AND request_id=?`, owner, projectID, input.RequestID)); err == nil {
-		return prior, nil, nil
-	} else {
-		var problem *fault.Error
-		if !errors.As(err, &problem) || problem.Status != 404 {
-			return ExportTask{}, nil, err
-		}
-	}
-
-	identity := uuid.NewString()
-	var result ExportTask
-	var frozen, liveSnapshot, livePayload []byte
-	created := false
-	err := sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
-		if _, err := load(ctx, tx, owner, projectID); err != nil {
-			return err
-		}
-		prior, err := scanExportTask(tx.QueryRowContext(ctx, `SELECT `+exportTaskColumns+` FROM video_editor_tasks WHERE owner_user_id=? AND project_id=? AND request_id=?`, owner, projectID, input.RequestID))
-		if err == nil {
-			result = prior
-			return nil
-		}
-		var problem *fault.Error
-		if !errors.As(err, &problem) || problem.Status != 404 {
-			return err
-		}
-		title, snapshot, err := exportSnapshot(ctx, tx, owner, projectID)
-		if err != nil {
-			return err
-		}
-		preview, err := exporting.Preflight(snapshot, input.PreviewInput)
-		if err != nil {
-			return err
-		}
-		if !preview.Ready {
-			return fault.New(422, "render_not_ready", "渲染预检未通过")
-		}
-		if preview.Fingerprint != input.Fingerprint {
-			return fault.New(422, "preview_stale", "预检结果已过期")
-		}
-		filename := strings.Map(func(char rune) rune {
-			if char < 32 {
-				return -1
-			}
-			return char
-		}, strings.ReplaceAll(title, `\`, "/"))
-		filename = filepath.Base(filename + "-" + identity[:8] + ".mp4")
-		end := int64(input.StartUS) + preview.DurationUS
-		files := make([]exporting.Input, 0, len(snapshot.Assets))
-		for _, row := range snapshot.Assets {
-			files = append(files, exporting.Input{ID: row.ID, SHA256: row.Fingerprint})
-		}
-		slices.SortFunc(files, func(a, b exporting.Input) int { return strings.Compare(a.ID, b.ID) })
-		request := exporting.Request{Document: snapshot.Document, Preset: input.Preset, StartUS: int64(input.StartUS), EndUS: end, Filename: filename, Files: files}
-		frozen, err = request.Bytes()
-		if err != nil {
-			return fault.New(422, "render_not_ready", "素材摘要或成片范围不符合要求")
-		}
-		payload, err := json.Marshal(input)
-		if err != nil {
-			return err
-		}
-		detail, err := json.Marshal(map[string]any{"durationUs": preview.DurationUS, "frameCount": preview.Frames, "preset": input.Preset, "fingerprint": preview.Fingerprint})
-		if err != nil {
-			return err
-		}
-		liveSnapshot = append([]byte{}, snapshot.Document...)
-		livePayload = append([]byte{}, payload...)
-		now := stamp()
-		if err = exportWriteOne(ctx, tx, `INSERT INTO video_editor_tasks(id,owner_user_id,project_id,request_id,kind,status,progress,request_payload,snapshot_document,result_detail,cancel_requested,revision,created_at,updated_at) VALUES(?,?,?,?,'render','queued',0,?,?,?,0,0,?,?)`, identity, owner, projectID, input.RequestID, string(payload), string(snapshot.Document), string(detail), now, now); err != nil {
-			return err
-		}
-		if err = exportWriteOne(ctx, tx, `INSERT INTO video_render_dispatches(task_id,owner_user_id,project_id,frozen,settled,checked_at) VALUES(?,?,?,?,0,?)`, identity, owner, projectID, string(frozen), now); err != nil {
-			return err
-		}
-		result, err = loadExportTask(ctx, tx, owner, projectID, identity)
-		if err != nil {
-			return err
-		}
-		created = true
-		return nil
-	})
-	if err != nil {
-		return ExportTask{}, nil, err
-	}
-	if !created {
-		return result, nil, nil
-	}
-	return result, &OwnedVideoExport{store: s, owner: owner, project: projectID, task: result.ID, frozen: append([]byte{}, frozen...), snapshot: liveSnapshot, payload: livePayload}, nil
 }

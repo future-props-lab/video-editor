@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/apphost/retention"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/exporting"
@@ -20,6 +22,7 @@ type OwnedVideoExport struct {
 	owner, project, task string
 	frozen               []byte
 	snapshot, payload    []byte
+	pins                 retention.Prepared
 	mu                   sync.Mutex
 	attempted            bool
 }
@@ -48,6 +51,19 @@ func (h *OwnedVideoExport) Issue(ctx context.Context, fresh func(context.Context
 		task, err := loadExportTask(ctx, tx, h.owner, h.project, h.task)
 		if err != nil {
 			return err
+		}
+		if h.pins.IntentID == "" || h.pins.Owner != h.owner {
+			return fault.New(403, "export_reference_scope_required", "导出原件保留未确认")
+		}
+		var pinDigest, pinIntent, pinState, pinResult string
+		var pinRevision sql.NullInt64
+		var pinDeleted bool
+		if err = tx.QueryRowContext(ctx, `SELECT change_sha256,asset_intent_id,state,delivered_result,resource_revision,deleted FROM video_reference_mutations WHERE owner_user_id=? AND request_id=?`, h.owner, h.pins.RequestID).Scan(&pinDigest, &pinIntent, &pinState, &pinResult, &pinRevision, &pinDeleted); err != nil {
+			return err
+		}
+		var receipt assets.ReferenceReceipt
+		if pinDigest != h.pins.Digest || pinIntent != h.pins.IntentID || pinState != "delivered" || !pinRevision.Valid || pinRevision.Int64 != 0 || pinDeleted || json.Unmarshal([]byte(pinResult), &receipt) != nil || receipt.State != "committed" || receipt.ResourceRevision == nil || *receipt.ResourceRevision != 0 {
+			return fault.New(409, "export_reference_scope_conflict", "导出原件保留与本次准入不符")
 		}
 		var owner, project, frozen string
 		var settled bool

@@ -40,7 +40,7 @@ func (p originalPort) Content(ctx context.Context, owner, id string) (*os.File, 
 	if p.foreign {
 		scope = "foreign"
 	}
-	return file, assets.Asset{ID: id, OwnerID: owner, ByteSize: stat.Size(), OriginalFilename: "input.png", VideoProjectID: sql.NullString{String: scope, Valid: true}}, nil
+	return file, assets.Asset{ID: id, OwnerID: owner, ByteSize: stat.Size(), OriginalFilename: filepath.Base(p.file), VideoProjectID: sql.NullString{String: scope, Valid: true}}, nil
 }
 func colorDocument(t *testing.T, duration int64) json.RawMessage {
 	t.Helper()

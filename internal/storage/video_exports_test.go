@@ -2,18 +2,64 @@ package storage
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/apphost/retention"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/exporting"
 	"github.com/future-props-lab/video-editor/internal/project"
+	"github.com/future-props-lab/video-editor/internal/schema"
 	timelinecase "github.com/future-props-lab/video-editor/internal/usecase/timeline"
 )
+
+func videoExportFixture(t *testing.T) *VideoExportStore {
+	s, _, _ := videoExportFixtureWithAssets(t)
+	return s
+}
+func videoExportFixtureWithAssets(t *testing.T) (*VideoExportStore, *sql.DB, string) {
+	t.Helper()
+	ctx := context.Background()
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Chmod(root, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err = schema.Initialize(ctx, root); err != nil {
+		t.Fatal(err)
+	}
+	db, err := schema.Open(ctx, root, "video")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	filesDB, err := schema.Open(ctx, root, "assets")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { filesDB.Close() })
+	scopes := project.NewExportReferenceScopes()
+	policy := project.ReferencePolicy{Exports: scopes}
+	files, err := assets.New(ctx, filesDB, filepath.Join(root, "assets"), assets.PolicyDeclaration{Service: "video", Policy: policy})
+	if err != nil {
+		t.Fatal(err)
+	}
+	refs, err := retention.NewWithPolicy(db, files, "video_reference_mutations", "video", policy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return NewVideoExportStore(NewProjects(db, refs, files), scopes, files), filesDB, filepath.Join(root, "assets")
+}
 
 func exportProject(t *testing.T, s *Projects) (project.Project, exporting.CreateInput) {
 	t.Helper()
@@ -30,8 +76,8 @@ func exportProject(t *testing.T, s *Projects) (project.Project, exporting.Create
 	return p, exporting.CreateInput{PreviewInput: input, RequestID: "render-once", Fingerprint: preview.Fingerprint}
 }
 func TestVideoExportAdmissionBindsOriginalTimelineAndReplaysWithoutExecution(t *testing.T) {
-	s := fixture(t)
-	p, input := exportProject(t, s)
+	s := videoExportFixture(t)
+	p, input := exportProject(t, s.Projects)
 	ctx := context.Background()
 	fresh := func(ctx context.Context) error { _, err := s.Get(ctx, "owner", p.ID); return err }
 	task, owned, err := s.AdmitExport(ctx, "owner", p.ID, input, fresh)
@@ -51,7 +97,7 @@ func TestVideoExportAdmissionBindsOriginalTimelineAndReplaysWithoutExecution(t *
 	if err != nil || extra != nil || again.ID != task.ID {
 		t.Fatal("source request replay created another execution", again, err)
 	}
-	restarted := NewProjects(s.db, s.References, s.Files)
+	restarted := NewVideoExportStore(NewProjects(s.db, s.References, s.Files), s.scopes, s.originals)
 	if _, extra, err = restarted.AdmitExport(ctx, "owner", p.ID, input, fresh); err != nil || extra != nil {
 		t.Fatal("restart re-adopted queued work", err)
 	}
@@ -84,8 +130,8 @@ func TestVideoExportAdmissionBindsOriginalTimelineAndReplaysWithoutExecution(t *
 	}
 }
 func TestConcurrentVideoAdmissionAndClaimReturnOneLiveOwner(t *testing.T) {
-	s := fixture(t)
-	p, input := exportProject(t, s)
+	s := videoExportFixture(t)
+	p, input := exportProject(t, s.Projects)
 	ctx := context.Background()
 	fresh := func(context.Context) error { return nil }
 	type result struct {
@@ -143,8 +189,8 @@ func TestConcurrentVideoAdmissionAndClaimReturnOneLiveOwner(t *testing.T) {
 func TestVideoExportAdmissionAndIssueDoNotAcknowledgeIgnoredSQL(t *testing.T) {
 	for _, stage := range []string{"admission", "issue"} {
 		t.Run(stage, func(t *testing.T) {
-			s := fixture(t)
-			p, input := exportProject(t, s)
+			s := videoExportFixture(t)
+			p, input := exportProject(t, s.Projects)
 			ctx := context.Background()
 			fresh := func(context.Context) error { return nil }
 			if stage == "admission" {
@@ -188,8 +234,8 @@ func TestVideoExportAdmissionAndIssueDoNotAcknowledgeIgnoredSQL(t *testing.T) {
 func TestVideoExportClaimChecksFreshAuthorizationAndExactStoredBinding(t *testing.T) {
 	for _, mode := range []string{"revoked", "dispatch", "snapshot", "payload"} {
 		t.Run(mode, func(t *testing.T) {
-			s := fixture(t)
-			p, input := exportProject(t, s)
+			s := videoExportFixture(t)
+			p, input := exportProject(t, s.Projects)
 			ctx := context.Background()
 			fresh := func(context.Context) error { return nil }
 			task, handle, err := s.AdmitExport(ctx, "owner", p.ID, input, fresh)
@@ -232,8 +278,8 @@ func TestVideoExportClaimChecksFreshAuthorizationAndExactStoredBinding(t *testin
 }
 
 func TestVideoExportReopenRetainsFrozenReceiptWithoutRecreatingLiveAuthority(t *testing.T) {
-	s := fixture(t)
-	p, input := exportProject(t, s)
+	s := videoExportFixture(t)
+	p, input := exportProject(t, s.Projects)
 	ctx := context.Background()
 	fresh := func(context.Context) error { return nil }
 	task, handle, err := s.AdmitExport(ctx, "owner", p.ID, input, fresh)
@@ -257,7 +303,7 @@ func TestVideoExportReopenRetainsFrozenReceiptWithoutRecreatingLiveAuthority(t *
 		t.Fatal(err)
 	}
 	defer reopened.Close()
-	restarted := NewProjects(reopened, nil, nil)
+	restarted := NewVideoExportStore(NewProjects(reopened, nil, nil), nil, nil)
 	read, err := restarted.ExportTask(ctx, "owner", p.ID, task.ID)
 	if err != nil || read.Status != "queued" {
 		t.Fatal(read, err)
