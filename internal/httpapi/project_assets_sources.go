@@ -22,6 +22,7 @@ type ProjectAssets struct {
 	Variants            ProjectAssetVariantReader
 	Submitter           ProjectAssetIngestor
 	Retry               ProjectAssetRetrier
+	Changes             ProjectAssetChanger
 	Records             ProjectAssetMediaReader
 	UploadTemporaryRoot string
 }
@@ -30,6 +31,7 @@ func (a ProjectAssets) Install(mux *http.ServeMux) {
 	a.installVariants(mux)
 	a.installIngest(mux)
 	a.installRetry(mux)
+	a.installChanges(mux)
 	mux.HandleFunc("GET /v1/video-editor/import-sources", endpoint(func(w http.ResponseWriter, r *http.Request) error {
 		actor, err := apphost.Current(r.Context())
 		if err != nil {

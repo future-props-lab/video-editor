@@ -152,7 +152,7 @@ func definition() apphost.Definition {
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
 		(httpapi.VideoExports{Records: store, Submitter: exports, Canceller: exports}).Install(mux)
 		(httpapi.ProjectTaskReads{Records: store}).Install(mux)
-		(httpapi.ProjectAssets{Sources: assetSources, Submitter: assetController, Retry: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
+		(httpapi.ProjectAssets{Changes: storage.ProjectAssetChanges{Projects: store, Originals: files}, Sources: assetSources, Submitter: assetController, Retry: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)

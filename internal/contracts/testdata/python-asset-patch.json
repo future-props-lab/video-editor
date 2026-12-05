@@ -1,0 +1,1628 @@
+{
+  "python": "3.13.15",
+  "pydantic": "2.14.4",
+  "pydantic_core": "2.50.5",
+  "sources": {
+    "python/fpl_video/contracts/video_editor/timeline_document.py": "0d31ebdcf21cbc2f5b3ff4b61fa000b4f852c16c6ad2c5d1a694bd3dcca8f6fb",
+    "python/fpl_video/editor/schemas/base.py": "1674cbc89bbd341c607775fb1ac8d31db38cbb84ac2ccc7351d8dcc904d9d8b6"
+  },
+  "cases": [
+    {
+      "name": "rename",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "missing change",
+      "input": {
+        "expectedRevision": 0
+      },
+      "valid": false
+    },
+    {
+      "name": "unknown ignored",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": " 名称 ",
+        "unknown": 1
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "snake alias ignored",
+      "input": {
+        "expected_revision": 0,
+        "display_name": "name"
+      },
+      "valid": false
+    },
+    {
+      "name": "expected None",
+      "input": {
+        "expectedRevision": null,
+        "displayName": " 名称 "
+      },
+      "valid": false
+    },
+    {
+      "name": "expected True",
+      "input": {
+        "expectedRevision": true,
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 1,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "expected False",
+      "input": {
+        "expectedRevision": false,
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "expected -1",
+      "input": {
+        "expectedRevision": -1,
+        "displayName": " 名称 "
+      },
+      "valid": false
+    },
+    {
+      "name": "expected 0",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "expected 1.0",
+      "input": {
+        "expectedRevision": 1.0,
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 1,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "expected 1.5",
+      "input": {
+        "expectedRevision": 1.5,
+        "displayName": " 名称 "
+      },
+      "valid": false
+    },
+    {
+      "name": "expected 0",
+      "input": {
+        "expectedRevision": "0",
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "expected 0.0",
+      "input": {
+        "expectedRevision": "0.0",
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "expected 0e0",
+      "input": {
+        "expectedRevision": "0e0",
+        "displayName": " 名称 "
+      },
+      "valid": false
+    },
+    {
+      "name": "expected  1_000 ",
+      "input": {
+        "expectedRevision": " 1_000 ",
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 1000,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "expected 9007199254740993",
+      "input": {
+        "expectedRevision": 9007199254740993,
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 9007199254740993,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "expected 9223372036854775808",
+      "input": {
+        "expectedRevision": 9223372036854775808,
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 9223372036854775808,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "name 17",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": null
+      },
+      "valid": false
+    },
+    {
+      "name": "name 18",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": true
+      },
+      "valid": false
+    },
+    {
+      "name": "name 19",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": 1
+      },
+      "valid": false
+    },
+    {
+      "name": "name 20",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": ""
+      },
+      "valid": false
+    },
+    {
+      "name": "name 21",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": " "
+      },
+      "valid": false
+    },
+    {
+      "name": "name 22",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": "\u001c"
+      },
+      "valid": false
+    },
+    {
+      "name": "name 23",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": " 名称 "
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": null,
+        "displayName": "名称"
+      }
+    },
+    {
+      "name": "name 24",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": null,
+        "displayName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "name 25",
+      "input": {
+        "expectedRevision": 0,
+        "displayName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "valid": false
+    },
+    {
+      "name": "effects 26",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": null
+      },
+      "valid": false
+    },
+    {
+      "name": "effects 27",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {}
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": null
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "effects 28",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": true
+      },
+      "valid": false
+    },
+    {
+      "name": "effects 29",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": []
+      },
+      "valid": false
+    },
+    {
+      "name": "effects 30",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "unknown": 1
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": null
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "effects 31",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": null
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": null
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "effects 32",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {}
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "effects 33",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": true
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled34",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": null
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled35",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": true
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": true,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma enabled36",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma enabled37",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": "yes"
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": true,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma enabled38",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": "42.0"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled39",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": "1_0"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled40",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": "#123456"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled41",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": "#12345g"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled42",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": -1
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled43",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": 0
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma enabled44",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": 0.5
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled45",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": 100
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled46",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": 101
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled47",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": {}
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma enabled48",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": []
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color49",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": null
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color50",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": true
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color51",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": false
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color52",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": "yes"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color53",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": "42.0"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color54",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": "1_0"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color55",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": "#123456"
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#123456",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma color56",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": "#12345g"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color57",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": -1
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color58",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": 0
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color59",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": 0.5
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color60",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": 100
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color61",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": 101
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color62",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": {}
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma color63",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "color": []
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma similarity64",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": null
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma similarity65",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": true
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 1.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma similarity66",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": false
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 0.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma similarity67",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": "yes"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma similarity68",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": "42.0"
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma similarity69",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": "1_0"
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 10.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma similarity70",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": "#123456"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma similarity71",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": "#12345g"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma similarity72",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": -1
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma similarity73",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": 0
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 0.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma similarity74",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": 0.5
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 0.5,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma similarity75",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": 100
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 100.0,
+            "softness": 18.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma similarity76",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": 101
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma similarity77",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": {}
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma similarity78",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "similarity": []
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma softness79",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": null
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma softness80",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": true
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 1.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma softness81",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": false
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 0.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma softness82",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": "yes"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma softness83",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": "42.0"
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 42.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma softness84",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": "1_0"
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 10.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma softness85",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": "#123456"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma softness86",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": "#12345g"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma softness87",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": -1
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma softness88",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": 0
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 0.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma softness89",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": 0.5
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 0.5,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma softness90",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": 100
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 100.0,
+            "despill": 30.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma softness91",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": 101
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma softness92",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": {}
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma softness93",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "softness": []
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma despill94",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": null
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma despill95",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": true
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 1.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma despill96",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": false
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 0.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma despill97",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": "yes"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma despill98",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": "42.0"
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 42.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma despill99",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": "1_0"
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 10.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma despill100",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": "#123456"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma despill101",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": "#12345g"
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma despill102",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": -1
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma despill103",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": 0
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 0.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma despill104",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": 0.5
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 0.5
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma despill105",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": 100
+          }
+        }
+      },
+      "valid": true,
+      "expected": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "enabled": false,
+            "color": "#00ff00",
+            "similarity": 42.0,
+            "softness": 18.0,
+            "despill": 100.0
+          }
+        },
+        "displayName": null
+      }
+    },
+    {
+      "name": "chroma despill106",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": 101
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma despill107",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": {}
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "chroma despill108",
+      "input": {
+        "expectedRevision": 0,
+        "defaultEffects": {
+          "chromaKey": {
+            "despill": []
+          }
+        }
+      },
+      "valid": false
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "python": "3.13.15",
+  "pydantic": "2.14.4",
+  "pydantic_core": "2.50.5",
+  "sources": {
+    "python/fpl_video/contracts/video_editor/timeline_document.py": "0d31ebdcf21cbc2f5b3ff4b61fa000b4f852c16c6ad2c5d1a694bd3dcca8f6fb",
+    "python/fpl_video/editor/schemas/base.py": "1674cbc89bbd341c607775fb1ac8d31db38cbb84ac2ccc7351d8dcc904d9d8b6",
+    "python/fpl_video/editor/timeline_file_removal.py": "3c0789a9dee58aac36deffcbb15c351aaaacaf63e958716d3c9b5ab1e3aaebf4"
+  },
+  "cases": [
+    {
+      "name": "empty",
+      "document": {},
+      "valid": true,
+      "changed": false,
+      "expected": {}
+    },
+    {
+      "name": "no mention",
+      "document": {
+        "tracks": [],
+        "assetOrganization": {
+          "rootAssetIds": [
+            "other"
+          ]
+        }
+      },
+      "valid": true,
+      "changed": false,
+      "expected": {
+        "tracks": [],
+        "assetOrganization": {
+          "rootAssetIds": [
+            "other"
+          ]
+        }
+      }
+    },
+    {
+      "name": "root",
+      "document": {
+        "tracks": [],
+        "assetOrganization": {
+          "rootAssetIds": [
+            "asset",
+            "other"
+          ]
+        }
+      },
+      "valid": true,
+      "changed": true,
+      "expected": {
+        "tracks": [],
+        "assetOrganization": {
+          "rootAssetIds": [
+            "other"
+          ]
+        }
+      }
+    },
+    {
+      "name": "folder",
+      "document": {
+        "tracks": [],
+        "assetOrganization": {
+          "folders": [
+            {
+              "id": "folder",
+              "assetIds": [
+                "asset",
+                "other"
+              ]
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "changed": true,
+      "expected": {
+        "tracks": [],
+        "assetOrganization": {
+          "folders": [
+            {
+              "id": "folder",
+              "assetIds": [
+                "other"
+              ]
+            }
+          ],
+          "rootAssetIds": []
+        }
+      }
+    },
+    {
+      "name": "both",
+      "document": {
+        "tracks": [],
+        "assetOrganization": {
+          "rootAssetIds": [
+            "asset"
+          ],
+          "folders": [
+            {
+              "assetIds": [
+                "asset"
+              ]
+            }
+          ]
+        }
+      },
+      "valid": true,
+      "changed": true,
+      "expected": {
+        "tracks": [],
+        "assetOrganization": {
+          "rootAssetIds": [],
+          "folders": [
+            {
+              "assetIds": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "clip",
+      "document": {
+        "tracks": [
+          {
+            "clips": [
+              {
+                "assetId": "asset"
+              }
+            ]
+          }
+        ]
+      },
+      "valid": false,
+      "code": "asset_in_use"
+    },
+    {
+      "name": "font",
+      "document": {
+        "tracks": [
+          {
+            "clips": [
+              {
+                "fontAssetId": "asset"
+              }
+            ]
+          }
+        ]
+      },
+      "valid": false,
+      "code": "asset_in_use"
+    },
+    {
+      "name": "other clip",
+      "document": {
+        "tracks": [
+          {
+            "clips": [
+              {
+                "assetId": "other"
+              }
+            ]
+          }
+        ]
+      },
+      "valid": true,
+      "changed": false,
+      "expected": {
+        "tracks": [
+          {
+            "clips": [
+              {
+                "assetId": "other"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown values preserved",
+      "document": {
+        "custom": {
+          "number": 9007199254740993,
+          "float": 1.0
+        },
+        "assetOrganization": {
+          "rootAssetIds": [
+            "asset"
+          ]
+        }
+      },
+      "valid": true,
+      "changed": true,
+      "expected": {
+        "custom": {
+          "number": 9007199254740993,
+          "float": 1.0
+        },
+        "assetOrganization": {
+          "rootAssetIds": []
+        }
+      }
+    }
+  ]
+}

@@ -8,9 +8,31 @@ import (
 
 type ReferencePolicy struct{ Exports *ExportReferenceScopes }
 
-func (ReferencePolicy) ResourceKinds() []string { return []string{"project", "timeline", "export"} }
+func (ReferencePolicy) ResourceKinds() []string {
+	return []string{"project", "timeline", "export", "file-name", "file-removal"}
+}
 
 func (p ReferencePolicy) Canonical(c assets.ReferenceChange) (assets.ReferenceChange, error) {
+	if c.Kind == "file-name" || c.Kind == "file-removal" {
+		canonical, err := assets.CanonicalProviderFileReference(c, fileFields)
+		if err != nil {
+			return canonical, err
+		}
+		scope, err := ParseFileMutation(canonical)
+		if err != nil {
+			return canonical, err
+		}
+		if canonical.Kind == "file-removal" {
+			canonical.ProviderFields["video_file_removal"], err = json.Marshal(struct {
+				Project string  `json:"project_id"`
+				Render  *string `json:"render_id"`
+			}{scope.Project, scope.RenderID})
+			if err != nil {
+				return canonical, err
+			}
+		}
+		return canonical, nil
+	}
 	canonical, err := assets.CanonicalBasicReference(c, p.ResourceKinds())
 	if err == nil && canonical.Kind == "export" {
 		err = p.Exports.checkChange(canonical)
@@ -18,7 +40,7 @@ func (p ReferencePolicy) Canonical(c assets.ReferenceChange) (assets.ReferenceCh
 	return canonical, err
 }
 func (ReferencePolicy) Parse(raw json.RawMessage) (assets.ReferenceChange, error) {
-	return assets.ParseBasicReference(raw)
+	return parseVideoReference(raw)
 }
 func (p ReferencePolicy) ValidateAsset(c assets.ReferenceChange, a assets.Asset) error {
 	if c.Kind == "export" {

@@ -1,0 +1,1396 @@
+{
+  "python": "3.13.15",
+  "pydantic": "2.14.4",
+  "pydantic_core": "2.50.5",
+  "sources": {
+    "python/fpl_video/contracts/asset_library/references.py": "61da66d50a750fce18afbc1dcee639bb8205f06ed0a7713ad813356ef06825ea",
+    "python/fpl_video/contracts/asset_library/retention_authority.py": "95b078cd46abc2c018594bf7d74bd78959191f6eba59106edd5fc4d9d29daa6c"
+  },
+  "cases": [
+    {
+      "name": "rename",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "display 1",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "中文 引号\" 反斜线\\"
+        }
+      },
+      "valid": true,
+      "digest": "83e5ac2ef45248c7961bd46d6313f842c073ba9e9e8aca5d7198d5762368675f",
+      "scope": {
+        "project_id": "project",
+        "display_name": "中文 引号\" 反斜线\\"
+      }
+    },
+    {
+      "name": "display 2",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": " "
+        }
+      },
+      "valid": true,
+      "digest": "70914079796c28a8ac6f81dd947b22fb3d88d815d1307d0c54edad94802466f2",
+      "scope": {
+        "project_id": "project",
+        "display_name": " "
+      }
+    },
+    {
+      "name": "display 3",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "valid": true,
+      "digest": "538811afe4099d1ebbfa7bba23d569e948ecb7d24f5abdc17ba73abe1849d67e",
+      "scope": {
+        "project_id": "project",
+        "display_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "display 4",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "display 5",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": ""
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "display 6",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": null
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "display 7",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": 1
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "display 8",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": false
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "render None",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project",
+          "render_id": null
+        }
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "render 00000000-0000-4000-8000-000000000000",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project",
+          "render_id": "00000000-0000-4000-8000-000000000000"
+        }
+      },
+      "valid": true,
+      "digest": "9dacedce3599f8698e1c9a85d890b24c61f92c77dc78b757c3225b4aab57f0a4",
+      "scope": {
+        "project_id": "project",
+        "render_id": "00000000-0000-4000-8000-000000000000"
+      }
+    },
+    {
+      "name": "render 00000000000040008000000000000000",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project",
+          "render_id": "00000000000040008000000000000000"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "render A0000000-0000-4000-8000-000000000000",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project",
+          "render_id": "A0000000-0000-4000-8000-000000000000"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "render False",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project",
+          "render_id": false
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "render 1",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project",
+          "render_id": 1
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "render ",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project",
+          "render_id": ""
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "nullable 16",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "metadata_asset_ids": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 17",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "carried_asset_ids": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 18",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null
+      },
+      "valid": false
+    },
+    {
+      "name": "nullable 19",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "video_file_removal": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 20",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "galgame_file_mutation": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 21",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "galgame_project_removal": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 22",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_upload": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 23",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_evidence": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 24",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_review_project": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 25",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_project_removal": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "nullable 26",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_conversation_project": null
+      },
+      "valid": true,
+      "digest": "75f05097b32bcbd999ae25f6b233aba64b7aceae73841334507ab52182d61a7c",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "missing request_id27",
+      "input": {
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null request_id28",
+      "input": {
+        "request_id": null,
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing resource_kind29",
+      "input": {
+        "request_id": "request",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null resource_kind30",
+      "input": {
+        "request_id": "request",
+        "resource_kind": null,
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing resource_id31",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null resource_id32",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": null,
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing expected_resource_revision33",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null expected_resource_revision34",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": null,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing asset_ids35",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null asset_ids36",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": null,
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision -137",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": -1,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision True38",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": true,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision 1.039",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 1.0,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision 740",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": "7",
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision 041",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 0,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": true,
+      "digest": "5688723aa0f025e0f04671435cd6a02f2cc8e976ec15785bc8ba5cd6923a0bc7",
+      "scope": {
+        "project_id": "project",
+        "display_name": "新名称"
+      }
+    },
+    {
+      "name": "unknown nullable 42",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "unknown": null
+      },
+      "valid": false
+    },
+    {
+      "name": "forbidden assets 43",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [
+          "asset"
+        ],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "nullable 44",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "metadata_asset_ids": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 45",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "carried_asset_ids": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 46",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 47",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": null
+      },
+      "valid": false
+    },
+    {
+      "name": "nullable 48",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "galgame_file_mutation": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 49",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "galgame_project_removal": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 50",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "visual_upload": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 51",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "visual_evidence": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 52",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "visual_review_project": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 53",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "visual_project_removal": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "nullable 54",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "visual_conversation_project": null
+      },
+      "valid": true,
+      "digest": "a619208b3a61ff4a35c6bf747d4ade82eb54b3daed5eb5b8d899813236808c3a",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "missing request_id55",
+      "input": {
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null request_id56",
+      "input": {
+        "request_id": null,
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing resource_kind57",
+      "input": {
+        "request_id": "request",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null resource_kind58",
+      "input": {
+        "request_id": "request",
+        "resource_kind": null,
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing resource_id59",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null resource_id60",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": null,
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing expected_resource_revision61",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null expected_resource_revision62",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": null,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "missing asset_ids63",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "null asset_ids64",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": null,
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision -165",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": -1,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision True66",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": true,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision 1.067",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 1.0,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision 768",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": "7",
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "strict revision 069",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 0,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": true,
+      "digest": "5d6c8836832444d91d5c4aa37cfac16bc429075c644f06a70282485c077de12c",
+      "scope": {
+        "project_id": "project",
+        "render_id": null
+      }
+    },
+    {
+      "name": "unknown nullable 70",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        },
+        "unknown": null
+      },
+      "valid": false
+    },
+    {
+      "name": "forbidden assets 71",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-removal",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [
+          "asset"
+        ],
+        "video_file_rename": null,
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "foreign active visual_upload",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_upload": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "foreign active visual_evidence",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_evidence": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "foreign active visual_project_removal",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_project_removal": []
+      },
+      "valid": false
+    },
+    {
+      "name": "foreign active visual_review_project",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "visual_review_project": "project"
+      },
+      "valid": false
+    },
+    {
+      "name": "foreign active galgame_file_mutation",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "galgame_file_mutation": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "both commands",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称"
+        },
+        "video_file_removal": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "nested missing project_id",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "display_name": "新名称"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "nested missing display_name",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project"
+        }
+      },
+      "valid": false
+    },
+    {
+      "name": "nested extra",
+      "input": {
+        "request_id": "request",
+        "resource_kind": "file-name",
+        "resource_id": "asset",
+        "expected_resource_revision": 7,
+        "asset_ids": [],
+        "video_file_rename": {
+          "project_id": "project",
+          "display_name": "新名称",
+          "extra": null
+        }
+      },
+      "valid": false
+    }
+  ]
+}

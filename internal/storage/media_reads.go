@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-kit/fault"
-	"github.com/future-props-lab/video-editor/internal/contracts"
 )
 
 func stringValue(value any) string { out, _ := value.(string); return out }
@@ -34,22 +33,7 @@ func (s *Projects) Media(ctx context.Context, owner, id string) ([]json.RawMessa
 		if row == nil {
 			continue
 		}
-		base := "/v1/video-editor/projects/" + id + "/assets/" + file.ID
-		value := map[string]any{"id": file.ID, "displayName": file.DisplayName, "originalFilename": file.OriginalFilename, "mediaKind": file.Kind, "mimeType": file.MIMEType, "byteSize": file.ByteSize, "processingStatus": row["processing_status"], "probe": row["probe"], "error": row["error"], "defaultEffects": row["default_effects"], "revision": row["revision"], "createdAt": timestamp(file.CreatedAt)}
-		if value["probe"] == nil {
-			value["probe"] = map[string]any{}
-		}
-		if value["defaultEffects"] == nil {
-			value["defaultEffects"] = map[string]any{}
-		}
-		for key, source := range map[string]string{"proxyUrl": "proxy_filename", "thumbnailUrl": "thumbnail_filename", "waveformUrl": "waveform_filename"} {
-			value[key] = nil
-			if stringValue(row[source]) != "" {
-				variant := map[string]string{"proxyUrl": "proxy", "thumbnailUrl": "thumbnail", "waveformUrl": "waveform"}[key]
-				value[key] = base + "/" + variant
-			}
-		}
-		raw, err := contracts.Read("VideoEditorAssetOut", value)
+		raw, err := assetOutput(id, file, row)
 		if err != nil {
 			return nil, err
 		}
