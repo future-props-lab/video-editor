@@ -44,3 +44,11 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 `contracts.OriginalDescription` 保留原 ModelOutputDescription 的 filename、mime_type、byte_size、content_sha256 四字段。ContentSHA256 是完整文件字节摘要；Fingerprint 是四字段经原 Python ASCII、排序、紧凑 JSON 后的摘要，两者不能混用。
 
 原上传摄取与成片 Assets 写入的 asset_video_file_write_receipts 使用描述 Fingerprint；copy 使用排序后的 VideoCopyQuery 摘要；媒体处理结果中的 fingerprint 则是内容 SHA。34 组实际 Source dataclass 对照覆盖非 ASCII/emoji/引号、反斜线拒绝、严格整数字节、2^53+1 与更大 int64 文件值、错 SHA/缺字段/多余字段。
+
+## 原件批量发布仓库组件
+
+`ProjectAssetPublication` 只操作显式注入且 assets.Check 通过的本应用 Assets 库。它接服务端绑定的 scope 和 Core 准备租约记录，在同一原表事务写全部新资产及单条原 asset_video_file_write_receipts 数组回执；调用同一个既有 Video 项目删除栅栏，保持先准备/授权、后短 SQL 事务的边界。每条写入必须 RowsAffected=1，任一条忽略/失败不能确认半批。
+
+回执按 owner/request32/project/原 fingerprint 精确读取，保留原数组顺序、严格整数字节及原 naive UTC created_at。计数/唯一身份/字段异常报错保留原记录。明确事务回滚才提供 PublicationRollback，COMMIT 不明仍保全部原件，不以重发补结果。
+
+独立回归使用真实 Core PrepareOriginal：双原件原位发布及 Content 完整 SHA、八并发单一身份且输家仅清自己 lease、第二资产/回执 IGNORE 全事务回滚、项目删除栅栏、deferred FK 导致的真实 COMMIT 不明。此仓库组件不创建 native intake 或媒体任务，也没有开放 HTTP 摄取成功。
