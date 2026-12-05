@@ -8,7 +8,9 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path/filepath"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/future-props-lab/fpl-core/apphost/assets"
@@ -58,6 +60,10 @@ func Published(record assets.Asset) PublishedFile {
 	return PublishedFile{ID: record.ID, OriginalFilename: record.OriginalFilename, MIME: record.MIMEType, Kind: record.Kind, ByteSize: record.ByteSize, Revision: record.Revision, DisplayName: record.DisplayName, CreatedAt: record.CreatedAt}
 }
 func ValidatePublicationRecord(scope StageRequest, record assets.Asset) error {
+	if record.StorageKey == "." || record.StorageKey == ".." || filepath.Base(record.StorageKey) != record.StorageKey || strings.ContainsAny(record.StorageKey, "/\\") || strings.IndexByte(record.StorageKey, 0) >= 0 {
+		return fault.New(409, "video_output_scope_conflict", "成片存储标识无效")
+	}
+
 	if !idPattern.MatchString(record.ID) || record.OwnerID != scope.Owner || !record.VideoProjectID.Valid || record.VideoProjectID.String != scope.Project || record.ProjectID.Valid || record.GalgameProjectID.Valid || record.MotionProjectID.Valid || record.FolderID.Valid || record.OriginalFilename != scope.Filename || record.MIMEType != scope.MIME || record.Kind != "video" || record.ByteSize != scope.ByteSize || record.Revision != 0 || record.StorageVersion < 2 || record.StorageKey == "" || record.CreatedAt == "" || record.UpdatedAt == "" {
 		return fault.New(409, "video_output_scope_conflict", "成片准备记录与发布范围不符")
 	}

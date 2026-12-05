@@ -80,7 +80,7 @@ func publicationFixture(t *testing.T) (StageRequest, *os.File, *fixtureStager, *
 	return scope, file, &fixtureStager{lease: &fixtureLease{record: record}}, &fixturePublication{}
 }
 func TestVideoPublisherKeepsUnknownButDiscardsOnlyProvenRollback(t *testing.T) {
-	for _, mode := range []string{"success", "known-rollback", "unknown", "late-revoke", "wrong-record"} {
+	for _, mode := range []string{"success", "known-rollback", "unknown", "late-revoke", "wrong-record", "bad-storage-key"} {
 		t.Run(mode, func(t *testing.T) {
 			scope, file, stage, repository := publicationFixture(t)
 			checks := 0
@@ -98,6 +98,8 @@ func TestVideoPublisherKeepsUnknownButDiscardsOnlyProvenRollback(t *testing.T) {
 				repository.err = errors.New("unknown commit")
 			case "wrong-record":
 				stage.lease.record.OwnerID = "foreign"
+			case "bad-storage-key":
+				stage.lease.record.StorageKey = "../foreign"
 			}
 			result, err := (Publisher{Stager: stage, Repository: repository}).Publish(context.Background(), scope, file, fresh)
 			if mode == "success" {
