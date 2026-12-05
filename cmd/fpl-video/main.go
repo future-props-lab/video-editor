@@ -64,6 +64,11 @@ func definition() apphost.Definition {
 			return nil, nil, err
 		}
 		store := storage.NewProjects(db, refs, files)
+		assetSources, err := storage.NewProjectAssetSources(ctx, filesDB)
+		if err != nil {
+			cleanup()
+			return nil, nil, err
+		}
 		exportStore := storage.NewVideoExportStore(store, exportScopes, files)
 		publication, err := storage.NewVideoPublicationRepository(ctx, filesDB)
 		if err != nil {
@@ -111,6 +116,7 @@ func definition() apphost.Definition {
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
 		(httpapi.VideoExports{Records: store, Submitter: exports, Canceller: exports}).Install(mux)
 		(httpapi.ProjectTaskReads{Records: store}).Install(mux)
+		(httpapi.ProjectAssets{Sources: assetSources}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)

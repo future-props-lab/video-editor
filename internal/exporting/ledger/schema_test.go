@@ -25,9 +25,12 @@ func TestAttemptLedgerRequiresExplicitUpgradeAndKeepsOriginalPrefix(t *testing.T
 		t.Fatal(err)
 	}
 	defer db.Close()
-	prefix := schema.Registries()["video"]
-	if len(prefix) > 0 && prefix[len(prefix)-1].ID == ledger.Version {
-		prefix = prefix[:len(prefix)-1]
+	prefix := []sqlite.Migration{}
+	for _, migration := range schema.Registries()["video"] {
+		if migration.ID == ledger.Version {
+			break
+		}
+		prefix = append(prefix, migration)
 	}
 	if err = sqlite.Apply(ctx, db, "video", prefix); err != nil {
 		t.Fatal(err)
