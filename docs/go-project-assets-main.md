@@ -50,3 +50,11 @@ if err := assetController.Recover(ctx); err != nil && !projectassets.MediaUnconf
 - Source StopChecks 已含所有 kind 的原 Task 与 intake 表。`MediaActivity` 是未来项目/素材 DELETE 的原事务守卫事实；当前没有新增 DELETE，不宣称已有删除保护。
 - `FPL_VIDEO_MEDIA_ENGINE_SCRIPT` 必须由正式载荷明确声明为同 HEAD 的 `engines/video/media_engine.py`；不得借旧 Python HTTP 或自动 fallback。未配真实引擎时接口在准入前 503，不创建 queued 工作。
 - 原上传字段 `upload`、200 MiB、服务端 reserve UUID32；复制 JSON `assetIds`，1–100、按原规则排序。HTTP parser 与 Actor/CSRF 有独立回归；Go 内业务与实际 ffmpeg 链通过，但合入前仍不宣称五服务正式安装/真实 Core HTTP 或浏览器页面通过。
+
+## 已提交原生入口验收
+
+`aafb9e4` 已完成上述入口装配。`scripts/verify-native-project-assets.py` 从已提交提供方快照构建，固定 Core `beb4eba`（生产模式，无 development-local-session）、Kit `5feda96`；生成普通账号经真实密码登录和 SSO，绝不使用测试身份替身。
+
+2026-12-05 隔离运行 `.local/video-project-assets-native/runs/go-pages-vlkwd9sd/report.json` 的 7 项全部通过：1,575,540 字节 PNG 流式上传/原件 SHA；本地引擎派生成品；公共文件库幂等与独立项目复制；Range/HEAD/ETag；插件只读拒绝/轮换/撤销；应用会话注销与重新 SSO；公开 CLI 停止并同根重启后元数据及字节不变。两个服务最终均 `running=false,ready=false,pid=0`。完整 Video race 在相同不可变源快照先前运行通过，重跑复用记录二进制 SHA，0 模型调用。
+
+这是公开 HTTP/CLI 验收；真实浏览器、正式载荷清单与正式安装另行验收。该快照尚不包含后续素材 retry/PATCH/DELETE。
