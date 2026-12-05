@@ -71,6 +71,7 @@ func definition() apphost.Definition {
 		(httpapi.FileBrowser{Store: store}).Install(mux)
 		frameEngine := compositor.New(os.Getenv("FPL_VIDEO_ENGINE_PYTHON"), os.Getenv("FPL_VIDEO_ENGINE_SCRIPT"), filepath.Join(runtime.Root, "rendering"), os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY"), files)
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
+		(httpapi.VideoExports{Records: store}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
