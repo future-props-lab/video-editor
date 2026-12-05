@@ -15,6 +15,7 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost/operations"
 	"github.com/future-props-lab/fpl-kit/privatefile"
 	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/video-editor/internal/exporting/ledger"
 )
 
 //go:embed legacy.json
@@ -35,6 +36,7 @@ func Registries() map[string][]sqlite.Migration {
 	}
 	result["assets"] = shared
 	result["video"] = append(result["video"], operations.Migrations()...)
+	result["video"] = append(result["video"], ledger.Migrations()...)
 	return result
 }
 func Open(ctx context.Context, root, service string) (*sql.DB, error) {
