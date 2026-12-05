@@ -8,7 +8,9 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/fpl-core/protocol"
 	"github.com/future-props-lab/video-editor/internal/compositor"
+	"github.com/future-props-lab/video-editor/internal/exporting"
 	"github.com/future-props-lab/video-editor/internal/httpapi"
 	"github.com/future-props-lab/video-editor/internal/project"
 	"github.com/future-props-lab/video-editor/internal/schema"
@@ -20,6 +22,7 @@ import (
 	"path/filepath"
 	"sync"
 	"syscall"
+	"time"
 )
 
 func definition() apphost.Definition {
@@ -40,7 +43,8 @@ func definition() apphost.Definition {
 			return nil, nil, err
 		}
 		cleanup := func() error { return errors.Join(renderDB.Close(), filesDB.Close(), db.Close()) }
-		policy := project.ReferencePolicy{}
+		exportScopes := project.NewExportReferenceScopes()
+		policy := project.ReferencePolicy{Exports: exportScopes}
 		files, err := assets.New(ctx, filesDB, filepath.Join(runtime.Root, "assets"), assets.PolicyDeclaration{Service: "video", Policy: policy})
 		if err != nil {
 			cleanup()
@@ -60,18 +64,52 @@ func definition() apphost.Definition {
 			return nil, nil, err
 		}
 		store := storage.NewProjects(db, refs, files)
+		exportStore := storage.NewVideoExportStore(store, exportScopes, files)
+		publication, err := storage.NewVideoPublicationRepository(ctx, filesDB)
+		if err != nil {
+			cleanup()
+			return nil, nil, err
+		}
+		journal, err := exporting.NewFileJournal(filepath.Join(runtime.Root, "rendering"))
+		if err != nil {
+			cleanup()
+			return nil, nil, err
+		}
+		engine := exporting.NewEngine(exporting.Config{Python: os.Getenv("FPL_VIDEO_ENGINE_PYTHON"), Script: os.Getenv("FPL_VIDEO_EXPORT_ENGINE_SCRIPT"), Staging: filepath.Join(runtime.Root, "rendering"), ToolDirectory: os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY")}, files)
+		exports := exporting.NewController(exportStore, engine, exporting.Publisher{Stager: exporting.CoreOriginalStager{Store: files}, Repository: publication}, journal)
+		if err := exports.RecoverObserved(ctx); err != nil && !onlyUnknownExportOutcomes(err) {
+			journal.Close()
+			cleanup()
+			return nil, nil, err
+		}
 		workers, cancel := context.WithCancel(context.Background())
 		var group sync.WaitGroup
 		group.Go(func() { refs.Run(workers) })
 		group.Go(func() { files.RunCleanup(workers) })
-		closeApp := func() error { cancel(); group.Wait(); return cleanup() }
-		runtime.Editors.Configure(httpapi.EditorFlush, (storage.StopChecks{Business: db, Files: filesDB, Rendering: renderDB, References: refs}).Blockers)
+		closeApp := func() error {
+			drain, stopDrain := context.WithTimeout(context.Background(), 45*time.Second)
+			defer stopDrain()
+			if err := exports.PauseAndDrain(drain); err != nil {
+				return err // Live workers still own their stores and evidence.
+			}
+			cancel()
+			group.Wait()
+			return errors.Join(journal.Close(), cleanup())
+		}
+		checks := storage.StopChecks{Business: db, Files: filesDB, Rendering: renderDB, References: refs}
+		runtime.Editors.Configure(httpapi.EditorFlush, func(ctx context.Context) ([]protocol.LifecycleBlocker, error) {
+			defer exports.Resume() // The editor barrier controls explicit resume.
+			if err := exports.PauseAndDrain(ctx); err != nil {
+				return nil, err
+			}
+			return checks.Blockers(ctx)
+		})
 		mux := http.NewServeMux()
 		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
 		(httpapi.FileBrowser{Store: store}).Install(mux)
 		frameEngine := compositor.New(os.Getenv("FPL_VIDEO_ENGINE_PYTHON"), os.Getenv("FPL_VIDEO_ENGINE_SCRIPT"), filepath.Join(runtime.Root, "rendering"), os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY"), files)
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
-		(httpapi.VideoExports{Records: store}).Install(mux)
+		(httpapi.VideoExports{Records: store, Submitter: exports, Canceller: exports}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
