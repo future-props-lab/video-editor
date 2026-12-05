@@ -27,10 +27,11 @@ type Engine struct {
 	Python, Script, Staging, ToolDirectory string
 	Originals                              Originals
 	slots                                  chan struct{}
+	waiters                                chan struct{}
 }
 
 func New(python, script, staging, tools string, originals Originals) *Engine {
-	return &Engine{Python: python, Script: script, Staging: staging, ToolDirectory: tools, Originals: originals, slots: make(chan struct{}, 2)}
+	return &Engine{Python: python, Script: script, Staging: staging, ToolDirectory: tools, Originals: originals, slots: make(chan struct{}, 2), waiters: make(chan struct{}, 16)}
 }
 
 type reader struct {
@@ -58,12 +59,11 @@ func (e *Engine) Frame(ctx context.Context, owner, project string, doc document.
 	if _, err := privatefile.CheckRoot(e.Staging); err != nil {
 		return nil, unavailable()
 	}
-	select {
-	case e.slots <- struct{}{}:
-		defer func() { <-e.slots }()
-	default:
-		return nil, fault.New(429, "preview_busy", "精确预览繁忙，请稍后重试")
+	release, err := e.acquireFrame(ctx)
+	if err != nil {
+		return nil, err
 	}
+	defer release()
 	root, err := os.MkdirTemp(e.Staging, "frame-")
 	if err != nil {
 		return nil, err
