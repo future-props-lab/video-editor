@@ -89,12 +89,13 @@ func mediaManagerFixture(t *testing.T) (*ProjectAssetIntakes, *OwnedProjectMedia
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { manager.Close() })
-	return s, handles[0], manager, countedMediaConfig{config, renderer}
+	return s, handles[0], manager, countedMediaConfig{config, renderer, publication}
 }
 
 type countedMediaConfig struct {
-	config   projectassets.MediaManagerConfig
-	renderer *countedMediaRenderer
+	config      projectassets.MediaManagerConfig
+	renderer    *countedMediaRenderer
+	publication *ProjectAssetPublication
 }
 
 func waitOwnedMedia(t *testing.T, m *projectassets.MediaManager, h *OwnedProjectMedia) error {

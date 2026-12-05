@@ -90,3 +90,11 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 Recover 仅读 journal 并交付确认事实，从不重建 Issue 或调用 renderer；明确未发出的本次失败/取消有单独短事务，先核完整 Task/dispatch/nonce 绑定，避免 queued cancel 与 Issue 之间的窗口被误记 unknown。恢复期间拒绝新开始，旧/导入任务没有 handle。真实 PNG 管理器处理与重启计数仍为一次；实际处理后撤销→重启 hold→显式重新授权无重渲染、早撤销零引擎、受控 cancel、未知取消原因优先、停服阻断和绑定变更负例均有回归。受控取消门控是管理器层测试，不冒充真实 ffmpeg 中途取消；实际进程组/partial 由媒体引擎组件原有回归覆盖。
 
 目前尚无公开上传/复制 controller 或 main 装配；已完成的只是可组合、真实执行过的后台组件。未知或被撤销的过程可能留下私有临时副本，未按年龄自动清理；已确认文件依然有独立完整 manifest，不依赖这些临时副本。
+
+## 原件摄取组合用例
+
+`IntakeController` 复用 CoreOriginalPreparer 薄适配，不复制 Core 的 FD/摘要/未知清理机制。上传仍是描述指纹，copy 仍是排序查询指纹；请求没有新增必填 id/CAS。先持久私有意图，再本次 Issue、准备随机独立原件、授权复核、原 Assets 同事务出版回执、登记 proof、原来源同事务登记，最后只把 live handles 交给已配置的媒体 manager。
+
+已准入操作使用服务 owned timeout，页面断开不取消；显式停服才取消准备。明确无出版且原回执查询成功为空时，Source pending→rejected 与 private receipt 同事务写入；generic Observe 无权单独宣布 rejected。既有回执、查询失败或未知阶段不能被猜成拒绝，也不重发。所有租约仅在明确本次未提交时 DiscardKnownRollback，未知保持，Close 不删除。
+
+实际组件链已验证：中文图片上传、文件库两份来源复制、三个独立新原件的完整字节与身份、实际媒体处理三次；已挂 Video 项目来源拒绝，已知拒绝不留 pending；浏览器断开后继续完成，显式停服取消并正常收口。Source assertions/原 SQL 不改，旧 pending 不收养、不执行。当前组合用例仍未接公开 HTTP，后续需要完整中断恢复、派生下载与提供方 main/生命周期装配后才宣称摄取交付。

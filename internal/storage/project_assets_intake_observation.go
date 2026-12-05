@@ -87,7 +87,7 @@ func (s *ProjectAssetIntakes) Observe(ctx context.Context, raw []byte) error {
 			return fault.New(409, "intake_phase_unknown", "原摄取阶段未知，保留后核对")
 		}
 		next := evidence.Observation.Phase
-		if next == "registered" || phase == "registered" || phase == "rejected" || rank[next] < previous || phase == "reserved" && next != "reserved" && next != "unknown" && next != "rejected" {
+		if next == "rejected" || next == "registered" || phase == "registered" || phase == "rejected" || rank[next] < previous || phase == "reserved" && next != "reserved" && next != "unknown" && next != "rejected" {
 			return fault.New(409, "intake_observation_conflict", "原摄取阶段不能被旧观察覆盖")
 		}
 		return projectAssetWriteOne(ctx, tx, `UPDATE video_go_asset_intakes_v1 SET phase=?,observation=?,updated_at=? WHERE intake_id=? AND phase=?`, next, record, stamp(), h.plan.ID, phase)
