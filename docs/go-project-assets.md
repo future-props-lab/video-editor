@@ -76,3 +76,7 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 `OwnedProjectMedia.Receipt` 产生私有 journal 观察；`ObserveMedia` 只记录 SHA 与结果事实，确认结果不能被较晚的旧失败/取消覆盖。`SettleMedia` 在 SQL 外核对完整派生文件，然后在原来源事务更新 metadata、Task、dispatch 和 private phase；default_effects 保留。取消/失败不会写 ready 或发布 partial URL，partial 原件仍由私有 manifest 保留。未知执行不可结算成终态，未知 COMMIT 优先于取消，并保留已观察结果供幂等交付，不重跑引擎。
 
 真实 PNG 经引擎、私有发布、关闭重开、完整下载 SHA 的回归通过；SQL IGNORE 全回滚、真实 deferred COMMIT 不明后的同结果交付、取消 partial 保留、账号/计划/字节篡改拒绝均已验证。四类原引擎对照与本批相关 Go 包完整 race 通过。后台 manager/显式重试、公开上传复制和派生下载装配仍未完成，不据组件测试宣称完整导入上线。
+
+首次把私有完成观察公开为 metadata ready 必须在完整派生文件核对前后复核当前账号授权。会话撤销时保持 private observed，不通过重启自动发布；显式重新授权可交付同一结果而不渲染。若同一来源事务已经确认 completed，后续精确回执只确认原结果，不再需要旧浏览器权限。失败/取消只结算原任务并保留私有 partial。此区别保留旧 MediaDelivery 的已确认事实交付，也防止 private observed 被误当首次公开权限。
+
+私有 ProjectAssetJournal 使用持有目录 FD 和完整文件 SHA 作 CAS；晚到回调不能覆盖较新观察，也不能收养已有未知记录。重复枚举可看到新增记录，未知叶子或软链接失败保留；清理需精确 SHA，不能删新观察。raw nonce 不写公共 Task 或配置，后续 manager 才消费此组件。

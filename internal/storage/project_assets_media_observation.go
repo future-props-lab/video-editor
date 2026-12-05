@@ -101,7 +101,7 @@ type MediaArtifactVerifier interface {
 
 // SettleMedia only delivers already observed results. It cannot issue a job;
 // source metadata/task/native receipt are committed in the same transaction.
-func (s *ProjectAssetIntakes) SettleMedia(ctx context.Context, raw []byte, files MediaArtifactVerifier) error {
+func (s *ProjectAssetIntakes) SettleMedia(ctx context.Context, raw []byte, files MediaArtifactVerifier, fresh func(context.Context) error) error {
 	h, evidence, err := s.readMediaEvidence(raw)
 	if err != nil {
 		return err
@@ -113,14 +113,44 @@ func (s *ProjectAssetIntakes) SettleMedia(ctx context.Context, raw []byte, files
 	if files == nil {
 		return fault.New(503, "media_files_unavailable", "媒体结果保管端口未连接")
 	}
-	// Full byte custody checks are outside the source SQL lock. The durable
-	// immutable manifest and its hash stay bound to the exact observed receipt.
-	if err = files.Verify(ctx, h.plan, observation); err != nil {
+	// A recovered private observation grants no new visibility. First publication
+	// needs current authorization; only an already committed public result may
+	// be acknowledged without the old browser session.
+	var previousPhase, previousRecord string
+	if err = h.check(ctx, s.db, "observed", "completed", "failed", "cancelled"); err != nil {
+		return err
+	}
+	if err = s.db.QueryRowContext(ctx, `SELECT phase,observation FROM video_go_media_attempts_v1 WHERE task_id=?`, h.plan.ID).Scan(&previousPhase, &previousRecord); err != nil {
 		return err
 	}
 	record, err := mediaObservationRecord(raw, evidence)
 	if err != nil {
 		return err
+	}
+	if previousRecord != record {
+		return fault.New(409, "media_observation_conflict", "媒体结果与已观察回执不符")
+	}
+	if previousPhase == observation.Status {
+		return nil
+	}
+	firstPublication := observation.Status == "completed"
+	if firstPublication {
+		if fresh == nil {
+			return fault.New(403, "media_publication_authorization_required", "私有媒体结果需要当前账号授权才能首次发布")
+		}
+		if err = fresh(ctx); err != nil {
+			return err
+		}
+	}
+	// Full byte custody checks are outside the source SQL lock. The durable
+	// immutable manifest and its hash stay bound to the exact observed receipt.
+	if err = files.Verify(ctx, h.plan, observation); err != nil {
+		return err
+	}
+	if firstPublication {
+		if err = fresh(ctx); err != nil {
+			return err
+		}
 	}
 	return mediaObservedTransaction(ctx, s.db, func(tx *sql.Tx) error {
 		if err := h.check(ctx, tx, "observed", "completed", "failed", "cancelled"); err != nil {

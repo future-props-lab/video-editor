@@ -96,7 +96,7 @@ func TestActualProjectMediaDeliveryRetainsFilesAndCommitsOriginalTaskAtomically(
 	if _, err = s.db.Exec(`CREATE TRIGGER ignored_media_task BEFORE UPDATE ON video_editor_tasks BEGIN SELECT RAISE(IGNORE); END`); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.SettleMedia(ctx, raw, files); err == nil {
+	if err = s.SettleMedia(ctx, raw, files, func(context.Context) error { return nil }); err == nil {
 		t.Fatal("silent task update confirmed media")
 	}
 	var state string
@@ -107,7 +107,7 @@ func TestActualProjectMediaDeliveryRetainsFilesAndCommitsOriginalTaskAtomically(
 		t.Fatal(err)
 	}
 	for range 2 {
-		if err = s.SettleMedia(ctx, raw, files); err != nil {
+		if err = s.SettleMedia(ctx, raw, files, func(context.Context) error { return nil }); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -148,7 +148,7 @@ func TestProjectMediaUnknownEvidenceCannotBecomeFailureAndLaterConfirmedResultCa
 	if err = s.ObserveMedia(ctx, raw); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.SettleMedia(ctx, raw, files); err == nil {
+	if err = s.SettleMedia(ctx, raw, files, func(context.Context) error { return nil }); err == nil {
 		t.Fatal("unknown media became terminal")
 	}
 	var status string
@@ -164,7 +164,7 @@ func TestProjectMediaUnknownEvidenceCannotBecomeFailureAndLaterConfirmedResultCa
 	if err = s.ObserveMedia(ctx, raw); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.SettleMedia(ctx, raw, files); err != nil {
+	if err = s.SettleMedia(ctx, raw, files, func(context.Context) error { return nil }); err != nil {
 		t.Fatal(err)
 	}
 	if err = s.ObserveMedia(ctx, mustMediaReceipt(t, h, unknown)); err == nil {
@@ -211,7 +211,7 @@ func TestActualProjectMediaCancellationKeepsObservedDerivativeAndOriginalMetadat
 	if err = s.ObserveMedia(ctx, raw); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.SettleMedia(ctx, raw, files); err != nil {
+	if err = s.SettleMedia(ctx, raw, files, func(context.Context) error { return nil }); err != nil {
 		t.Fatal(err)
 	}
 	var task, status, fingerprint string
@@ -233,7 +233,7 @@ func TestActualProjectMediaUnknownCommitRetainsObservedResultForIdempotentDelive
 	if _, err := s.db.Exec(`CREATE TABLE media_synthetic_parent(id TEXT PRIMARY KEY);CREATE TABLE media_synthetic_child(id TEXT REFERENCES media_synthetic_parent(id) DEFERRABLE INITIALLY DEFERRED);CREATE TRIGGER media_unknown_settlement AFTER UPDATE ON video_go_media_attempts_v1 WHEN NEW.phase='completed' BEGIN INSERT INTO media_synthetic_child(id) VALUES('missing'); END`); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SettleMedia(ctx, raw, files); !projectassets.MediaUnconfirmed(err) {
+	if err := s.SettleMedia(ctx, raw, files, func(context.Context) error { return nil }); !projectassets.MediaUnconfirmed(err) {
 		t.Fatal("unknown source commit lost uncertainty", err)
 	}
 	if err := files.Verify(ctx, h.plan, observation); err != nil {
@@ -242,11 +242,47 @@ func TestActualProjectMediaUnknownCommitRetainsObservedResultForIdempotentDelive
 	if _, err := s.db.Exec(`DROP TRIGGER media_unknown_settlement`); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SettleMedia(ctx, raw, files); err != nil {
+	if err := s.SettleMedia(ctx, raw, files, func(context.Context) error { return nil }); err != nil {
 		t.Fatal("known result could not be delivered without rendering", err)
 	}
 	var status string
 	if err := s.db.QueryRow(`SELECT status FROM video_editor_tasks WHERE id=?`, h.plan.ID).Scan(&status); err != nil || status != "completed" {
 		t.Fatal(status, err)
+	}
+}
+
+func TestActualPrivateMediaFirstPublicationNeedsFreshButConfirmedAckDoesNot(t *testing.T) {
+	s, h, observation, files := realOwnedMediaResult(t)
+	ctx := context.Background()
+	raw := mustMediaReceipt(t, h, observation)
+	if err := s.ObserveMedia(ctx, raw); err != nil {
+		t.Fatal(err)
+	}
+	denied := errors.New("revoked after complete byte custody check")
+	calls := 0
+	if err := s.SettleMedia(ctx, raw, files, func(context.Context) error {
+		calls++
+		if calls == 2 {
+			return denied
+		}
+		return nil
+	}); !errors.Is(err, denied) || calls != 2 {
+		t.Fatal(err, calls)
+	}
+	var state string
+	if err := s.db.QueryRow(`SELECT processing_status FROM video_editor_asset_metadata WHERE asset_id=?`, h.plan.Descriptor.AssetID).Scan(&state); err != nil || state != "processing" {
+		t.Fatal("revoked publication became visible", state, err)
+	}
+	if err := s.SettleMedia(ctx, raw, files, nil); err == nil {
+		t.Fatal("recovery silently published a private observation")
+	}
+	if err := files.Verify(ctx, h.plan, observation); err != nil {
+		t.Fatal("holding authorization lost private result", err)
+	}
+	if err := s.SettleMedia(ctx, raw, files, func(context.Context) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SettleMedia(ctx, raw, files, nil); err != nil {
+		t.Fatal("confirmed local acknowledgement required old browser authority", err)
 	}
 }
