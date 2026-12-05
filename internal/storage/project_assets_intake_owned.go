@@ -12,6 +12,9 @@ import (
 )
 
 func (h *OwnedProjectIntake) check(ctx context.Context, q query, phase string) error {
+	return h.checkState(ctx, q, phase, "pending")
+}
+func (h *OwnedProjectIntake) checkState(ctx context.Context, q query, phase, sourceState string) error {
 	if h == nil || h.store == nil || len(h.nonce) != 64 {
 		return fault.New(403, "intake_owner_required", "缺少本次素材摄取执行权")
 	}
@@ -29,7 +32,7 @@ func (h *OwnedProjectIntake) check(ctx context.Context, q query, phase string) e
 	if err != nil {
 		return err
 	}
-	if owner != scope.Owner || project != scope.Project || currentTarget != target || assertion != "" || count != scope.ExpectedCount || state != "pending" || nonce != assetIntakeHash([]byte(h.nonce)) || binding != assetIntakeHash(h.frozen) || frozen != string(h.frozen) || operation != h.plan.Action || phase != "" && currentPhase != phase {
+	if owner != scope.Owner || project != scope.Project || currentTarget != target || assertion != "" || count != scope.ExpectedCount || state != sourceState || nonce != assetIntakeHash([]byte(h.nonce)) || binding != assetIntakeHash(h.frozen) || frozen != string(h.frozen) || operation != h.plan.Action || phase != "" && currentPhase != phase {
 		return fault.New(409, "intake_binding_conflict", "素材摄取意图或私有领取与冻结范围不符")
 	}
 	return nil

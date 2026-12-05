@@ -60,3 +60,11 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 私有观察回执含 raw nonce，必须保存在私有 journal；SQL 只记回执 SHA 与观察事实。Get/FindReceipt 不返回执行 handle，旧 pending 仅查询原书写回执，缺回执时保留 pending，旧 assertion 与原记录不被修改。未知阶段不能被旧 staging 回调覆盖。
 
 当前这批只有领取/观察和只读核对接口；原件出版后的元数据/媒体任务同事务注册、真实后台 manager/取消/restart 结果交付尚未装配，HTTP 上传/复制成功仍保持未开放。
+
+## 原件登记与本次媒体领取
+
+原件完整回执与公开 Content FD 的实际容量、全 SHA 和版本核对在事务外完成；live Register 在核对前后调用 fresh 授权。随后原 Video 单事务同时写素材 queued 元数据、原 Task、dispatch、Go-owned 媒体 nonce/binding hash，并把摄取意图标 settled。任一条 SQL IGNORE/失败全部回滚，不返回半批执行权；COMMIT 不明保留私有登记证据，不重新领取。
+
+每个本次新增的媒体任务仅返回一个不可序列化 live handle。Issue 再核完整 frozen/nonce/来源 Task/dispatch/project/queued 元数据，原子变 running/processing；八个并发领取只有一个成功。用户已修改的 default_effects 与修订不会被旧快照覆盖。
+
+登记 raw proof 必须先由后续 manager 放到私有 journal，SQL 只保存 SHA。RestoreRegistration 只交付确认出版的原件，不返回执行 handle：明确未发出的保留原件并记已知未开始取消，提示显式重试；issued/unknown 保持原事实，不从磁盘重领或自动跑引擎。伪 nonce、被修改的 proof 和外部 scope 被拒绝，重复恢复幂等。此批仍未接后台 manager、衍生文件持久发布或 HTTP 上传/复制成功。

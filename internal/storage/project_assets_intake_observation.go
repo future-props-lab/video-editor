@@ -30,7 +30,7 @@ func (h *OwnedProjectIntake) Receipt(observation projectassets.IntakeObservation
 }
 func (s *ProjectAssetIntakes) readEvidence(ctx context.Context, raw []byte) (*OwnedProjectIntake, intakeEvidence, error) {
 	var evidence intakeEvidence
-	if len(raw) > 256<<10 {
+	if len(raw) > 1<<20 {
 		return nil, evidence, fault.New(413, "intake_observation_too_large", "素材摄取观察超过容量")
 	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
