@@ -81,6 +81,10 @@ func (m *MediaManager) run(ctx context.Context, job *mediaJob, handle OwnedMedia
 			return
 		}
 	}
+	if err = m.persistCustody(job, handle, outputs, nil, ""); err != nil {
+		problem = PreserveMediaUncertainty(err)
+		return
+	}
 	fact := OriginalFact{Original: Original{ID: plan.Descriptor.AssetID, Kind: plan.Descriptor.Kind}, Description: contracts.OriginalDescription{Filename: plan.Descriptor.Filename, MIMEType: plan.Descriptor.MIME, ByteSize: plan.Descriptor.ByteSize, ContentSHA256: plan.Descriptor.SHA256}}
 	source, err := ReadVerifiedOriginal(ctx, m.config.Originals, plan.Owner, plan.Project, fact)
 	if err == nil {
@@ -109,6 +113,18 @@ func (m *MediaManager) complete(job *mediaJob, handle OwnedMedia, result MediaRe
 		status = "unknown"
 		description = "素材执行或回收尚未确认，保留原件与结果供核对"
 	}
+	for variant, file := range outputs {
+		info, err := file.Stat()
+		descriptor, exists := result.Variants[variant]
+		if err != nil || info.Size() > 0 && (!exists || descriptor.ByteSize != info.Size()) {
+			status = "unknown"
+			description = "唯一媒体输出与观察描述尚未确认，保留供核对"
+			execution = PreserveMediaUncertainty(execution)
+		}
+	}
+	if err := m.persistCustody(job, handle, outputs, &result, status); err != nil {
+		return PreserveMediaUncertainty(err)
+	}
 	var artifact *MediaArtifact
 	if len(result.Variants) > 0 || status == "completed" {
 		var err error
@@ -134,6 +150,7 @@ func (m *MediaManager) complete(job *mediaJob, handle OwnedMedia, result MediaRe
 	if err = m.config.Delivery.DeliverMedia(ctx, raw, fresh); err != nil {
 		return err
 	}
+	_ = m.config.Journal.RemoveKnown(ctx, "custody-"+job.plan.ID, job.custodySHA)
 	return nil
 }
 func (m *MediaManager) rejectUnissued(job *mediaJob, handle OwnedMedia, status string) error {

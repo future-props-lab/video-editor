@@ -26,7 +26,7 @@ func NewMediaManager(config MediaManagerConfig) (*MediaManager, error) {
 		directory.Close()
 		return nil, mediaInvalid("素材并发处理超过边界")
 	}
-	return &MediaManager{config: config, temporary: directory, slots: make(chan struct{}, parallel), jobs: map[string]*mediaJob{}}, nil
+	return &MediaManager{config: config, temporary: directory, slots: make(chan struct{}, parallel), jobs: map[string]*mediaJob{}, delivering: map[string]chan struct{}{}}, nil
 }
 func (m *MediaManager) Ready() error {
 	if m == nil || m.temporary == nil {

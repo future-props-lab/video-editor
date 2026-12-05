@@ -34,10 +34,12 @@ type MediaManagerConfig struct {
 	Parallel      int
 }
 type mediaJob struct {
-	plan    MediaPlan
-	cancel  context.CancelFunc
-	done    chan struct{}
-	problem error
+	plan         MediaPlan
+	cancel       context.CancelFunc
+	done         chan struct{}
+	problem      error
+	custodySHA   string
+	custodyProof []byte
 }
 type MediaManager struct {
 	config     MediaManagerConfig
@@ -47,5 +49,7 @@ type MediaManager struct {
 	closed     bool
 	paused     bool
 	recovering bool
+	stopping   bool
+	delivering map[string]chan struct{}
 	jobs       map[string]*mediaJob
 }

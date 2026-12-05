@@ -37,12 +37,25 @@ func (m *MediaManager) Cancel(owner, project, id string) error {
 func (m *MediaManager) PauseAndDrain(ctx context.Context) error {
 	m.mu.Lock()
 	m.paused = true
+	m.stopping = true
+	deliveries := []chan struct{}{}
+	for _, done := range m.delivering {
+		deliveries = append(deliveries, done)
+	}
 	jobs := make([]*mediaJob, 0, len(m.jobs))
 	for _, job := range m.jobs {
 		job.cancel()
 		jobs = append(jobs, job)
 	}
 	m.mu.Unlock()
+	defer func() { m.mu.Lock(); m.stopping = false; m.mu.Unlock() }()
+	for _, done := range deliveries {
+		select {
+		case <-done:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
 	for _, job := range jobs {
 		select {
 		case <-job.done:
@@ -66,6 +79,9 @@ func (m *MediaManager) Close() error {
 	if m.closed {
 		return nil
 	}
+	if len(m.delivering) > 0 {
+		return fault.New(409, "video_media_active", "素材结果仍在交付，不能关闭文件端口")
+	}
 	for _, job := range m.jobs {
 		select {
 		case <-job.done:
@@ -81,7 +97,7 @@ func (m *MediaManager) Close() error {
 // handle or invokes the renderer, including queued/unknown imported records.
 func (m *MediaManager) Recover(ctx context.Context) error {
 	m.mu.Lock()
-	if m.recovering {
+	if m.recovering || len(m.delivering) > 0 || m.closed {
 		m.mu.Unlock()
 		return fault.New(409, "video_media_recovery_active", "素材核对已在进行")
 	}
@@ -101,7 +117,24 @@ func (m *MediaManager) Recover(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	normal := map[string]bool{}
 	for _, record := range records {
+		if strings.HasPrefix(record.Key, "media-") {
+			normal[record.Key] = true
+		}
+	}
+	for _, record := range records {
+		if strings.HasPrefix(record.Key, "custody-") {
+			id := strings.TrimPrefix(record.Key, "custody-")
+			if normal["media-"+id] {
+				continue
+			}
+			_, custody, readErr := m.readCustody(ctx, id)
+			if readErr != nil {
+				return readErr
+			}
+			record = JournalRecord{Key: "media-" + id, Raw: custody.Proof}
+		}
 		if !strings.HasPrefix(record.Key, "media-") {
 			continue
 		}
@@ -120,7 +153,9 @@ func (m *MediaManager) Recover(ctx context.Context) error {
 		// A missing authorization or unknown result is retained as an inactive held
 		// job. It blocks stop/replay until explicit result review/authorization.
 		m.mu.Lock()
-		if _, exists := m.jobs[header.Plan.ID]; !exists {
+		if existing := m.jobs[header.Plan.ID]; existing != nil {
+			existing.problem = err
+		} else {
 			done := make(chan struct{})
 			close(done)
 			m.jobs[header.Plan.ID] = &mediaJob{plan: header.Plan, cancel: func() {}, done: done, problem: err}
@@ -133,6 +168,15 @@ func (m *MediaManager) ResumeDelivery(ctx context.Context, owner, project, id st
 	if fresh == nil {
 		return fault.New(403, "media_owner_required", "需要当前账号授权交付媒体结果")
 	}
+	m.mu.Lock()
+	if m.closed || m.recovering || m.stopping || m.delivering[id] != nil {
+		m.mu.Unlock()
+		return fault.New(409, "video_media_delivery_active", "媒体交付或停服核对已在进行")
+	}
+	done := make(chan struct{})
+	m.delivering[id] = done
+	m.mu.Unlock()
+	defer func() { m.mu.Lock(); delete(m.delivering, id); close(done); m.mu.Unlock() }()
 	m.mu.Lock()
 	if job := m.jobs[id]; job != nil {
 		select {
@@ -149,6 +193,17 @@ func (m *MediaManager) ResumeDelivery(ctx context.Context, owner, project, id st
 	}
 	record, err := m.config.Journal.Read(ctx, "media-"+id)
 	if err != nil {
+		if isMissingMediaJournal(err) {
+			err = m.resumeCustody(ctx, owner, project, id, fresh)
+			if err == nil {
+				m.mu.Lock()
+				if job := m.jobs[id]; job != nil {
+					job.problem = nil
+				}
+				m.mu.Unlock()
+			}
+			return err
+		}
 		return err
 	}
 	var header struct {

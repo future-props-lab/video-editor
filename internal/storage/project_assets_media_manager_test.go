@@ -2,7 +2,11 @@ package storage
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -13,17 +17,25 @@ import (
 )
 
 type countedMediaRenderer struct {
-	actual  projectassets.MediaRenderer
-	calls   atomic.Int32
-	after   func()
-	gate    chan struct{}
-	started chan struct{}
-	unknown bool
+	actual     projectassets.MediaRenderer
+	calls      atomic.Int32
+	after      func()
+	gate       chan struct{}
+	started    chan struct{}
+	unknown    bool
+	unreported bool
 }
 
 func (c *countedMediaRenderer) Ready() error { return c.actual.Ready() }
 func (c *countedMediaRenderer) Process(ctx context.Context, d projectassets.MediaDescriptor, input *os.File, outputs map[string]*os.File) (projectassets.MediaResult, error) {
 	c.calls.Add(1)
+	if c.unreported {
+		_, err := outputs["thumbnail"].Write([]byte("unique unreported bytes"))
+		if err != nil {
+			return projectassets.MediaResult{}, err
+		}
+		return projectassets.MediaResult{Variants: map[string]projectassets.DerivedFile{}}, context.Canceled
+	}
 	if c.unknown {
 		return projectassets.MediaResult{ExecutionUnconfirmed: true, Variants: map[string]projectassets.DerivedFile{}}, projectassets.PreserveMediaUncertainty(context.Canceled)
 	}
@@ -262,5 +274,106 @@ func TestOwnedMediaManagerUnknownCancelledCauseBlocksStopAndNeverReplays(t *test
 	}
 	if fixture.renderer.calls.Load() != 1 {
 		t.Fatal("unknown job replayed renderer")
+	}
+}
+
+func TestActualMediaCustodyRetainsUniqueOutputWhenArtifactPublicationFails(t *testing.T) {
+	s, h, manager, fixture := mediaManagerFixture(t)
+	ctx := context.Background()
+	fixture.renderer.after = func() { _ = fixture.config.Artifacts.Close() }
+	if err := manager.Start(h, func(context.Context) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err := waitOwnedMedia(t, manager, h); !projectassets.MediaUnconfirmed(err) {
+		t.Fatal("publication failure did not retain unknown", err)
+	}
+	record, err := fixture.config.Journal.Read(ctx, "custody-"+h.plan.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var custody struct {
+		Plan    projectassets.MediaPlan    `json:"plan"`
+		Outputs map[string]string          `json:"outputs"`
+		Result  *projectassets.MediaResult `json:"result"`
+		Status  string                     `json:"status"`
+	}
+	if err = json.Unmarshal(record.Raw, &custody); err != nil || custody.Plan.ID != h.plan.ID || custody.Plan.Owner != h.plan.Owner || custody.Plan.Project != h.plan.Project || custody.Status != "completed" || custody.Result == nil {
+		t.Fatal("custody lost task/owner/project/result", err)
+	}
+	file, err := os.Open(filepath.Join(fixture.config.TemporaryRoot, custody.Outputs["thumbnail"]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash := sha256.New()
+	_, err = io.Copy(hash, file)
+	file.Close()
+	if err != nil || hex.EncodeToString(hash.Sum(nil)) != custody.Result.Variants["thumbnail"].SHA256 {
+		t.Fatal("unique thumbnail lost", err)
+	}
+	root := filepath.Dir(filepath.Dir(fixture.config.TemporaryRoot))
+	artifacts, err := projectassets.OpenMediaArtifacts(root, "media/artifacts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer artifacts.Close()
+	config := fixture.config
+	config.Artifacts = artifacts
+	config.Delivery = ProjectMediaDelivery{Store: s, Files: artifacts}
+	restarted, err := projectassets.NewMediaManager(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restarted.Close()
+	if err = restarted.Recover(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err = waitOwnedMedia(t, restarted, h); err == nil {
+		t.Fatal("custody auto-published unknown")
+	}
+	if err = restarted.PauseAndDrain(ctx); err == nil {
+		t.Fatal("custody allowed unknown stop")
+	}
+	if err = restarted.ResumeDelivery(ctx, h.plan.Owner, h.plan.Project, h.plan.ID, func(context.Context) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if fixture.renderer.calls.Load() != 1 {
+		t.Fatal("explicit custody delivery rerendered", fixture.renderer.calls.Load())
+	}
+	var status string
+	if err = s.db.QueryRow(`SELECT processing_status FROM video_editor_asset_metadata WHERE asset_id=?`, h.plan.Descriptor.AssetID).Scan(&status); err != nil || status != "ready" {
+		t.Fatal(status, err)
+	}
+	if err = restarted.PauseAndDrain(ctx); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestMediaManagerUnreportedUniqueBytesNeverBecomeKnownCancellation(t *testing.T) {
+	s, h, manager, fixture := mediaManagerFixture(t)
+	fixture.renderer.unreported = true
+	if err := manager.Start(h, func(context.Context) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err := waitOwnedMedia(t, manager, h); !projectassets.MediaUnconfirmed(err) {
+		t.Fatal("unreported unique output became terminal", err)
+	}
+	var status string
+	if err := s.db.QueryRow(`SELECT status FROM video_editor_tasks WHERE id=?`, h.plan.ID).Scan(&status); err != nil || status != "running" {
+		t.Fatal(status, err)
+	}
+	record, err := fixture.config.Journal.Read(context.Background(), "custody-"+h.plan.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var custody struct {
+		Outputs map[string]string `json:"outputs"`
+		Status  string            `json:"status"`
+	}
+	if err = json.Unmarshal(record.Raw, &custody); err != nil || custody.Status != "unknown" {
+		t.Fatal(custody.Status, err)
+	}
+	raw, err := os.ReadFile(filepath.Join(fixture.config.TemporaryRoot, custody.Outputs["thumbnail"]))
+	if err != nil || string(raw) != "unique unreported bytes" {
+		t.Fatal("unique bytes were removed", err)
 	}
 }

@@ -114,3 +114,9 @@ Reserved journal 与来源 reserved/staging 可证明未进入出版时，仅在
 实际 Assets SQL 出版后模拟丢确认、出版后撤销、无确认回执和 reserved→staging 崩溃窗口回归通过；两轮恢复均没有调用 Stage/Publish/renderer，完整原件保留。无 proof、丢失或未知私有目录依旧需要人工核对，不按时间删除或重演。公开 HTTP 成功仍待最后装配及真实页面验收。
 
 默认业务显示名按原 uploads/local-copy 的 display_name_without_original_extension 去最后扩展名，OriginalFilename/原件摘要不变；Core 通用 stager 默认名字由 Video 的 lease.Record 薄适配投影，未改变 Core custody。30 组纯 Source 对照包括中文、空白、Unicode、leading-dot 与扩展大小写，使用已审计的隔离 Python 3.13.15 生成（`.runtime/engines/video/.venv/bin/python scripts/export-go-project-asset-names.py`）。本机系统 python3 为 3.15，Path.suffix 在多 leading-dot/尾点上有标准库语义变化，不能用它静默重写旧业务基线。实际中文上传显示“中文新图”，原 filename 仍“中文新图.png”，Core Committed 与媒体处理继续通过。
+
+## 唯一输出 custody 与运行命名空间
+
+媒体执行前，private custody journal 持久绑定计划、nonce proof、输出相对叶子与账号/项目；结果观察后再记实际 Result 和保留的 engine token。若真实引擎完成后 artifact 发布失败，唯一 caller 输出仍能跨重启定位，不再依赖随机文件名猜归属。重启只观察 unknown，不执行；显式新授权可验证同一输出的完整 SHA 后发布并交付，不重新渲染。回收不明、输出描述缺失/字节数不符不能作为已知取消。结果交付单任务串行，停服等待在途交付，未知证据保留。
+
+`PrepareMediaRuntime(ctx, renderingRoot)` 仅在已初始化 rendering 根下准备新的 `go-project-assets-v1` 私有运行 namespace，完整 marker/四个必需子目录后独占原子发布；不建业务库，不收养未知标记或补造残缺目录。原件/媒体 operational SQL 仍由显式 schema init/upgrade 负责。引擎 staging、artifact、journal、temporary 各自独立，配置不启动处理。真实完成后故意关闭 artifact 端口的回归保留了任务/owner/project/缩略图全 SHA；重启 hold、显式授权交付后 renderer 仍一次。未报告的唯一输出同样保留并阻断终态。
