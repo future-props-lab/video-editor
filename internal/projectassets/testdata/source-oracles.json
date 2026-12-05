@@ -1,0 +1,574 @@
+{
+  "source_sha256": {
+    "python/fpl_video/contracts/asset_library/descriptions.py": "4126a9f7d745ddcbbabee89c9c07178e32d388622b6ee2721e64e4f59590489d",
+    "python/fpl_video/contracts/video_editor/video_assets.py": "d03b94d23182c3787bda19c99b0675b965c8c385cbc9d361a190bc8bbc300d6b",
+    "python/fpl_video/editor/schemas/base.py": "1674cbc89bbd341c607775fb1ac8d31db38cbb84ac2ccc7351d8dcc904d9d8b6",
+    "python/fpl_video/contracts/asset_library/file_types.py": "213c4c267794ec6220eaa1f484df55ef4d8901873d346495d69b4212f4f94656",
+    "python/fpl_video/media/video/video_files.py": "51e45556e4fd9081b4dbfbc4d43657ccbb948a66ff8c682247a6e0e46a342800"
+  },
+  "generator_sha256": "17e37940096d3516d6a0b5f3fc6076b0fb11a02101cb4f6102aefc6bda0a7cfe",
+  "extensions": [
+    ".aac",
+    ".flac",
+    ".jpeg",
+    ".jpg",
+    ".m4a",
+    ".mkv",
+    ".mov",
+    ".mp3",
+    ".mp4",
+    ".ogg",
+    ".otf",
+    ".png",
+    ".ttf",
+    ".wav",
+    ".webm",
+    ".webp",
+    ".woff",
+    ".woff2"
+  ],
+  "imports": [
+    {
+      "input": {
+        "assetIds": [
+          "b",
+          "a"
+        ]
+      },
+      "accepted": true,
+      "ids": [
+        "a",
+        "b"
+      ],
+      "sha256": "0db747ac01febec976d8a5ff25c265ce5b30634e7f64ed47173862727e851069"
+    },
+    {
+      "input": {
+        "assetIds": [
+          "a"
+        ],
+        "requestId": "ignored"
+      },
+      "accepted": true,
+      "ids": [
+        "a"
+      ],
+      "sha256": "95201727b220c9831847c221e8a95930caa76cffdce9c0c694d5c90028cab02b"
+    },
+    {
+      "input": {},
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": null
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": []
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          "a",
+          "a"
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "asset_ids": [
+          "a"
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          1
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          true
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          null
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": "a"
+      },
+      "accepted": false
+    },
+    {
+      "input": null,
+      "accepted": false
+    },
+    {
+      "input": [],
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          "a:b"
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          "a/b"
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          "中文"
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          ""
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "accepted": true,
+      "ids": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "sha256": "db10d3bf109f456b31ea3e151e48b5535abbd61e049b7df396fb1816ec7c8758"
+    },
+    {
+      "input": {
+        "assetIds": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          "asset_0",
+          "asset_1",
+          "asset_2",
+          "asset_3",
+          "asset_4",
+          "asset_5",
+          "asset_6",
+          "asset_7",
+          "asset_8",
+          "asset_9",
+          "asset_10",
+          "asset_11",
+          "asset_12",
+          "asset_13",
+          "asset_14",
+          "asset_15",
+          "asset_16",
+          "asset_17",
+          "asset_18",
+          "asset_19",
+          "asset_20",
+          "asset_21",
+          "asset_22",
+          "asset_23",
+          "asset_24",
+          "asset_25",
+          "asset_26",
+          "asset_27",
+          "asset_28",
+          "asset_29",
+          "asset_30",
+          "asset_31",
+          "asset_32",
+          "asset_33",
+          "asset_34",
+          "asset_35",
+          "asset_36",
+          "asset_37",
+          "asset_38",
+          "asset_39",
+          "asset_40",
+          "asset_41",
+          "asset_42",
+          "asset_43",
+          "asset_44",
+          "asset_45",
+          "asset_46",
+          "asset_47",
+          "asset_48",
+          "asset_49",
+          "asset_50",
+          "asset_51",
+          "asset_52",
+          "asset_53",
+          "asset_54",
+          "asset_55",
+          "asset_56",
+          "asset_57",
+          "asset_58",
+          "asset_59",
+          "asset_60",
+          "asset_61",
+          "asset_62",
+          "asset_63",
+          "asset_64",
+          "asset_65",
+          "asset_66",
+          "asset_67",
+          "asset_68",
+          "asset_69",
+          "asset_70",
+          "asset_71",
+          "asset_72",
+          "asset_73",
+          "asset_74",
+          "asset_75",
+          "asset_76",
+          "asset_77",
+          "asset_78",
+          "asset_79",
+          "asset_80",
+          "asset_81",
+          "asset_82",
+          "asset_83",
+          "asset_84",
+          "asset_85",
+          "asset_86",
+          "asset_87",
+          "asset_88",
+          "asset_89",
+          "asset_90",
+          "asset_91",
+          "asset_92",
+          "asset_93",
+          "asset_94",
+          "asset_95",
+          "asset_96",
+          "asset_97",
+          "asset_98",
+          "asset_99"
+        ]
+      },
+      "accepted": true,
+      "ids": [
+        "asset_0",
+        "asset_1",
+        "asset_10",
+        "asset_11",
+        "asset_12",
+        "asset_13",
+        "asset_14",
+        "asset_15",
+        "asset_16",
+        "asset_17",
+        "asset_18",
+        "asset_19",
+        "asset_2",
+        "asset_20",
+        "asset_21",
+        "asset_22",
+        "asset_23",
+        "asset_24",
+        "asset_25",
+        "asset_26",
+        "asset_27",
+        "asset_28",
+        "asset_29",
+        "asset_3",
+        "asset_30",
+        "asset_31",
+        "asset_32",
+        "asset_33",
+        "asset_34",
+        "asset_35",
+        "asset_36",
+        "asset_37",
+        "asset_38",
+        "asset_39",
+        "asset_4",
+        "asset_40",
+        "asset_41",
+        "asset_42",
+        "asset_43",
+        "asset_44",
+        "asset_45",
+        "asset_46",
+        "asset_47",
+        "asset_48",
+        "asset_49",
+        "asset_5",
+        "asset_50",
+        "asset_51",
+        "asset_52",
+        "asset_53",
+        "asset_54",
+        "asset_55",
+        "asset_56",
+        "asset_57",
+        "asset_58",
+        "asset_59",
+        "asset_6",
+        "asset_60",
+        "asset_61",
+        "asset_62",
+        "asset_63",
+        "asset_64",
+        "asset_65",
+        "asset_66",
+        "asset_67",
+        "asset_68",
+        "asset_69",
+        "asset_7",
+        "asset_70",
+        "asset_71",
+        "asset_72",
+        "asset_73",
+        "asset_74",
+        "asset_75",
+        "asset_76",
+        "asset_77",
+        "asset_78",
+        "asset_79",
+        "asset_8",
+        "asset_80",
+        "asset_81",
+        "asset_82",
+        "asset_83",
+        "asset_84",
+        "asset_85",
+        "asset_86",
+        "asset_87",
+        "asset_88",
+        "asset_89",
+        "asset_9",
+        "asset_90",
+        "asset_91",
+        "asset_92",
+        "asset_93",
+        "asset_94",
+        "asset_95",
+        "asset_96",
+        "asset_97",
+        "asset_98",
+        "asset_99"
+      ],
+      "sha256": "084aece3ac875b73bc4d67779aaff84b81b86a855a2e4a2677920d4723404d49"
+    },
+    {
+      "input": {
+        "assetIds": [
+          "asset_0",
+          "asset_1",
+          "asset_2",
+          "asset_3",
+          "asset_4",
+          "asset_5",
+          "asset_6",
+          "asset_7",
+          "asset_8",
+          "asset_9",
+          "asset_10",
+          "asset_11",
+          "asset_12",
+          "asset_13",
+          "asset_14",
+          "asset_15",
+          "asset_16",
+          "asset_17",
+          "asset_18",
+          "asset_19",
+          "asset_20",
+          "asset_21",
+          "asset_22",
+          "asset_23",
+          "asset_24",
+          "asset_25",
+          "asset_26",
+          "asset_27",
+          "asset_28",
+          "asset_29",
+          "asset_30",
+          "asset_31",
+          "asset_32",
+          "asset_33",
+          "asset_34",
+          "asset_35",
+          "asset_36",
+          "asset_37",
+          "asset_38",
+          "asset_39",
+          "asset_40",
+          "asset_41",
+          "asset_42",
+          "asset_43",
+          "asset_44",
+          "asset_45",
+          "asset_46",
+          "asset_47",
+          "asset_48",
+          "asset_49",
+          "asset_50",
+          "asset_51",
+          "asset_52",
+          "asset_53",
+          "asset_54",
+          "asset_55",
+          "asset_56",
+          "asset_57",
+          "asset_58",
+          "asset_59",
+          "asset_60",
+          "asset_61",
+          "asset_62",
+          "asset_63",
+          "asset_64",
+          "asset_65",
+          "asset_66",
+          "asset_67",
+          "asset_68",
+          "asset_69",
+          "asset_70",
+          "asset_71",
+          "asset_72",
+          "asset_73",
+          "asset_74",
+          "asset_75",
+          "asset_76",
+          "asset_77",
+          "asset_78",
+          "asset_79",
+          "asset_80",
+          "asset_81",
+          "asset_82",
+          "asset_83",
+          "asset_84",
+          "asset_85",
+          "asset_86",
+          "asset_87",
+          "asset_88",
+          "asset_89",
+          "asset_90",
+          "asset_91",
+          "asset_92",
+          "asset_93",
+          "asset_94",
+          "asset_95",
+          "asset_96",
+          "asset_97",
+          "asset_98",
+          "asset_99",
+          "asset_100"
+        ]
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "assetIds": [
+          "z-1",
+          "A",
+          "_",
+          "-",
+          "0"
+        ]
+      },
+      "accepted": true,
+      "ids": [
+        "-",
+        "0",
+        "A",
+        "_",
+        "z-1"
+      ],
+      "sha256": "a6428767cf1430dd88d92d7023dc59b0adae1137f82911a5e1b22560d5265816"
+    }
+  ],
+  "filenames": [
+    {
+      "name": "movie.MP4",
+      "allowed": true
+    },
+    {
+      "name": "video.mkv",
+      "allowed": true
+    },
+    {
+      "name": "audio.flac",
+      "allowed": true
+    },
+    {
+      "name": "font.woff2",
+      "allowed": true
+    },
+    {
+      "name": "file.svg",
+      "allowed": false
+    },
+    {
+      "name": ".mp4",
+      "allowed": false
+    },
+    {
+      "name": "..mp4",
+      "allowed": true
+    },
+    {
+      "name": "folder/x.mp4",
+      "allowed": true
+    },
+    {
+      "name": "x.mp4.",
+      "allowed": false
+    },
+    {
+      "name": "README",
+      "allowed": false
+    },
+    {
+      "name": "photo.JpEg",
+      "allowed": true
+    },
+    {
+      "name": "a\\b.mov",
+      "allowed": true
+    },
+    {
+      "name": "clip.gif",
+      "allowed": false
+    }
+  ]
+}

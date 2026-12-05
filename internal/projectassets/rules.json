@@ -1,0 +1,30 @@
+{
+  "source_sha256": {
+    "python/fpl_video/contracts/asset_library/descriptions.py": "4126a9f7d745ddcbbabee89c9c07178e32d388622b6ee2721e64e4f59590489d",
+    "python/fpl_video/contracts/video_editor/video_assets.py": "d03b94d23182c3787bda19c99b0675b965c8c385cbc9d361a190bc8bbc300d6b",
+    "python/fpl_video/editor/schemas/base.py": "1674cbc89bbd341c607775fb1ac8d31db38cbb84ac2ccc7351d8dcc904d9d8b6",
+    "python/fpl_video/contracts/asset_library/file_types.py": "213c4c267794ec6220eaa1f484df55ef4d8901873d346495d69b4212f4f94656",
+    "python/fpl_video/media/video/video_files.py": "51e45556e4fd9081b4dbfbc4d43657ccbb948a66ff8c682247a6e0e46a342800"
+  },
+  "generator_sha256": "17e37940096d3516d6a0b5f3fc6076b0fb11a02101cb4f6102aefc6bda0a7cfe",
+  "extensions": [
+    ".aac",
+    ".flac",
+    ".jpeg",
+    ".jpg",
+    ".m4a",
+    ".mkv",
+    ".mov",
+    ".mp3",
+    ".mp4",
+    ".ogg",
+    ".otf",
+    ".png",
+    ".ttf",
+    ".wav",
+    ".webm",
+    ".webp",
+    ".woff",
+    ".woff2"
+  ]
+}
