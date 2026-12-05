@@ -11,6 +11,7 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/video-editor/internal/contracts"
 	"github.com/future-props-lab/video-editor/internal/exporting"
 )
 
@@ -37,9 +38,27 @@ func priorVideoPublication(ctx context.Context, q query, scope exporting.StageRe
 	if err != nil {
 		return nil, err
 	}
-	if project != scope.Project || digest != scope.SHA256 {
+	fingerprint, err := publicationFingerprint(scope)
+	if err != nil {
+		return nil, err
+	}
+	if project != scope.Project {
 		return nil, fault.New(409, "request_id_conflict", "同一发布请求不能更换项目或原件")
 	}
+	if digest != fingerprint {
+		if digest == scope.SHA256 {
+			return nil, fault.New(409, "legacy_video_fingerprint_review", "旧 Go 成片回执需核验私有观察与实际原件")
+		}
+		return nil, fault.New(409, "request_id_conflict", "同一发布请求不能更换原件描述")
+	}
+	return decodePublication(scope, raw)
+}
+
+func publicationFingerprint(scope exporting.StageRequest) (string, error) {
+	return (contracts.OriginalDescription{Filename: scope.Filename, MIMEType: scope.MIME, ByteSize: scope.ByteSize, ContentSHA256: scope.SHA256}).Fingerprint()
+}
+
+func decodePublication(scope exporting.StageRequest, raw string) (*exporting.PublishedFile, error) {
 	decoder := json.NewDecoder(bytes.NewReader([]byte(raw)))
 	decoder.DisallowUnknownFields()
 	var records []exporting.PublishedFile
@@ -51,10 +70,37 @@ func priorVideoPublication(ctx context.Context, q query, scope exporting.StageRe
 		return nil, fault.New(409, "video_output_receipt_invalid", "原成片写入回执无效，请保留后核对")
 	}
 	record := records[0]
-	if record.ID == "" || record.OriginalFilename == "" || record.MIME != scope.MIME || record.Kind != "video" || record.ByteSize != scope.ByteSize || record.Revision < 0 || record.CreatedAt == "" {
+	if record.ID == "" || record.OriginalFilename != scope.Filename || record.MIME != scope.MIME || record.Kind != "video" || record.ByteSize != scope.ByteSize || record.Revision < 0 || record.CreatedAt == "" {
 		return nil, fault.New(409, "video_output_receipt_invalid", "原成片写入回执与描述不符")
 	}
 	return &record, nil
+}
+
+// RecoverLegacyPublication is read-only compatibility for the earlier Go raw-
+// content fingerprint. Only a caller with verified private task evidence may
+// supply proof; receipt shape alone cannot authorize adoption or publication.
+func (r *VideoPublicationRepository) RecoverLegacyPublication(ctx context.Context, scope exporting.StageRequest, proof func(context.Context, exporting.PublishedFile) error) (*exporting.PublishedFile, error) {
+	if proof == nil {
+		return nil, fault.New(409, "render_outcome_unknown", "旧成片回执缺少私有核对证明")
+	}
+	if err := scope.Validate(); err != nil {
+		return nil, err
+	}
+	var project, digest, raw string
+	if err := r.db.QueryRowContext(ctx, `SELECT project_id,fingerprint,result FROM asset_video_file_write_receipts WHERE owner_user_id=? AND request_id=?`, scope.Owner, scope.RequestID).Scan(&project, &digest, &raw); err != nil {
+		return nil, err
+	}
+	if project != scope.Project || digest != scope.SHA256 {
+		return nil, fault.New(409, "request_id_conflict", "旧成片回执与原内容不符")
+	}
+	record, err := decodePublication(scope, raw)
+	if err != nil {
+		return nil, err
+	}
+	if err = proof(ctx, *record); err != nil {
+		return nil, err
+	}
+	return record, nil
 }
 func (r *VideoPublicationRepository) Prior(ctx context.Context, scope exporting.StageRequest) (*exporting.PublishedFile, error) {
 	if err := scope.Validate(); err != nil {
@@ -91,6 +137,10 @@ func (r *VideoPublicationRepository) Publish(ctx context.Context, scope exportin
 	if err = exporting.ValidatePublicationRecord(scope, record); err != nil {
 		return result, false, &exporting.PublicationRollback{Cause: err}
 	}
+	fingerprint, err := publicationFingerprint(scope)
+	if err != nil {
+		return result, false, &exporting.PublicationRollback{Cause: err}
+	}
 	err = sqlite.Transaction(ctx, r.db, func(tx *sql.Tx) error {
 		prior, err := priorVideoPublication(ctx, tx, scope)
 		if err != nil {
@@ -111,7 +161,7 @@ func (r *VideoPublicationRepository) Publish(ctx context.Context, scope exportin
 		if err != nil {
 			return err
 		}
-		if err = exportWriteOne(ctx, tx, `INSERT INTO asset_video_file_write_receipts(owner_user_id,request_id,project_id,fingerprint,result) VALUES(?,?,?,?,?)`, scope.Owner, scope.RequestID, scope.Project, scope.SHA256, string(body)); err != nil {
+		if err = exportWriteOne(ctx, tx, `INSERT INTO asset_video_file_write_receipts(owner_user_id,request_id,project_id,fingerprint,result) VALUES(?,?,?,?,?)`, scope.Owner, scope.RequestID, scope.Project, fingerprint, string(body)); err != nil {
 			return err
 		}
 		created = true

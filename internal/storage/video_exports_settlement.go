@@ -49,7 +49,7 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 		if err != nil {
 			return ExportTask{}, err
 		}
-		prior, err := publications.Prior(ctx, scope)
+		prior, err := s.priorObservedPublication(ctx, h, scope, publications)
 		if err != nil {
 			return ExportTask{}, err
 		}

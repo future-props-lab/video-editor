@@ -29,7 +29,7 @@ func (s *VideoExportStore) ReconcileExportObservation(ctx context.Context, raw [
 		if err != nil {
 			return nil, err
 		}
-		prior, err := publications.Prior(ctx, scope)
+		prior, err := s.priorObservedPublication(ctx, h, scope, publications)
 		if err != nil {
 			return nil, err
 		}

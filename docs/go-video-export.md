@@ -84,3 +84,5 @@ Publisher 独立测试使用合成 Stager，覆盖已知回滚可清理、未知
 排队取消：先校验 nonce、冻结 dispatch、原任务内容和 pin，再识别 `queued + cancel_requested` 的已知未执行取消。取消 SQL 提交到内存 context 取消之间的窗口不再误记 unknown；冻结绑定不符仍拒绝。`IssueOutcomeUnknown` 保留真实 COMMIT 不明，即便底层原因是 `context.Canceled`，也不能当作取消回执。
 
 私有部分原件的保留另有保护：如果调用方目标 FD 写入失败、仅能接收截断预览，或 owned 进程组回收仍未确认，执行器保留整个本次私有 workspace 及输入范围摘要。`PreserveEngineUncertainty` 明确覆盖错误链中的取消语义；控制器只保存 unknown 观察，保持原任务和素材保护，不把它变成已知 cancelled/failed，不在重启时重渲染。正常已确认回收且完整部分字节已持久化的取消仍可正常结算。保留 workspace 尚不表示有自动清理或自动修复能力。
+
+发布回执的 `fingerprint` 沿用来源 `ModelOutputDescription`：它是 `{filename,mime_type,byte_size,content_sha256}` 四字段的 Python ASCII sorted compact JSON 摘要，与裸内容 SHA 分开。新发布写描述摘要；原 Python 回执直接兼容。较早 Go 候选曾写裸 SHA，普通查找不会自动采纳：只有已核对的私有 nonce/冻结请求、原任务范围及实际原件完整摘要同时匹配时，恢复只读接受原结果。旧回执原样保留，不重写、不再发布或渲染；缺证明继续保留核对状态。
