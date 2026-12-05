@@ -52,9 +52,13 @@ func (c *IntakeController) Upload(ctx context.Context, owner, project string, de
 	if err := description.Validate(); err != nil {
 		return nil, err
 	}
-	if !EditableFilename(description.Filename) || description.ByteSize <= 0 || description.ByteSize > 200<<20 {
-		return nil, mediaInvalid("素材扩展名或上传容量无效")
+	if description.ByteSize > 200<<20 {
+		return nil, fault.New(413, "file_too_large", "文件超过上传大小限制")
 	}
+	if !EditableFilename(description.Filename) {
+		return nil, fault.New(422, "unsupported_file_type", "不支持此文件类型")
+	}
+
 	return c.create(ctx, owner, project, IntakeInput{Upload: &description}, source, fresh)
 }
 func (c *IntakeController) Copy(ctx context.Context, owner, project string, query CopyQuery, fresh func(context.Context) error) ([]Original, error) {

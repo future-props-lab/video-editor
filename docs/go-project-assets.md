@@ -120,3 +120,11 @@ Reserved journal 与来源 reserved/staging 可证明未进入出版时，仅在
 媒体执行前，private custody journal 持久绑定计划、nonce proof、输出相对叶子与账号/项目；结果观察后再记实际 Result 和保留的 engine token。若真实引擎完成后 artifact 发布失败，唯一 caller 输出仍能跨重启定位，不再依赖随机文件名猜归属。重启只观察 unknown，不执行；显式新授权可验证同一输出的完整 SHA 后发布并交付，不重新渲染。回收不明、输出描述缺失/字节数不符不能作为已知取消。结果交付单任务串行，停服等待在途交付，未知证据保留。
 
 `PrepareMediaRuntime(ctx, renderingRoot)` 仅在已初始化 rendering 根下准备新的 `go-project-assets-v1` 私有运行 namespace，完整 marker/四个必需子目录后独占原子发布；不建业务库，不收养未知标记或补造残缺目录。原件/媒体 operational SQL 仍由显式 schema init/upgrade 负责。引擎 staging、artifact、journal、temporary 各自独立，配置不启动处理。真实完成后故意关闭 artifact 端口的回归保留了任务/owner/project/缩略图全 SHA；重启 hold、显式授权交付后 renderer 仍一次。未报告的唯一输出同样保留并阻断终态。
+
+## 原公开 HTTP 接口接线
+
+ProjectAssets 的 Submitter/Records/UploadTemporaryRoot/Variants 显式装配后，原 `POST .../assets` multipart upload 和 `POST .../assets/import` JSON assetIds 接入同一原生组合用例；main 目前仍由主代理接线。身份/CSRF 在读 body 前，写入使用既有 studio:write，普通 user 可以管理本账号素材；缺实际引擎/端口在准入前 503。上传逐段落私有 FD/流式全 SHA，保留原 MIME 归一化、Path basename、最后重复 upload 字段语义；默认 200 MiB，空文件/缺字段/超限失败均清自己的未提交 spool，不用大数组存正文。复制来源不属本账号或不存在统一 422，超限 413。
+
+测试将两个边界分开：HTTP 传输测试用 synthetic provider/authority 检查 CSRF、scope、迟撤销不返回新 ID 与 >1MiB spool 完整 SHA；实际业务 HTTP 用 synthetic Core authority，但路由→真实 SQLite/Assets→真实 ffmpeg→metadata/下载完整字节都是原生。中文图片上传、真实文件库复制、缺来源拒绝、缩略图全 SHA/Range 206/条件 304/HEAD 和撤销后的条件请求 401 已通过；读取不增加 renderer 次数。没有声称真实 Core HTTP/五服务安装或浏览器页面验收，这些待 main 合入后单列。
+
+装配接口与清理/保存屏障合同见 [main 装配记录](go-project-assets-main.md)。PATCH/DELETE、一般素材 retry、历史 rendering 派生迁入和无 proof 人工修复仍不据此声明完成。

@@ -4,15 +4,21 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
 	"os"
 
+	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/video-editor/internal/contracts"
 )
 
 func (c *IntakeController) copySource(ctx context.Context, owner, id string) (file *os.File, description contracts.OriginalDescription, problem error) {
 	file, record, err := c.config.Originals.Content(ctx, owner, id)
 	if err != nil {
+		var public *fault.Error
+		if errors.As(err, &public) && public.Status == 404 {
+			return nil, description, fault.New(422, "invalid_asset", "有素材不存在或不属于当前账号")
+		}
 		return nil, description, err
 	}
 	if file == nil {
@@ -24,8 +30,14 @@ func (c *IntakeController) copySource(ctx context.Context, owner, id string) (fi
 			file = nil
 		}
 	}()
-	if record.ID != id || record.OwnerID != owner || record.VideoProjectID.Valid || !EditableFilename(record.OriginalFilename) || record.ByteSize <= 0 || record.ByteSize > 200<<20 {
-		return file, description, mediaInvalid("来源素材不存在、不属于当前账号或不可导入")
+	if record.ID != id || record.OwnerID != owner || record.VideoProjectID.Valid || record.ByteSize <= 0 {
+		return file, description, fault.New(422, "invalid_asset", "有素材不存在、不属于当前账号或不可导入")
+	}
+	if !EditableFilename(record.OriginalFilename) {
+		return file, description, fault.New(422, "unsupported_file_type", "不支持此文件类型")
+	}
+	if record.ByteSize > 200<<20 {
+		return file, description, fault.New(413, "file_too_large", "文件超过上传大小限制")
 	}
 	version, err := mediaVersion(file)
 	if err != nil {

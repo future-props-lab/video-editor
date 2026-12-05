@@ -18,12 +18,16 @@ type ProjectAssetSourceReader interface {
 // ProjectAssets owns the existing Video project-asset API. Only installed,
 // verified ports are exposed; this read route starts no intake or media task.
 type ProjectAssets struct {
-	Sources  ProjectAssetSourceReader
-	Variants ProjectAssetVariantReader
+	Sources             ProjectAssetSourceReader
+	Variants            ProjectAssetVariantReader
+	Submitter           ProjectAssetIngestor
+	Records             ProjectAssetMediaReader
+	UploadTemporaryRoot string
 }
 
 func (a ProjectAssets) Install(mux *http.ServeMux) {
 	a.installVariants(mux)
+	a.installIngest(mux)
 	mux.HandleFunc("GET /v1/video-editor/import-sources", endpoint(func(w http.ResponseWriter, r *http.Request) error {
 		actor, err := apphost.Current(r.Context())
 		if err != nil {
