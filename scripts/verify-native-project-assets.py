@@ -357,6 +357,19 @@ def main():
         check(
             "public library request id is idempotent; Video copy has distinct identity and exact bytes"
         )
+        previous_revision = ready["revision"]
+        retried, _ = expect(
+            video,
+            cookies,
+            "POST",
+            base + "/" + uploaded["id"] + "/proxy/retry",
+        )
+        assert retried["id"] == uploaded["id"]
+        ready = wait_asset(video, cookies, project["id"], uploaded["id"])
+        assert ready["revision"] > previous_revision
+        original, _ = expect(video, cookies, "GET", f"/v1/files/{uploaded['id']}/content")
+        assert hashlib.sha256(original).hexdigest() == sample_sha
+        check("explicit media retry processes existing original and preserves its complete SHA")
         variant = ready["thumbnailUrl"]
         thumbnail, headers = expect(video, cookies, "GET", variant)
         thumbnail_sha = hashlib.sha256(thumbnail).hexdigest()

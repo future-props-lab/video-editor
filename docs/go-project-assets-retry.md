@@ -9,3 +9,5 @@
 journal 先于 SQL。重启仅核对该次 nonce/原任务/分发/冻结摘要：确知 reserved 未执行可记录取消；issued/unknown/导入任务不恢复执行。没有提交 ack、缺失私有绑定或未知 COMMIT 保留原件/证据，不用 generic failed 释放未知事实。
 
 定向 race 覆盖八并发单领取、不可重复 Issue、旧/unknown blocker、nonce 伪造、SQL IGNORE 整体回滚、晚撤销无任务、reserved 重启取消、issued 不重领，以及真实本地图像引擎重处理后原件全 SHA 保持。真实生产 Core HTTP 验收另由专属脚本固定已提交源快照运行。
+
+公开生产 Core 组合验收：固定 Video `a70863f`、Core `beb4eba`、Kit `5feda96`，运行 `.local/video-project-assets-native/runs/go-pages-0ms9530_/report.json` 的 8 项全部通过；完整 Video 所有包及 cmd 先在精确提交快照 `-race` 通过。真实普通用户 SSO 上传 >1MiB 原件后调用无 body 的旧 retry 路由，等待本地引擎处理，元数据修订增加、完整原件 SHA 不变、派生 Range/ETag/HEAD 正常；注销/凭据轮换/撤销与同根 stop/serve 仍通过。0 模型；最终 Core/Video 公开 CLI 均 stopped、pid=0。真实浏览器与正式安装仍单列。
