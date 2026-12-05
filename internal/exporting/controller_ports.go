@@ -57,3 +57,12 @@ type ControllerRepository interface {
 type Renderer interface {
 	Render(context.Context, string, string, Request, *os.File) (Output, error)
 }
+
+// IssueOutcomeUnknown preserves an ambiguous source COMMIT even when its cause
+// is context cancellation. A cancelled transport is not a cancellation receipt.
+type IssueOutcomeUnknown struct{ Cause error }
+
+func (e *IssueOutcomeUnknown) Error() string {
+	return "导出领取提交结果未确认: " + e.Cause.Error()
+}
+func (e *IssueOutcomeUnknown) Unwrap() error { return e.Cause }

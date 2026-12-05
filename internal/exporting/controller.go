@@ -146,7 +146,8 @@ func (c *Controller) run(ctx context.Context, id, owner, project string, owned O
 	if err != nil {
 		phase := "unknown"
 		message := "导出领取结果未确认，请查询原任务"
-		if errors.Is(err, context.Canceled) {
+		var unknown *IssueOutcomeUnknown
+		if !errors.As(err, &unknown) && errors.Is(err, context.Canceled) {
 			phase = "cancelled"
 			message = "导出已取消，尚未启动引擎"
 		}
@@ -189,7 +190,8 @@ func (c *Controller) run(ctx context.Context, id, owner, project string, owned O
 	}
 	if err != nil {
 		var rollback *PublicationRollback
-		if errors.As(err, &rollback) {
+		var unsubmitted *PublicationNotSubmitted
+		if errors.As(err, &rollback) || errors.As(err, &unsubmitted) {
 			c.finishBeforePublish(id, owned, observed, err)
 		}
 		// An uncertain publication stays at publishing. Recovery may query Prior;

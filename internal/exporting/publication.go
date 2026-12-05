@@ -111,16 +111,16 @@ func VerifyOutputOriginal(ctx context.Context, scope StageRequest, file *os.File
 // a publication after an uncertain commit and never unlinks such a lease.
 func (p Publisher) Publish(ctx context.Context, scope StageRequest, source *os.File, fresh func(context.Context) error) (published PublishedFile, problem error) {
 	if p.Stager == nil || p.Repository == nil {
-		return PublishedFile{}, fault.New(503, "video_output_publication_unavailable", "成片原件发布端口未连接")
+		return PublishedFile{}, &PublicationNotSubmitted{Cause: fault.New(503, "video_output_publication_unavailable", "成片原件发布端口未连接")}
 	}
 	if fresh == nil {
-		return PublishedFile{}, fault.New(403, "forbidden", "需要当前账号发布授权")
+		return PublishedFile{}, &PublicationNotSubmitted{Cause: fault.New(403, "forbidden", "需要当前账号发布授权")}
 	}
 	if err := fresh(ctx); err != nil {
-		return PublishedFile{}, err
+		return PublishedFile{}, &PublicationNotSubmitted{Cause: err}
 	}
 	if err := VerifyOutputOriginal(ctx, scope, source); err != nil {
-		return PublishedFile{}, err
+		return PublishedFile{}, &PublicationNotSubmitted{Cause: err}
 	}
 	prior, err := p.Repository.Prior(ctx, scope)
 	if err != nil {
@@ -131,10 +131,13 @@ func (p Publisher) Publish(ctx context.Context, scope StageRequest, source *os.F
 	}
 	lease, err := p.Stager.Prepare(ctx, scope, source)
 	if err != nil {
-		return PublishedFile{}, err
+		if lease != nil {
+			err = errors.Join(err, lease.Close())
+		}
+		return PublishedFile{}, &PublicationNotSubmitted{Cause: err}
 	}
 	if lease == nil {
-		return PublishedFile{}, fault.New(503, "video_output_stage_unconfirmed", "成片原件准备未确认")
+		return PublishedFile{}, &PublicationNotSubmitted{Cause: fault.New(503, "video_output_stage_unconfirmed", "成片原件准备未确认")}
 	}
 	defer func() { problem = errors.Join(problem, lease.Close()) }()
 
@@ -151,10 +154,10 @@ func (p Publisher) Publish(ctx context.Context, scope StageRequest, source *os.F
 	}
 	record := lease.Record()
 	if err = ValidatePublicationRecord(scope, record); err != nil {
-		return abort(err)
+		return abort(&PublicationNotSubmitted{Cause: err})
 	}
 	if err = fresh(ctx); err != nil {
-		return abort(err)
+		return abort(&PublicationNotSubmitted{Cause: err})
 	}
 	result, created, err := p.Repository.Publish(ctx, scope, record)
 	if err != nil {
@@ -186,3 +189,15 @@ func (e *PublicationRollback) Error() string {
 	return "成片发布事务已回滚: " + e.Cause.Error()
 }
 func (e *PublicationRollback) Unwrap() error { return e.Cause }
+
+// PublicationNotSubmitted certifies that this invocation never entered the
+// application's publication transaction. It does not assert that an earlier
+// invocation has no receipt. In particular, a failed Prior lookup remains
+// unclassified/unknown and must not be converted to a terminal failure.
+// Stage/rollback cleanup may still be unknown; retain its error and original.
+type PublicationNotSubmitted struct{ Cause error }
+
+func (e *PublicationNotSubmitted) Error() string {
+	return "本次成片发布事务尚未提交: " + e.Cause.Error()
+}
+func (e *PublicationNotSubmitted) Unwrap() error { return e.Cause }

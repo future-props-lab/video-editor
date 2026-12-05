@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sync"
 
@@ -83,12 +84,18 @@ func (h *OwnedVideoExport) Issue(ctx context.Context, fresh func(context.Context
 		if err = tx.QueryRowContext(ctx, `SELECT snapshot_document,request_payload FROM video_editor_tasks WHERE id=?`, h.task).Scan(&snapshot, &payload); err != nil {
 			return err
 		}
-		if snapshot != string(h.snapshot) || payload != string(h.payload) || task.Kind != "render" || task.Revision != 0 || task.Progress != 0 || task.OutputAssetID != nil || task.Error != nil {
+		if snapshot != string(h.snapshot) || payload != string(h.payload) || task.Kind != "render" || task.Progress != 0 || task.OutputAssetID != nil || task.Error != nil {
 			return fault.New(409, "render_binding_conflict", "成片任务内容与本次准入不符")
 		}
 		var cancelled bool
 		if err = tx.QueryRowContext(ctx, `SELECT cancel_requested FROM video_editor_tasks WHERE id=?`, h.task).Scan(&cancelled); err != nil {
 			return err
+		}
+		if cancelled && task.Status == "queued" && task.Revision >= 1 {
+			return context.Canceled
+		}
+		if task.Revision != 0 {
+			return fault.New(409, "render_binding_conflict", "排队任务修订与本次准入不符")
 		}
 		if cancelled || task.Status != "queued" {
 			return fault.New(409, "render_not_queued", "成片任务不再排队")
@@ -100,6 +107,10 @@ func (h *OwnedVideoExport) Issue(ctx context.Context, fresh func(context.Context
 		return exportWriteOne(ctx, tx, `UPDATE video_editor_tasks SET status='running',progress=1,revision=revision+1,started_at=COALESCE(started_at,?),updated_at=? WHERE id=? AND owner_user_id=? AND project_id=? AND status='queued' AND cancel_requested=0`, now, now, h.task, h.owner, h.project)
 	})
 	if err != nil {
+		var uncertain *sqlite.CommitError
+		if errors.As(err, &uncertain) {
+			return exporting.Request{}, &exporting.IssueOutcomeUnknown{Cause: err}
+		}
 		return exporting.Request{}, err
 	}
 	return request, nil

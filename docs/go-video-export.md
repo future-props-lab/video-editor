@@ -78,3 +78,7 @@ Publisher 独立测试使用合成 Stager，覆盖已知回滚可清理、未知
 停止协调顺序为现有页面保存屏障完成 → Controller `PauseAndDrain` → 原 `StopChecks.Blockers`。公共 HTTP 屏障本身阻止 blocked/stopping 阶段的写入；若协调回调需保留显式 resume 的现有合同，可在回调返回时恢复本地 admission gate，而不能解除 HTTP 屏障。应用关闭先有界 drain owned jobs，再关闭 journal、引用后台 worker 与各数据库；插件卸载不调用这条应用关闭路径。
 
 真实回归包括：请求断连仍完成；实际 MP4/48k AAC 与完整原件 SHA；本应用 ready 元数据及旧 outputFilename/probe 字段；真实发布后回执丢失只查询恢复；已发布后 SQLite 关闭，重开只交付完成；晚授权撤销保私有成片而不发布；明确取消/停服保 partial；未知领取和旧 queued 行不恢复执行。0 模型，全部使用临时合成根。
+
+发布拒绝分类：`PublicationNotSubmitted` 只证明本次调用尚未进入本应用发布 SQL；验证/暂存/第二次授权拒绝因此可以结束当前任务。它不声明历史上没有出版回执，`Prior` 查询失败仍保留 unknown。已知拒绝的清理若失败，原件及错误继续保留，不把清理未知误写成业务提交未知。真实 SQL/COMMIT 未确认不重发。
+
+排队取消：先校验 nonce、冻结 dispatch、原任务内容和 pin，再识别 `queued + cancel_requested` 的已知未执行取消。取消 SQL 提交到内存 context 取消之间的窗口不再误记 unknown；冻结绑定不符仍拒绝。`IssueOutcomeUnknown` 保留真实 COMMIT 不明，即便底层原因是 `context.Canceled`，也不能当作取消回执。

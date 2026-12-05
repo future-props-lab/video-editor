@@ -16,12 +16,16 @@ import (
 type fixtureLease struct {
 	record          assets.Asset
 	discard, commit int
+	discardErr      error
 }
 
 func (f *fixtureLease) Close() error         { return nil }
 func (f *fixtureLease) Record() assets.Asset { return f.record }
 func (f *fixtureLease) DiscardKnownRollback(ctx context.Context) error {
 	f.discard++
+	if f.discardErr != nil {
+		return f.discardErr
+	}
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
@@ -33,13 +37,21 @@ func (f *fixtureLease) DiscardKnownRollback(ctx context.Context) error {
 func (f *fixtureLease) Committed(context.Context) error { f.commit++; return nil }
 
 type fixtureStager struct {
-	lease *fixtureLease
-	calls int
-	after func()
+	lease    *fixtureLease
+	calls    int
+	after    func()
+	err      error
+	nilLease bool
 }
 
 func (f *fixtureStager) Prepare(context.Context, StageRequest, *os.File) (OriginalLease, error) {
 	f.calls++
+	if f.err != nil {
+		return nil, f.err
+	}
+	if f.nilLease {
+		return nil, nil
+	}
 	if f.after != nil {
 		f.after()
 	}
@@ -47,13 +59,14 @@ func (f *fixtureStager) Prepare(context.Context, StageRequest, *os.File) (Origin
 }
 
 type fixturePublication struct {
-	prior *PublishedFile
-	err   error
-	calls int
+	prior    *PublishedFile
+	priorErr error
+	err      error
+	calls    int
 }
 
 func (f *fixturePublication) Prior(context.Context, StageRequest) (*PublishedFile, error) {
-	return f.prior, nil
+	return f.prior, f.priorErr
 }
 func (f *fixturePublication) Publish(_ context.Context, _ StageRequest, record assets.Asset) (PublishedFile, bool, error) {
 	f.calls++
@@ -135,5 +148,58 @@ func TestVideoPublisherChecksBytesOnReplayAndPreservesOriginalReceiptLabel(t *te
 	scope.SHA256 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 	if _, err = (Publisher{Stager: stage, Repository: repository}).Publish(context.Background(), scope, file, func(context.Context) error { return nil }); err == nil {
 		t.Fatal("bad replay bytes received an accepted receipt")
+	}
+}
+
+func TestVideoPublisherClassifiesKnownPreSQLRejectionWithoutHidingUnknownPrior(t *testing.T) {
+	for _, mode := range []string{"first-fresh", "bytes", "stage", "nil-lease", "record", "second-fresh", "cleanup", "prior", "sql-unknown"} {
+		t.Run(mode, func(t *testing.T) {
+			scope, file, stage, repo := publicationFixture(t)
+			checks := 0
+			fresh := func(context.Context) error {
+				checks++
+				if mode == "first-fresh" && checks == 1 || mode == "second-fresh" && checks == 2 || mode == "cleanup" && checks == 2 {
+					return errors.New("synthetic revoked")
+				}
+				return nil
+			}
+			switch mode {
+			case "bytes":
+				scope.SHA256 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+			case "stage":
+				stage.err = errors.New("synthetic staging failure")
+			case "nil-lease":
+				stage.nilLease = true
+			case "record":
+				stage.lease.record.OwnerID = "foreign"
+			case "cleanup":
+				stage.lease.discardErr = errors.New("synthetic cleanup remains unknown")
+			case "prior":
+				repo.priorErr = errors.New("prior receipt read unavailable")
+			case "sql-unknown":
+				repo.err = errors.New("COMMIT acknowledgement unknown")
+			}
+			_, err := (Publisher{Stager: stage, Repository: repo}).Publish(context.Background(), scope, file, fresh)
+			if err == nil {
+				t.Fatal("rejection acknowledged")
+			}
+			var unsubmitted *PublicationNotSubmitted
+			var rollback *PublicationRollback
+			known := errors.As(err, &unsubmitted) || errors.As(err, &rollback)
+			if mode == "prior" || mode == "sql-unknown" {
+				if known || stage.lease.discard != 0 {
+					t.Fatal("unknown receipt was declared rollback", err)
+				}
+				return
+			}
+			if !known || repo.calls != 0 {
+				t.Fatal("known pre-SQL rejection was not classified", repo.calls, err)
+			}
+			if mode == "cleanup" {
+				if !errors.Is(err, stage.lease.discardErr) || stage.lease.discard != 1 {
+					t.Fatal("cleanup uncertainty lost", err)
+				}
+			}
+		})
 	}
 }
