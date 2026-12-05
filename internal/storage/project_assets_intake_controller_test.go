@@ -70,6 +70,9 @@ func TestActualIntakeControllerUploadAndCopyPublishIndependentOriginalsAndMedia(
 	if err != nil || len(uploaded) != 1 {
 		t.Fatal(uploaded, err)
 	}
+	if uploaded[0].DisplayName != "中文新图" {
+		t.Fatal("upload label differs from Source", uploaded[0])
+	}
 	waitImportedAssets(t, s, media, h.plan.Owner, h.plan.Project, uploaded)
 	sourceIDs := []string{}
 	for _, name := range []string{"source-b", "source-a"} {

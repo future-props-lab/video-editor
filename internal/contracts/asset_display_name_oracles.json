@@ -1,0 +1,127 @@
+{
+  "python_version": "3.13.15",
+  "source": "python/fpl_video/runtime/files/names.py",
+  "source_sha256": "ebf257db6878fbd56a01c4a215ab1c4a2351f66b8717c08a86192ebd78905049",
+  "cases": [
+    {
+      "filename": "image.png",
+      "display_name": "image"
+    },
+    {
+      "filename": "\u4e2d\u6587\u65b0\u56fe.PNG",
+      "display_name": "\u4e2d\u6587\u65b0\u56fe"
+    },
+    {
+      "filename": "movie.final.MP4",
+      "display_name": "movie.final"
+    },
+    {
+      "filename": "source.wav",
+      "display_name": "source"
+    },
+    {
+      "filename": "font.otf",
+      "display_name": "font"
+    },
+    {
+      "filename": " archive .png",
+      "display_name": "archive"
+    },
+    {
+      "filename": " .PNG",
+      "display_name": ".PNG"
+    },
+    {
+      "filename": ".png",
+      "display_name": ".png"
+    },
+    {
+      "filename": "..png",
+      "display_name": "."
+    },
+    {
+      "filename": "...png",
+      "display_name": ".."
+    },
+    {
+      "filename": "image.png.png",
+      "display_name": "image.png"
+    },
+    {
+      "filename": "name",
+      "display_name": "name"
+    },
+    {
+      "filename": "name.",
+      "display_name": "name."
+    },
+    {
+      "filename": " spaced .png",
+      "display_name": "spaced"
+    },
+    {
+      "filename": "\u4e2d \u6587\t.PNG",
+      "display_name": "\u4e2d \u6587"
+    },
+    {
+      "filename": "\u2003\u4e2d\u6587.PNG",
+      "display_name": "\u4e2d\u6587"
+    },
+    {
+      "filename": "\u001cimage.png",
+      "display_name": "image"
+    },
+    {
+      "filename": "\u001fimage.png",
+      "display_name": "image"
+    },
+    {
+      "filename": "\u00a0image.png",
+      "display_name": "image"
+    },
+    {
+      "filename": "\u200bimage.png",
+      "display_name": "\u200bimage"
+    },
+    {
+      "filename": "\u732b\ud83d\ude42.WebM",
+      "display_name": "\u732b\ud83d\ude42"
+    },
+    {
+      "filename": "a.b.c.m4a",
+      "display_name": "a.b.c"
+    },
+    {
+      "filename": "image.PNG\t",
+      "display_name": "image.PNG"
+    },
+    {
+      "filename": "image.png ",
+      "display_name": "image.png"
+    },
+    {
+      "filename": "image.\u0130",
+      "display_name": "image"
+    },
+    {
+      "filename": "image.\u00df",
+      "display_name": "image"
+    },
+    {
+      "filename": "  .mp4",
+      "display_name": ".mp4"
+    },
+    {
+      "filename": "a..PNG",
+      "display_name": "a."
+    },
+    {
+      "filename": "[name].png",
+      "display_name": "[name]"
+    },
+    {
+      "filename": "quote\"file.png",
+      "display_name": "quote\"file"
+    }
+  ]
+}

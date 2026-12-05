@@ -112,3 +112,5 @@ Recover 仅读 journal 并交付确认事实，从不重建 Issue 或调用 rend
 Reserved journal 与来源 reserved/staging 可证明未进入出版时，仅在真实原件回执查询成功且为空后拒绝；旧/导入 pending 没有私有 nonce 不收养。Publishing 尚无回执保持 pending/未知并阻止停服，不自动拒绝或重新上传。原件已出版但 Register 前会话撤销，可按已确认出版事实补本地登记，媒体仍取消等待显式重试；不会通过恢复生成新权限。
 
 实际 Assets SQL 出版后模拟丢确认、出版后撤销、无确认回执和 reserved→staging 崩溃窗口回归通过；两轮恢复均没有调用 Stage/Publish/renderer，完整原件保留。无 proof、丢失或未知私有目录依旧需要人工核对，不按时间删除或重演。公开 HTTP 成功仍待最后装配及真实页面验收。
+
+默认业务显示名按原 uploads/local-copy 的 display_name_without_original_extension 去最后扩展名，OriginalFilename/原件摘要不变；Core 通用 stager 默认名字由 Video 的 lease.Record 薄适配投影，未改变 Core custody。30 组纯 Source 对照包括中文、空白、Unicode、leading-dot 与扩展大小写，使用已审计的隔离 Python 3.13.15 生成（`.runtime/engines/video/.venv/bin/python scripts/export-go-project-asset-names.py`）。本机系统 python3 为 3.15，Path.suffix 在多 leading-dot/尾点上有标准库语义变化，不能用它静默重写旧业务基线。实际中文上传显示“中文新图”，原 filename 仍“中文新图.png”，Core Committed 与媒体处理继续通过。

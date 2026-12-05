@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/video-editor/internal/contracts"
 )
 
 // CoreOriginalPreparer is only a scope/DTO adapter. Core still owns all private
@@ -15,5 +16,17 @@ func (a CoreOriginalPreparer) Prepare(ctx context.Context, input OriginalPrepara
 		return nil, mediaUnavailable()
 	}
 	d := input.Description
-	return a.Store.PrepareOriginal(ctx, assets.OriginalRequest{Owner: input.Owner, RequestID: input.RequestID, Filename: d.Filename, MIME: d.MIMEType, SHA256: d.ContentSHA256, ByteSize: d.ByteSize, MaxBytes: 200 << 20, Placement: assets.Asset{VideoProjectID: sql.NullString{String: input.Project, Valid: true}}}, source)
+	lease, err := a.Store.PrepareOriginal(ctx, assets.OriginalRequest{Owner: input.Owner, RequestID: input.RequestID, Filename: d.Filename, MIME: d.MIMEType, SHA256: d.ContentSHA256, ByteSize: d.ByteSize, MaxBytes: 200 << 20, Placement: assets.Asset{VideoProjectID: sql.NullString{String: input.Project, Valid: true}}}, source)
+	if err != nil {
+		return nil, err
+	}
+	return projectOriginalLease{lease}, nil
+}
+
+type projectOriginalLease struct{ OriginalLease }
+
+func (p projectOriginalLease) Record() assets.Asset {
+	record := p.OriginalLease.Record()
+	record.DisplayName = contracts.DefaultAssetDisplayName(record.OriginalFilename)
+	return record
 }
