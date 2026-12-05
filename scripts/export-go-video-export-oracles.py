@@ -65,7 +65,7 @@ def main():
         doc["tracks"][0]["clips"] = [dict(id="clip", kind="color", trackId="visual-1", name="Color", timelineStartUs=0, durationUs=duration, color="#123456")]
         documents.append((name, doc, []))
     doc = deepcopy(documents[0][1]);doc["tracks"][0]["clips"][0].update(kind="image", assetId="image")
-    documents += [("ready-asset", doc, [dict(id="image", fingerprint="a"*64, revision=2, processing="ready")]), ("unready-asset", doc, [dict(id="image", fingerprint="a"*64, revision=2, processing="pending")])]
+    documents += [("ready-asset", doc, [dict(id="image", fingerprint="a"*64, revision=2, processing="ready")]), ("unready-asset", doc, [dict(id="image", fingerprint="a"*64, revision=2, processing="pending")]), ("missing-fingerprint", doc, [dict(id="image", fingerprint=None, revision=2, processing="ready")])]
     async def run():
         for name, doc, assets in documents:
             for preset in ("720p30", "1080p60"):

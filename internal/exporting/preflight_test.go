@@ -20,8 +20,9 @@ func TestExportPreflightAndFrozenRequestMatchOriginalOwnerContract(t *testing.T)
 				Document json.RawMessage
 				Revision int64
 				Assets   []struct {
-					ID, Fingerprint, Processing string
-					Revision                    int64
+					ID, Processing string
+					Fingerprint    *string
+					Revision       int64
 				}
 			}
 			Input    PreviewInput
@@ -34,7 +35,7 @@ func TestExportPreflightAndFrozenRequestMatchOriginalOwnerContract(t *testing.T)
 			Expected json.RawMessage
 		}
 	}
-	if err = json.Unmarshal(raw, &fixture); err != nil || len(fixture.Preflight) != 20 || len(fixture.Requests) != 10 {
+	if err = json.Unmarshal(raw, &fixture); err != nil || len(fixture.Preflight) != 24 || len(fixture.Requests) != 10 {
 		t.Fatal("source oracle missing", err)
 	}
 	same := func(actual, expected []byte) bool {
@@ -49,7 +50,11 @@ func TestExportPreflightAndFrozenRequestMatchOriginalOwnerContract(t *testing.T)
 		t.Run(test.Name, func(t *testing.T) {
 			input := Snapshot{Document: test.Snapshot.Document, Revision: test.Snapshot.Revision}
 			for _, asset := range test.Snapshot.Assets {
-				input.Assets = append(input.Assets, AssetFact{ID: asset.ID, Fingerprint: asset.Fingerprint, Revision: asset.Revision, Processing: asset.Processing})
+				fact := AssetFact{ID: asset.ID, Revision: asset.Revision, Processing: asset.Processing, FingerprintMissing: asset.Fingerprint == nil}
+				if asset.Fingerprint != nil {
+					fact.Fingerprint = *asset.Fingerprint
+				}
+				input.Assets = append(input.Assets, fact)
 			}
 			result, err := Preflight(input, test.Input)
 			if err != nil {

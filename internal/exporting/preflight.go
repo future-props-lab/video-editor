@@ -14,6 +14,7 @@ import (
 )
 
 type AssetFact struct {
+	FingerprintMissing          bool
 	ID, Fingerprint, Processing string
 	Revision                    int64
 }
@@ -76,7 +77,11 @@ func Preflight(snapshot Snapshot, input PreviewInput) (Preview, error) {
 	ids := doc.AssetIDs()
 	for _, row := range snapshot.Assets {
 		if slices.Contains(ids, row.ID) {
-			fingerprints = append(fingerprints, fmt.Sprintf("%s:%s:%d", row.ID, row.Fingerprint, row.Revision))
+			fingerprint := row.Fingerprint
+			if row.FingerprintMissing {
+				fingerprint = "None"
+			}
+			fingerprints = append(fingerprints, fmt.Sprintf("%s:%s:%d", row.ID, fingerprint, row.Revision))
 			if row.Processing == "ready" {
 				ready[row.ID] = true
 			}

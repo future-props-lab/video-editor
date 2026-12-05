@@ -1,0 +1,81 @@
+package storage
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"sync"
+
+	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/video-editor/internal/exporting"
+)
+
+// OwnedVideoExport is intentionally neither constructible from task JSON nor
+// recoverable from a queued row. Only this admission may claim its frozen work.
+// An uncertain claim consumes the handle; it must be inspected, not reissued.
+type OwnedVideoExport struct {
+	store                *Projects
+	owner, project, task string
+	frozen               []byte
+	snapshot, payload    []byte
+	mu                   sync.Mutex
+	attempted            bool
+}
+
+func (*OwnedVideoExport) MarshalJSON() ([]byte, error) {
+	return nil, fmt.Errorf("live video export handle is private")
+}
+func (h *OwnedVideoExport) Issue(ctx context.Context, fresh func(context.Context) error) (exporting.Request, error) {
+	if h == nil || h.store == nil || h.owner == "" || h.project == "" || h.task == "" || fresh == nil {
+		return exporting.Request{}, fault.New(403, "render_owner_required", "只有本次准入的成片控制器可以执行")
+	}
+	if err := fresh(ctx); err != nil {
+		return exporting.Request{}, err
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.attempted {
+		return exporting.Request{}, fault.New(409, "render_already_claimed", "成片任务已领取或结果未确认")
+	}
+	h.attempted = true
+	var request exporting.Request
+	if json.Unmarshal(h.frozen, &request) != nil || request.Validate() != nil {
+		return request, fault.New(409, "render_binding_conflict", "本次成片快照无效")
+	}
+	err := sqlite.Transaction(ctx, h.store.db, func(tx *sql.Tx) error {
+		task, err := loadExportTask(ctx, tx, h.owner, h.project, h.task)
+		if err != nil {
+			return err
+		}
+		var owner, project, frozen string
+		var settled bool
+		if err = tx.QueryRowContext(ctx, `SELECT owner_user_id,project_id,frozen,settled FROM video_render_dispatches WHERE task_id=?`, h.task).Scan(&owner, &project, &frozen, &settled); err != nil {
+			return err
+		}
+		if owner != h.owner || project != h.project || frozen != string(h.frozen) || settled {
+			return fault.New(409, "render_binding_conflict", "成片分发与准入范围不符")
+		}
+		var snapshot, payload string
+		if err = tx.QueryRowContext(ctx, `SELECT snapshot_document,request_payload FROM video_editor_tasks WHERE id=?`, h.task).Scan(&snapshot, &payload); err != nil {
+			return err
+		}
+		if snapshot != string(h.snapshot) || payload != string(h.payload) || task.Kind != "render" || task.Revision != 0 || task.Progress != 0 || task.OutputAssetID != nil || task.Error != nil {
+			return fault.New(409, "render_binding_conflict", "成片任务内容与本次准入不符")
+		}
+		var cancelled bool
+		if err = tx.QueryRowContext(ctx, `SELECT cancel_requested FROM video_editor_tasks WHERE id=?`, h.task).Scan(&cancelled); err != nil {
+			return err
+		}
+		if cancelled || task.Status != "queued" {
+			return fault.New(409, "render_not_queued", "成片任务不再排队")
+		}
+		now := stamp()
+		return exportWriteOne(ctx, tx, `UPDATE video_editor_tasks SET status='running',progress=1,revision=revision+1,started_at=COALESCE(started_at,?),updated_at=? WHERE id=? AND owner_user_id=? AND project_id=? AND status='queued' AND cancel_requested=0`, now, now, h.task, h.owner, h.project)
+	})
+	if err != nil {
+		return exporting.Request{}, err
+	}
+	return request, nil
+}
