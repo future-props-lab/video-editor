@@ -57,3 +57,9 @@ Video Publisher 以完整原件 FD、固定输出描述和 fresh 授权驱动 `O
 Publisher 测试使用合成 Stager，覆盖已知回滚可清理、未知结果默认保留、晚撤销、坏描述、重试完整 SHA；仓库实际 SQLite 覆盖八并发、资产/回执双表原子提交、SQL IGNORE、真实延迟约束 COMMIT 失败保留 unknown，以及项目删除栅栏。这些测试不冒充 Core 通用文件准备的真实验收。
 
 仍待完整联调：通用原件 Stager 的 Core 薄适配、正式 Publisher 真实 MP4 发布、最终结果/取消/恢复控制器与停止屏障、终结 pin 释放、旧未知任务对账和浏览器导出。未满足这些条件前，公开 Submitter/Canceller 继续不可用；不以内部事务通过替代端到端导出完成。
+
+### 私有领取与已观察结果结算
+
+原任务与 dispatch 不变。`go-video-export-attempts-v1` 只保存 Go 控制器的 nonce 摘要、完整绑定摘要、阶段及私有观察证据；原始 nonce 不进入公开任务结果。本次新准入与私有领取同事务，Issue 与原任务 running 同事务。任务 JSON、旧 queued 行或重启均不能重获执行 handle。
+
+私有观察回执可跨重启交付已经观察的完成、失败或取消结果，不能重新调用引擎。完成必须先通过本应用 `asset_video_file_write_receipts` 核对项目、完整 SHA 与不可变发布记录。任务终态、dispatch settled、私有 settled 和原件引用释放的 Source 标记在原 Video 库同事务；随后交付物理引用回执。SQL IGNORE/失败不确认半个结果，观察证据保留，明确回滚后新的引用准备编号可重试结算。未知结果保持原公开状态，不能冒充 failed/completed。

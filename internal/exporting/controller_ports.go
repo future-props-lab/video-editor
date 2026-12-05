@@ -1,0 +1,54 @@
+package exporting
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+)
+
+// Observation is private recovery evidence, not an alternative public task.
+// Unknown outcomes retain the original task state. A published identity is
+// accepted only after the application's publication receipt confirms it.
+type Observation struct {
+	Phase     string         `json:"phase"`
+	Output    Output         `json:"output"`
+	Published *PublishedFile `json:"published,omitempty"`
+	Problem   string         `json:"problem,omitempty"`
+}
+
+func (o Observation) Validate() error {
+	switch o.Phase {
+	case "admitted", "issued", "rendered", "publishing", "completed", "failed", "cancelled", "unknown":
+	default:
+		return invalid("导出观察阶段无效")
+	}
+	if len(o.Problem) > 512 {
+		return invalid("导出观察说明过长")
+	}
+	if o.Output.ByteSize < 0 || (o.Output.ByteSize > 0 && !digestPattern.MatchString(o.Output.SHA256)) {
+		return invalid("导出观察原件摘要无效")
+	}
+	if o.Published != nil && (o.Output.Partial || o.Output.Truncated || o.Output.ByteSize <= 0 || o.Published.ID == "" || o.Published.ByteSize != o.Output.ByteSize) {
+		return invalid("导出观察发布记录无效")
+	}
+	if o.Phase == "completed" && (o.Published == nil || !json.Valid(o.Output.Probe)) {
+		return invalid("成片完成需要已确认的原件与发布回执")
+	}
+	return nil
+}
+
+type OwnedExport interface {
+	Issue(context.Context, func(context.Context) error) (Request, error)
+	Check(context.Context, func(context.Context) error) error
+	Receipt(Observation) ([]byte, error)
+}
+type ControllerRepository interface {
+	AdmitOwnedExport(context.Context, string, string, CreateInput, func(context.Context) error) (Task, OwnedExport, error)
+	ExportTask(context.Context, string, string, string) (Task, error)
+	ObserveExport(context.Context, []byte) error
+	SettleObservedExport(context.Context, []byte, PublicationRepository) (Task, error)
+	RequestExportCancel(context.Context, string, string, string, func(context.Context) error) (Task, error)
+}
+type Renderer interface {
+	Render(context.Context, string, string, Request, *os.File) (Output, error)
+}

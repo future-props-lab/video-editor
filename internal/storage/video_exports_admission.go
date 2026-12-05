@@ -3,7 +3,9 @@ package storage
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"path/filepath"
@@ -102,6 +104,11 @@ func (s *VideoExportStore) AdmitExport(ctx context.Context, owner, projectID str
 		return ExportTask{}, nil, fault.New(503, "video_export_retention_unavailable", "导出原件保留未连接")
 	}
 	identity := uuid.NewString()
+	nonceBytes := make([]byte, 32)
+	if _, err := rand.Read(nonceBytes); err != nil {
+		return ExportTask{}, nil, err
+	}
+	nonce := hex.EncodeToString(nonceBytes)
 	request, preview, err := s.planExport(ctx, owner, projectID, identity, input)
 	if err != nil {
 		return ExportTask{}, nil, err
@@ -143,6 +150,12 @@ func (s *VideoExportStore) AdmitExport(ctx context.Context, owner, projectID str
 		s.abort(prepared)
 		return ExportTask{}, nil, err
 	}
+	handle := &OwnedVideoExport{store: s.Projects, scopes: s.scopes, owner: owner, project: projectID, task: identity, frozen: append([]byte{}, frozen...), snapshot: append([]byte{}, request.Document...), payload: append([]byte{}, payload...), pins: prepared, nonce: nonce}
+	binding, err := handle.binding()
+	if err != nil {
+		s.abort(prepared)
+		return ExportTask{}, nil, err
+	}
 	var result ExportTask
 	created := false
 	err = sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
@@ -180,6 +193,9 @@ func (s *VideoExportStore) AdmitExport(ctx context.Context, owner, projectID str
 		if err = exportWriteOne(ctx, tx, `INSERT INTO video_render_dispatches(task_id,owner_user_id,project_id,frozen,settled,checked_at) VALUES(?,?,?,?,0,?)`, identity, owner, projectID, string(frozen), now); err != nil {
 			return err
 		}
+		if err = exportWriteOne(ctx, tx, `INSERT INTO video_go_export_attempts_v1(task_id,owner_user_id,project_id,nonce_sha256,binding_sha256,phase,created_at,updated_at) VALUES(?,?,?,?,?,'admitted',?,?)`, identity, owner, projectID, exportHash([]byte(nonce)), binding, now, now); err != nil {
+			return err
+		}
 		if err = s.References.Record(ctx, tx, prepared, 0, false); err != nil {
 			return err
 		}
@@ -204,5 +220,13 @@ func (s *VideoExportStore) AdmitExport(ctx context.Context, owner, projectID str
 	if err = s.References.Deliver(ctx, owner, prepared.RequestID); err != nil {
 		return result, nil, fault.New(503, "retention_unconfirmed", "成片任务已保存，导出原件保留仍待确认；请查询原任务")
 	}
-	return result, &OwnedVideoExport{store: s.Projects, owner: owner, project: projectID, task: result.ID, frozen: append([]byte{}, frozen...), snapshot: append([]byte{}, request.Document...), payload: append([]byte{}, payload...), pins: prepared}, nil
+	return result, handle, nil
+}
+
+func (s *VideoExportStore) AdmitOwnedExport(ctx context.Context, owner, project string, input exporting.CreateInput, fresh func(context.Context) error) (exporting.Task, exporting.OwnedExport, error) {
+	task, owned, err := s.AdmitExport(ctx, owner, project, input, fresh)
+	if owned == nil {
+		return task, nil, err
+	}
+	return task, owned, err
 }

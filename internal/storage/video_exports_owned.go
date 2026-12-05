@@ -12,6 +12,7 @@ import (
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/exporting"
+	"github.com/future-props-lab/video-editor/internal/project"
 )
 
 // OwnedVideoExport is intentionally neither constructible from task JSON nor
@@ -19,6 +20,8 @@ import (
 // An uncertain claim consumes the handle; it must be inspected, not reissued.
 type OwnedVideoExport struct {
 	store                *Projects
+	scopes               *project.ExportReferenceScopes
+	nonce                string
 	owner, project, task string
 	frozen               []byte
 	snapshot, payload    []byte
@@ -48,6 +51,9 @@ func (h *OwnedVideoExport) Issue(ctx context.Context, fresh func(context.Context
 		return request, fault.New(409, "render_binding_conflict", "本次成片快照无效")
 	}
 	err := sqlite.Transaction(ctx, h.store.db, func(tx *sql.Tx) error {
+		if err := h.checkAttempt(ctx, tx, "admitted"); err != nil {
+			return err
+		}
 		task, err := loadExportTask(ctx, tx, h.owner, h.project, h.task)
 		if err != nil {
 			return err
@@ -88,6 +94,9 @@ func (h *OwnedVideoExport) Issue(ctx context.Context, fresh func(context.Context
 			return fault.New(409, "render_not_queued", "成片任务不再排队")
 		}
 		now := stamp()
+		if err := exportWriteOne(ctx, tx, `UPDATE video_go_export_attempts_v1 SET phase='issued',updated_at=? WHERE task_id=? AND phase='admitted'`, now, h.task); err != nil {
+			return err
+		}
 		return exportWriteOne(ctx, tx, `UPDATE video_editor_tasks SET status='running',progress=1,revision=revision+1,started_at=COALESCE(started_at,?),updated_at=? WHERE id=? AND owner_user_id=? AND project_id=? AND status='queued' AND cancel_requested=0`, now, now, h.task, h.owner, h.project)
 	})
 	if err != nil {
