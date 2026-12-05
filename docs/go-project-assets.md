@@ -52,3 +52,11 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 回执按 owner/request32/project/原 fingerprint 精确读取，保留原数组顺序、严格整数字节及原 naive UTC created_at。计数/唯一身份/字段异常报错保留原记录。明确事务回滚才提供 PublicationRollback，COMMIT 不明仍保全部原件，不以重发补结果。
 
 独立回归使用真实 Core PrepareOriginal：双原件原位发布及 Content 完整 SHA、八并发单一身份且输家仅清自己 lease、第二资产/回执 IGNORE 全事务回滚、项目删除栅栏、deferred FK 导致的真实 COMMIT 不明。此仓库组件不创建 native intake 或媒体任务，也没有开放 HTTP 摄取成功。
+
+## 本次原生摄取领取与观察
+
+`ProjectAssetIntakes.Reserve` 在原 Video 事务内同时写 pending 意图与 Go-owned nonce/binding/frozen 记录；原 target_path 形状与 descriptor/copy fingerprint 保留，native assertion 为空，不能冒充旧 JWT。只有成功准入返回的不可序列化 live handle 能 Issue 一次，准备过程开始前重核账号项目、完整冻结计划与 private nonce；未知 COMMIT 即使底层 cause 是取消，也不得重发。
+
+私有观察回执含 raw nonce，必须保存在私有 journal；SQL 只记回执 SHA 与观察事实。Get/FindReceipt 不返回执行 handle，旧 pending 仅查询原书写回执，缺回执时保留 pending，旧 assertion 与原记录不被修改。未知阶段不能被旧 staging 回调覆盖。
+
+当前这批只有领取/观察和只读核对接口；原件出版后的元数据/媒体任务同事务注册、真实后台 manager/取消/restart 结果交付尚未装配，HTTP 上传/复制成功仍保持未开放。
