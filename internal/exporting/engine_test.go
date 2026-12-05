@@ -228,3 +228,29 @@ func TestLocalExportUsesOriginalAudioMixAndPreservesItsSource(t *testing.T) {
 		t.Fatal("source audio changed", err)
 	}
 }
+
+func TestInterruptedExportRetainsObservedPartialBytesBeforeStagingCleanup(t *testing.T) {
+	engine, destination := exportFixture(t)
+	script := filepath.Join(t.TempDir(), "partial_engine.py")
+	body := []byte{0, 0, 0, 24, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 0, 0, 'i', 's', 'o', 'm', 'm', 'p', '4', '2'}
+	program := "import sys,time\nfrom pathlib import Path\nsys.stdin.buffer.read()\nPath('output.mp4').write_bytes(bytes.fromhex('" + hex.EncodeToString(body) + "'))\ntime.sleep(30)\n"
+	if err := os.WriteFile(script, []byte(program), 0600); err != nil {
+		t.Fatal(err)
+	}
+	engine.config.Script = script
+	ctx, cancel := context.WithTimeout(context.Background(), 250*time.Millisecond)
+	defer cancel()
+	request := Request{Document: colorDocument(t, 100000), Preset: "720p30", EndUS: 100000, Filename: "partial.mp4", Files: []Input{}}
+	observed, err := engine.Render(ctx, "owner", "project", request, destination)
+	if !errors.Is(err, context.DeadlineExceeded) || !observed.Partial || observed.ByteSize != int64(len(body)) {
+		t.Fatal("interrupted observed output was lost", observed, err)
+	}
+	kept, err := os.ReadFile(destination.Name())
+	if err != nil || !bytes.Equal(kept, body) {
+		t.Fatal("retained partial bytes changed", err)
+	}
+	entries, err := os.ReadDir(engine.config.Staging)
+	if err != nil || len(entries) != 0 {
+		t.Fatal("staging remains after private partial retention", entries, err)
+	}
+}

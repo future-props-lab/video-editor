@@ -39,9 +39,11 @@ func NewEngine(config Config, originals Originals) *Engine {
 }
 
 type Output struct {
-	SHA256   string          `json:"sha256"`
-	ByteSize int64           `json:"byte_size"`
-	Probe    json.RawMessage `json:"probe"`
+	SHA256    string          `json:"sha256"`
+	ByteSize  int64           `json:"byte_size"`
+	Probe     json.RawMessage `json:"probe"`
+	Partial   bool            `json:"partial,omitempty"`
+	Truncated bool            `json:"truncated,omitempty"`
 }
 
 func engineUnavailable() error {
@@ -125,7 +127,26 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 	if err != nil {
 		return out, err
 	}
+	var confirmed *Output
 	defer func() {
+		if err != nil {
+			captureCtx, captureCancel := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
+			maximum := e.config.MaxOutputBytes
+			if maximum <= 0 {
+				maximum = 2 << 30
+			}
+			retained, captureErr := capturePrivateExport(captureCtx, e.config.Staging, filepath.Base(root), destination, maximum)
+			captureCancel()
+			if retained.ByteSize > 0 {
+				out = retained
+				if confirmed != nil && !retained.Truncated && confirmed.ByteSize == retained.ByteSize && confirmed.SHA256 == retained.SHA256 {
+					out = *confirmed
+				}
+			}
+			if captureErr != nil {
+				err = errors.Join(err, captureErr)
+			}
+		}
 		if cleanupErr := os.RemoveAll(root); cleanupErr != nil {
 			err = errors.Join(err, fault.New(503, "export_cleanup_unconfirmed", "导出临时目录清理未确认"))
 		}
@@ -248,6 +269,8 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 	if hex.EncodeToString(hash.Sum(nil)) != reply.SHA256 {
 		return out, fault.New(409, "export_output_changed", "成片摘要不一致")
 	}
+	confirmation := reply.Output
+	confirmed = &confirmation
 	if _, err = output.Seek(0, io.SeekStart); err != nil {
 		return out, err
 	}
