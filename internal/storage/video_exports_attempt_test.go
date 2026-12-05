@@ -35,6 +35,10 @@ func TestVideoOwnedAttemptHashesSecretAndRejectsForgedObservations(t *testing.T)
 	if err = s.ObserveExport(ctx, raw); err != nil {
 		t.Fatal(err)
 	}
+	var privateObservation string
+	if err = s.db.QueryRow(`SELECT observation FROM video_go_export_attempts_v1 WHERE task_id=?`, task.ID).Scan(&privateObservation); err != nil || strings.Contains(privateObservation, h.nonce) {
+		t.Fatal("raw nonce persisted in SQL", err)
+	}
 	read, err := s.ExportTask(ctx, "owner", p.ID, task.ID)
 	if err != nil || read.Status != "running" {
 		t.Fatal(read, err)
@@ -174,7 +178,7 @@ func TestVideoTerminalSQLIgnoreKeepsObservedResultAndWholeTask(t *testing.T) {
 		t.Fatal(read, err)
 	}
 	var phase, observed string
-	if err = s.db.QueryRow(`SELECT phase,observation FROM video_go_export_attempts_v1 WHERE task_id=?`, task.ID).Scan(&phase, &observed); err != nil || phase != "failed" || observed != string(raw) {
+	if err = s.db.QueryRow(`SELECT phase,observation FROM video_go_export_attempts_v1 WHERE task_id=?`, task.ID).Scan(&phase, &observed); err != nil || phase != "failed" || !strings.Contains(observed, exportHash(raw)) || strings.Contains(observed, h.nonce) {
 		t.Fatal(phase, err)
 	}
 	if _, err = s.db.Exec(`DROP TRIGGER ignore_settle`); err != nil {

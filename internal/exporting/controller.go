@@ -1,0 +1,286 @@
+package exporting
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"strings"
+	"sync"
+
+	"github.com/future-props-lab/fpl-kit/fault"
+)
+
+type ExportJournal interface {
+	OpenOutput(context.Context, string) (*os.File, error)
+	Save(context.Context, string, []byte) error
+	Walk(context.Context, func(string, []byte) error) error
+}
+
+// Controller owns only work admitted during this process. Request/window/plugin
+// cancellation cannot cancel it. No startup scan ever renders or publishes.
+type Controller struct {
+	Repository     ControllerRepository
+	Engine         Renderer
+	Publisher      Publisher
+	Journal        ExportJournal
+	AdmissionReady func() error
+	AdmissionLimit int
+	mu             sync.Mutex
+	paused         bool
+	admitting      int
+	jobs           map[string]*exportJob
+	changed        chan struct{}
+	execution      chan struct{}
+}
+type exportJob struct {
+	owner, project string
+	cancel         context.CancelFunc
+	done           chan struct{}
+}
+
+func NewController(repository ControllerRepository, engine Renderer, publisher Publisher, journal ExportJournal) *Controller {
+	return &Controller{Repository: repository, Engine: engine, Publisher: publisher, Journal: journal, jobs: map[string]*exportJob{}, changed: make(chan struct{}), execution: make(chan struct{}, 1)}
+}
+func (c *Controller) notify() { close(c.changed); c.changed = make(chan struct{}) }
+func (c *Controller) CreateExport(ctx context.Context, owner, project string, input CreateInput, fresh func(context.Context) error) (Task, error) {
+	if c.Repository == nil || c.Engine == nil || c.Publisher.Repository == nil || c.Publisher.Stager == nil || c.Journal == nil {
+		return Task{}, fault.New(503, "video_render_unavailable", "成片任务控制器与发布端口尚未连接")
+	}
+	if readiness, ok := c.Engine.(interface{ Ready() error }); ok {
+		if err := readiness.Ready(); err != nil {
+			return Task{}, err
+		}
+	}
+	if c.AdmissionReady != nil {
+		if err := c.AdmissionReady(); err != nil {
+			return Task{}, err
+		}
+	}
+	c.mu.Lock()
+	limit := c.AdmissionLimit
+	if limit == 0 {
+		limit = 32
+	}
+	if c.admitting+len(c.jobs) >= limit {
+		c.mu.Unlock()
+		return Task{}, fault.New(429, "video_export_queue_full", "成片任务已满，请查询已有任务后再试")
+	}
+	if c.paused {
+		c.mu.Unlock()
+		return Task{}, fault.New(409, "video_render_stopping", "成片服务正在停止，请显式恢复后重试")
+	}
+	c.admitting++
+	c.notify()
+	c.mu.Unlock()
+	task, owned, err := c.Repository.AdmitOwnedExport(ctx, owner, project, input, fresh)
+	c.mu.Lock()
+	c.admitting--
+	c.notify()
+	if err != nil || owned == nil {
+		c.mu.Unlock()
+		return task, err
+	}
+	background, cancel := context.WithCancel(context.Background())
+	job := &exportJob{owner: owner, project: project, cancel: cancel, done: make(chan struct{})}
+	c.jobs[task.ID] = job
+	if c.paused {
+		cancel()
+	}
+	c.notify()
+	c.mu.Unlock()
+	go func() {
+		defer cancel()
+		defer func() { c.mu.Lock(); delete(c.jobs, task.ID); close(job.done); c.notify(); c.mu.Unlock() }()
+		c.run(background, task.ID, owner, project, owned, fresh)
+	}()
+	return task, nil
+}
+func (c *Controller) preserve(ctx context.Context, id string, owned OwnedExport, observation Observation) ([]byte, error) {
+	raw, err := owned.Receipt(observation)
+	if err != nil {
+		return nil, err
+	}
+	// Durable private evidence precedes SQL acknowledgement. A database outage
+	// cannot turn a confirmed movie/publication into a generic failed result.
+	if err = c.Journal.Save(ctx, id, raw); err != nil {
+		return nil, err
+	}
+	return raw, c.Repository.ObserveExport(ctx, raw)
+}
+func (c *Controller) finish(id string, owned OwnedExport, observation Observation) {
+	ctx := context.Background()
+	raw, err := c.preserve(ctx, id, owned, observation)
+	if err != nil {
+		return
+	}
+	_, err = c.Repository.SettleObservedExport(ctx, raw, c.Publisher.Repository)
+	if err == nil && observation.Phase == "completed" {
+		if cleaner, ok := c.Journal.(interface {
+			ConfirmCompleted(context.Context, string, Output) error
+		}); ok {
+			_ = cleaner.ConfirmCompleted(ctx, id, observation.Output)
+		}
+	}
+}
+func (c *Controller) run(ctx context.Context, id, owner, project string, owned OwnedExport, fresh func(context.Context) error) {
+	evidenceCtx := context.Background()
+	if _, err := c.preserve(evidenceCtx, id, owned, Observation{Phase: "admitted"}); err != nil {
+		return
+	}
+	output, err := c.Journal.OpenOutput(evidenceCtx, id)
+	if err != nil {
+		c.finish(id, owned, Observation{Phase: "failed", Problem: "私有导出原件准备失败"})
+		return
+	}
+	defer output.Close()
+	select {
+	case c.execution <- struct{}{}:
+		defer func() { <-c.execution }()
+	case <-ctx.Done():
+		c.finish(id, owned, Observation{Phase: "cancelled", Problem: "导出在执行前取消"})
+		return
+	}
+	request, err := owned.Issue(ctx, fresh)
+	if err != nil {
+		phase := "unknown"
+		message := "导出领取结果未确认，请查询原任务"
+		if errors.Is(err, context.Canceled) {
+			phase = "cancelled"
+			message = "导出已取消，尚未启动引擎"
+		}
+		c.finish(id, owned, Observation{Phase: phase, Problem: message})
+		return
+	}
+	if _, err = c.preserve(evidenceCtx, id, owned, Observation{Phase: "issued"}); err != nil {
+		return
+	}
+	if err = owned.Check(ctx, fresh); err != nil {
+		c.finishBeforePublish(id, owned, Output{}, err)
+		return
+	}
+	observed, err := c.Engine.Render(ctx, owner, project, request, output)
+	if err != nil {
+		c.finishBeforePublish(id, owned, observed, err)
+		return
+	}
+	if observed.Partial || observed.Truncated || observed.ByteSize <= 0 || !json.Valid(observed.Probe) {
+		c.finishBeforePublish(id, owned, observed, fmt.Errorf("renderer did not confirm a complete movie"))
+		return
+	}
+	if _, err = c.preserve(evidenceCtx, id, owned, Observation{Phase: "rendered", Output: observed}); err != nil {
+		return
+	}
+	if err = owned.Check(ctx, fresh); err != nil {
+		c.finishBeforePublish(id, owned, observed, err)
+		return
+	}
+	if _, err = c.preserve(evidenceCtx, id, owned, Observation{Phase: "publishing", Output: observed}); err != nil {
+		return
+	}
+	scope := StageRequest{Owner: owner, Project: project, RequestID: strings.ReplaceAll(id, "-", ""), Filename: request.Filename, MIME: "video/mp4", SHA256: observed.SHA256, ByteSize: observed.ByteSize}
+	published, err := c.Publisher.Publish(ctx, scope, output, func(checkCtx context.Context) error { return owned.Check(checkCtx, fresh) })
+	if published.ID != "" {
+		// Committed may report a remaining private cleanup problem. Its confirmed
+		// publication identity is still a real result and must be settled as such.
+		c.finish(id, owned, Observation{Phase: "completed", Output: observed, Published: &published})
+		return
+	}
+	if err != nil {
+		var rollback *PublicationRollback
+		if errors.As(err, &rollback) {
+			c.finishBeforePublish(id, owned, observed, err)
+		}
+		// An uncertain publication stays at publishing. Recovery may query Prior;
+		// neither this process nor a restart repeats Publish or Render.
+		return
+	}
+}
+func (c *Controller) finishBeforePublish(id string, owned OwnedExport, output Output, err error) {
+	phase, message := "failed", "本地导出未完成，已观察原件保留供核对"
+	if errors.Is(err, context.Canceled) {
+		phase, message = "cancelled", "本地导出已取消，已观察原件保留供核对"
+	}
+	c.finish(id, owned, Observation{Phase: phase, Output: output, Problem: message})
+}
+func (c *Controller) CancelExport(ctx context.Context, owner, project, id string, fresh func(context.Context) error) (Task, error) {
+	if fresh == nil {
+		return Task{}, fault.New(403, "forbidden", "需要当前账号取消授权")
+	}
+	if err := fresh(ctx); err != nil {
+		return Task{}, err
+	}
+	c.mu.Lock()
+	job := c.jobs[id]
+	c.mu.Unlock()
+	if job == nil || job.owner != owner || job.project != project {
+		current, err := c.Repository.ExportTask(ctx, owner, project, id)
+		if err != nil {
+			return Task{}, err
+		}
+		if current.Status == "completed" || current.Status == "failed" || current.Status == "cancelled" {
+			return current, nil
+		}
+		return Task{}, fault.New(409, "render_owner_unavailable", "本进程没有该导出的执行权，保留原任务供核对")
+	}
+	result, err := c.Repository.RequestExportCancel(ctx, owner, project, id, fresh)
+	if err != nil {
+		return result, err
+	}
+	job.cancel()
+	return result, nil
+}
+func (c *Controller) PauseAndDrain(ctx context.Context) error {
+	c.mu.Lock()
+	c.paused = true
+	for _, job := range c.jobs {
+		job.cancel()
+	}
+	c.notify()
+	for c.admitting > 0 || len(c.jobs) > 0 {
+		changed := c.changed
+		c.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-changed:
+		}
+		c.mu.Lock()
+	}
+	c.mu.Unlock()
+	return nil
+}
+func (c *Controller) Resume()     { c.mu.Lock(); c.paused = false; c.notify(); c.mu.Unlock() }
+func (c *Controller) Active() int { c.mu.Lock(); defer c.mu.Unlock(); return c.admitting + len(c.jobs) }
+
+// RecoverObserved runs under the application's exclusive startup ownership. It
+// delivers known facts only. Unknown entries remain queryable and block the
+// original stop checks; there is no queue replay here.
+func (c *Controller) RecoverObserved(ctx context.Context) error {
+	var problems error
+	err := c.Journal.Walk(ctx, func(id string, raw []byte) error {
+		resolved, err := c.Repository.ReconcileExportObservation(ctx, raw, c.Publisher.Repository)
+		if err == nil {
+			err = c.Journal.Save(ctx, id, resolved)
+		}
+		if err == nil {
+			_, err = c.Repository.SettleObservedExport(ctx, resolved, c.Publisher.Repository)
+			if err == nil {
+				var wrapper struct {
+					Observation Observation `json:"observation"`
+				}
+				if json.Unmarshal(resolved, &wrapper) == nil && wrapper.Observation.Phase == "completed" {
+					if cleaner, ok := c.Journal.(interface {
+						ConfirmCompleted(context.Context, string, Output) error
+					}); ok {
+						err = cleaner.ConfirmCompleted(ctx, id, wrapper.Observation.Output)
+					}
+				}
+			}
+		}
+		problems = errors.Join(problems, err)
+		return ctx.Err()
+	})
+	return errors.Join(problems, err)
+}

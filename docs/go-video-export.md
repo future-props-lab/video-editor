@@ -46,7 +46,7 @@ Python 入口只接暂存目录中的普通文件名，所有 FFmpeg/FFprobe 输
 
 引用仍为原 base envelope：`resource_kind=export`、`resource_id=task_id`、`expected_resource_revision=-1` 与完整 `asset_ids`，没有新增 `project_id`、metadata 或 carried 字段。Video-owned 准备上下文把 owner/task/project/完整变更摘要与冻结 ID→SHA 绑定，仅在准备窗口内有效；Core 公共层不读取 Video 任务库或猜测项目归属。上下文关闭不释放物理 pin；已接受回执的恢复仍可规范化并提交。原 base 摘要有固定 Python 对照。
 
-真实原表与原件测试已验证：独立物理 pin 在后续时间线改动后仍存在，外键阻止原件删除；丢失来源交付确认时任务/原 pin 已持久保存但无执行权，对账后同请求仍不会重放。完成/取消后的 pin 释放还须随正式最终结果控制器接入，当前不按超时或重启释放。
+真实原表与原件测试已验证：独立物理 pin 在后续时间线改动后仍存在，外键阻止原件删除；丢失来源交付确认时任务/原 pin 已持久保存但无执行权，对账后同请求仍不会重放。已确认完成/取消/失败后的 pin 释放由结果控制器事务标记并交付；未知结果不按超时或重启释放。
 
 ## 应用自有输出发布
 
@@ -54,12 +54,27 @@ Video Publisher 以完整原件 FD、固定输出描述和 fresh 授权驱动 `O
 
 `VideoPublicationRepository` 在构造时检查显式注入的本应用 Assets 原账本；按原 `asset_video_file_write_receipts` 保存 owner/request32hex/project/SHA 和单个 VideoAsset 描述，资产行与回执同事务。发布时核对 Video 项目未删除/未在删除栅栏；描述严格属于本 owner 和唯一 VideoProject，其他项目字段为空。不写 Core 或其他应用库，不改 SQL/迁移账本。并发只一个发布身份；原件后来删除仍保留历史回执，重试不重建原件。
 
-Publisher 测试使用合成 Stager，覆盖已知回滚可清理、未知结果默认保留、晚撤销、坏描述、重试完整 SHA；仓库实际 SQLite 覆盖八并发、资产/回执双表原子提交、SQL IGNORE、真实延迟约束 COMMIT 失败保留 unknown，以及项目删除栅栏。这些测试不冒充 Core 通用文件准备的真实验收。
+Publisher 独立测试使用合成 Stager，覆盖已知回滚可清理、未知结果默认保留、晚撤销、坏描述、重试完整 SHA；仓库实际 SQLite 覆盖八并发、资产/回执双表原子提交、SQL IGNORE、真实延迟约束 COMMIT 失败保留 unknown，以及项目删除栅栏。实际 Controller 另使用 Core 通用 Stager 与真实 ffmpeg 进行完整 MP4 发布和 Content 完整 SHA 验证。
 
-仍待完整联调：通用原件 Stager 的 Core 薄适配、正式 Publisher 真实 MP4 发布、最终结果/取消/恢复控制器与停止屏障、终结 pin 释放、旧未知任务对账和浏览器导出。未满足这些条件前，公开 Submitter/Canceller 继续不可用；不以内部事务通过替代端到端导出完成。
+组件已完成真实 MP4 发布、最终结果/取消/恢复和终结 pin 释放验证。仍待提供方 main 装配、正式停止屏障与浏览器导出联调；未装配时公开 Submitter/Canceller 继续不可用。旧 rendering 服务的任务/dispatch 保持只读核对；不把它们领取为新 Go 工作。透明、烘焙、分段、预览变体和旧未知任务的远端对账仍未迁移，本组件不冒充这些能力。
 
 ### 私有领取与已观察结果结算
 
 原任务与 dispatch 不变。`go-video-export-attempts-v1` 只保存 Go 控制器的 nonce 摘要、完整绑定摘要、阶段及私有观察证据；原始 nonce 不进入公开任务结果。本次新准入与私有领取同事务，Issue 与原任务 running 同事务。任务 JSON、旧 queued 行或重启均不能重获执行 handle。
 
 私有观察回执可跨重启交付已经观察的完成、失败或取消结果，不能重新调用引擎。完成必须先通过本应用 `asset_video_file_write_receipts` 核对项目、完整 SHA 与不可变发布记录。任务终态、dispatch settled、私有 settled 和原件引用释放的 Source 标记在原 Video 库同事务；随后交付物理引用回执。SQL IGNORE/失败不确认半个结果，观察证据保留，明确回滚后新的引用准备编号可重试结算。未知结果保持原公开状态，不能冒充 failed/completed。
+
+
+### 后台控制器与公开装配
+
+`exporting.NewController(repository, renderer, publisher, journal)` 只管理当前进程新准入的 live handle。`CreateExport` / `CancelExport` 实现现有 HTTP 小端口；背景 context 不来自 HTTP 请求，页面/插件断开不会取消。默认最多 32 个在途准入/任务；引擎自身单槽。`PauseAndDrain(ctx)` 暂停准入并取消本进程 owned jobs；`Resume()` 只由明确恢复或现有 HTTP 保存屏障的协调回调使用。已有公开状态继续为 queued/running/completed/failed/cancelled。
+
+`FileJournal` 仅在明确初始化的 rendering 私有目录下保存 `.go-video-export-v1`，实际输出为 caller-owned FD，原始 nonce 只在这份私有观察回执中。每个结果先 fsync 私有证据，再确认 SQLite。已确认 publication 与原件元数据、原任务/dispatch/终态引用标记结算后，完整 SHA 复核才删除自己的私有重复 MP4；失败/partial/unknown 原件保留。不会自动扫描删除未知文件或把临时路径交 UI。
+
+`RecoverObserved(ctx)` 只交付已观察事实。publishing 回执只能查询本应用原 publication Prior；存在准确回执才能转 completed。没有确认结果时返回明确未确认错误，保留原公开任务供读取及停止屏障检查；不再次 Issue、Render、Publish。启动应在独占进程根下调用恢复，不能把未确认错误伪装成失败或重放工作。
+
+提供方 main 装配由协调主代理完成：同一个 `ExportReferenceScopes` 必须注入 Assets policy 与 `NewVideoExportStore`；本应用 filesDB 构造 `NewVideoPublicationRepository`，`CoreOriginalStager{Store: files}` 复用通用原件机制。导出引擎使用独立 `Config.Script`（建议 `FPL_VIDEO_EXPORT_ENGINE_SCRIPT` 指向 `engines/video/export_engine.py`），不复用精确停帧入口。rendering DB 的旧队列停止检查保持。
+
+停止协调顺序为现有页面保存屏障完成 → Controller `PauseAndDrain` → 原 `StopChecks.Blockers`。公共 HTTP 屏障本身阻止 blocked/stopping 阶段的写入；若协调回调需保留显式 resume 的现有合同，可在回调返回时恢复本地 admission gate，而不能解除 HTTP 屏障。应用关闭先有界 drain owned jobs，再关闭 journal、引用后台 worker 与各数据库；插件卸载不调用这条应用关闭路径。
+
+真实回归包括：请求断连仍完成；实际 MP4/48k AAC 与完整原件 SHA；本应用 ready 元数据及旧 outputFilename/probe 字段；真实发布后回执丢失只查询恢复；已发布后 SQLite 关闭，重开只交付完成；晚授权撤销保私有成片而不发布；明确取消/停服保 partial；未知领取和旧 queued 行不恢复执行。0 模型，全部使用临时合成根。

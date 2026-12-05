@@ -88,11 +88,8 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 	if request.EndUS > duration {
 		return out, invalid("导出范围超出时间轴")
 	}
-	if e == nil || e.originals == nil || !filepath.IsAbs(e.config.Python) || !filepath.IsAbs(e.config.Script) || !filepath.IsAbs(e.config.ToolDirectory) {
-		return out, engineUnavailable()
-	}
-	if _, err = privatefile.CheckRoot(e.config.Staging); err != nil {
-		return out, engineUnavailable()
+	if err = e.Ready(); err != nil {
+		return out, err
 	}
 	maximumDuration := e.config.MaxDurationUS
 	if maximumDuration <= 0 {

@@ -28,6 +28,15 @@ type exportEvidence struct {
 	Observation exporting.Observation `json:"observation"`
 }
 
+// SQL stores only a hash of the private journal receipt, never its raw nonce.
+// The independently durable journal is required to deliver that exact receipt.
+func exportObservationRecord(raw []byte, evidence exportEvidence) (string, error) {
+	body, err := json.Marshal(struct {
+		ReceiptSHA256 string                `json:"receipt_sha256"`
+		Observation   exporting.Observation `json:"observation"`
+	}{exportHash(raw), evidence.Observation})
+	return string(body), err
+}
 func exportHash(raw []byte) string { sum := sha256.Sum256(raw); return hex.EncodeToString(sum[:]) }
 func (h *OwnedVideoExport) bound() exportBinding {
 	return exportBinding{h.task, h.owner, h.project, exportHash(h.frozen), exportHash(h.snapshot), exportHash(h.payload), h.pins.RequestID, h.pins.Digest, h.pins.IntentID}
@@ -157,6 +166,10 @@ func (s *VideoExportStore) ObserveExport(ctx context.Context, raw []byte) error 
 	if err != nil {
 		return err
 	}
+	record, err := exportObservationRecord(raw, evidence)
+	if err != nil {
+		return err
+	}
 	return sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
 		// A proof grants only preservation/settlement of facts. It cannot create a
 		// new OwnedExport, reset a phase, or invoke Issue after a restart.
@@ -171,7 +184,7 @@ func (s *VideoExportStore) ObserveExport(ctx context.Context, raw []byte) error 
 		if err := tx.QueryRowContext(ctx, `SELECT phase,observation FROM video_go_export_attempts_v1 WHERE task_id=?`, h.task).Scan(&phase, &previous); err != nil {
 			return err
 		}
-		if previous.Valid && previous.String == string(raw) {
+		if previous.Valid && previous.String == record {
 			return nil
 		}
 		terminal := phase == "completed" || phase == "failed" || phase == "cancelled"
@@ -179,6 +192,6 @@ func (s *VideoExportStore) ObserveExport(ctx context.Context, raw []byte) error 
 		if terminal || rank[evidence.Observation.Phase] < rank[phase] {
 			return fault.New(409, "render_observation_conflict", "已观察成片结果不能被旧阶段覆盖")
 		}
-		return exportWriteOne(ctx, tx, `UPDATE video_go_export_attempts_v1 SET phase=?,observation=?,updated_at=? WHERE task_id=? AND phase=?`, evidence.Observation.Phase, string(raw), stamp(), h.task, phase)
+		return exportWriteOne(ctx, tx, `UPDATE video_go_export_attempts_v1 SET phase=?,observation=?,updated_at=? WHERE task_id=? AND phase=?`, evidence.Observation.Phase, record, stamp(), h.task, phase)
 	})
 }

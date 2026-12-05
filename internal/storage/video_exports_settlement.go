@@ -31,6 +31,10 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 	if err != nil {
 		return ExportTask{}, err
 	}
+	record, err := exportObservationRecord(raw, evidence)
+	if err != nil {
+		return ExportTask{}, err
+	}
 	o := evidence.Observation
 	if o.Phase != "completed" && o.Phase != "failed" && o.Phase != "cancelled" {
 		return ExportTask{}, fault.New(409, "render_outcome_unknown", "成片结果尚未确认，保留原任务供核对")
@@ -62,8 +66,11 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 		if err = h.checkAttempt(ctx, s.db, "settled"); err != nil {
 			return ExportTask{}, err
 		}
-		if !observed.Valid || observed.String != string(raw) {
+		if !observed.Valid || observed.String != record {
 			return ExportTask{}, fault.New(409, "render_outcome_conflict", "原成片结果已经确定")
+		}
+		if err = s.deliverSettledExport(ctx, h); err != nil {
+			return ExportTask{}, err
 		}
 		return s.ExportTask(ctx, h.owner, h.project, h.task)
 	}
@@ -92,7 +99,7 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 		if err := tx.QueryRowContext(ctx, `SELECT observation FROM video_go_export_attempts_v1 WHERE task_id=?`, h.task).Scan(&observation); err != nil {
 			return err
 		}
-		if observation != string(raw) {
+		if observation != record {
 			return fault.New(409, "render_outcome_conflict", "成片观察结果已变化")
 		}
 		task, err := loadExportTask(ctx, tx, h.owner, h.project, h.task)
@@ -106,6 +113,13 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 		detail["nativeOutput"], err = json.Marshal(o.Output)
 		if err != nil {
 			return err
+		}
+		if o.Published != nil {
+			detail["probe"] = append(json.RawMessage{}, o.Output.Probe...)
+			detail["outputFilename"], err = json.Marshal(o.Published.OriginalFilename)
+			if err != nil {
+				return err
+			}
 		}
 		body, err := json.Marshal(detail)
 		if err != nil {
@@ -121,13 +135,16 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 			errorText = o.Problem
 		}
 		now := stamp()
+		if err = recordVideoExportMetadata(ctx, tx, h, o, now); err != nil {
+			return err
+		}
 		if err = exportWriteOne(ctx, tx, `UPDATE video_editor_tasks SET status=?,progress=?,output_asset_id=?,error=?,result_detail=?,revision=revision+1,finished_at=?,updated_at=? WHERE id=? AND owner_user_id=? AND project_id=? AND status IN ('queued','running') AND revision=?`, o.Phase, progress, output, errorText, string(body), now, now, h.task, h.owner, h.project, task.Revision); err != nil {
 			return err
 		}
 		if err = exportWriteOne(ctx, tx, `UPDATE video_render_dispatches SET settled=1,checked_at=? WHERE task_id=? AND owner_user_id=? AND project_id=? AND settled=0`, now, h.task, h.owner, h.project); err != nil {
 			return err
 		}
-		if err = exportWriteOne(ctx, tx, `UPDATE video_go_export_attempts_v1 SET phase='settled',updated_at=? WHERE task_id=? AND phase=? AND observation=?`, now, h.task, o.Phase, string(raw)); err != nil {
+		if err = exportWriteOne(ctx, tx, `UPDATE video_go_export_attempts_v1 SET phase='settled',updated_at=? WHERE task_id=? AND phase=? AND observation=?`, now, h.task, o.Phase, record); err != nil {
 			return err
 		}
 		if err = s.References.Record(ctx, tx, prepared, 1, true); err != nil {
@@ -215,4 +232,34 @@ func (s *VideoExportStore) prepareExportRelease(ctx context.Context, h *OwnedVid
 		return prepared, release, nil
 	}
 	return retention.Prepared{}, nil, fault.New(409, "retention_attempt_limit", "成片结算尝试过多，请核对原件保留回执")
+}
+
+func (s *VideoExportStore) deliverSettledExport(ctx context.Context, h *OwnedVideoExport) error {
+	if s.References == nil {
+		return fault.New(503, "video_export_retention_unavailable", "原件保留回执未连接")
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT request_id FROM video_reference_mutations WHERE owner_user_id=? AND resource_revision=1 AND deleted=1 AND state='commit' AND json_extract("change",'$.kind')='export' AND json_extract("change",'$.resource_id')=?`, h.owner, h.task)
+	if err != nil {
+		return err
+	}
+	requests := []string{}
+	for rows.Next() {
+		var id string
+		if err = rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		requests = append(requests, id)
+	}
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return err
+	}
+	for _, request := range requests {
+		if err = s.References.Deliver(ctx, h.owner, request); err != nil {
+			return err
+		}
+	}
+	return nil
 }
