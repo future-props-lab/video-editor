@@ -98,3 +98,9 @@ Recover 仅读 journal 并交付确认事实，从不重建 Issue 或调用 rend
 已准入操作使用服务 owned timeout，页面断开不取消；显式停服才取消准备。明确无出版且原回执查询成功为空时，Source pending→rejected 与 private receipt 同事务写入；generic Observe 无权单独宣布 rejected。既有回执、查询失败或未知阶段不能被猜成拒绝，也不重发。所有租约仅在明确本次未提交时 DiscardKnownRollback，未知保持，Close 不删除。
 
 实际组件链已验证：中文图片上传、文件库两份来源复制、三个独立新原件的完整字节与身份、实际媒体处理三次；已挂 Video 项目来源拒绝，已知拒绝不留 pending；浏览器断开后继续完成，显式停服取消并正常收口。Source assertions/原 SQL 不改，旧 pending 不收养、不执行。当前组合用例仍未接公开 HTTP，后续需要完整中断恢复、派生下载与提供方 main/生命周期装配后才宣称摄取交付。
+
+## 活动事实与派生读取
+
+目前 Go 尚无项目/素材业务 DELETE，因此不存在可宣称的既有删除保护。新增 MediaActivity 只读事实可在未来原 Source 删除事务内直接复用：旧 kind=media 非终态、Go-owned reserved/issued/observed/unknown 和未知 phase 都阻断；nonce/binding/dispatch 异常时不能确定 asset，保守保护全项目，不输出私有 proof。HTTP 新批次没有添加 DELETE，也不移除旧 project/reference-set 引用。
+
+派生读取只接受本账号/项目下已确认的 Source metadata、Task、dispatch、private nonce/frozen 和 journal SHA，随后通过独立 artifact manifest 核完整字节。发送前保留账号 Refresh 和 Source 当前绑定再核；Range/HEAD/ETag 由 ServeContent 处理，no-store/nosniff，不暴露真实路径。旧派生来源尚未迁入时明确 503，不返回伪空文件。实际 PNG 原件→管理器→Source 完成→派生读取的完整 SHA、跨账号/路径/晚 metadata 变化/损坏 private nonce 负例已验证；公开路由在 main 未接 Variants 端口时保持不可用。
