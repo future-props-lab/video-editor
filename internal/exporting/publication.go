@@ -16,6 +16,7 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/mediafile"
+	"github.com/future-props-lab/video-editor/internal/contracts"
 )
 
 var publicationRequest = regexp.MustCompile(`^[a-f0-9]{32}$`)
@@ -153,6 +154,7 @@ func (p Publisher) Publish(ctx context.Context, scope StageRequest, source *os.F
 		return PublishedFile{}, errors.Join(problem, cleanup(true))
 	}
 	record := lease.Record()
+	record.DisplayName = contracts.DefaultAssetDisplayName(scope.Filename)
 	if err = ValidatePublicationRecord(scope, record); err != nil {
 		return abort(&PublicationNotSubmitted{Cause: err})
 	}

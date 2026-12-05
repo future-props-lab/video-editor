@@ -116,7 +116,7 @@ func TestVideoPublisherKeepsUnknownButDiscardsOnlyProvenRollback(t *testing.T) {
 			}
 			result, err := (Publisher{Stager: stage, Repository: repository}).Publish(context.Background(), scope, file, fresh)
 			if mode == "success" {
-				if err != nil || result.ID != "asset" || stage.lease.commit != 1 || stage.lease.discard != 0 {
+				if err != nil || result.ID != "asset" || result.DisplayName != "movie" || result.OriginalFilename != "movie.mp4" || stage.lease.commit != 1 || stage.lease.discard != 0 {
 					t.Fatal(result, stage.lease, err)
 				}
 				return
