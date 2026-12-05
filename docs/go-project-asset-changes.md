@@ -13,3 +13,9 @@
 公共原件层仍保护跨应用/当前/历史/恢复及 prepared pins。不为 DELETE 私自解除自身 timeline 的组织引用 pin：Source timeline_asset_ids 已包含 assetOrganization，已组织素材可能须先在时间轴移除组织引用；原 without_file 仅在通过所有 pin 守卫后清理残留组织。这里没有虚构此前已有 Go DELETE 守卫，也没有添加项目 DELETE。
 
 正式 Source 向量：81 组变更 DTO/原摘要、109 组 PATCH typed/absent-null/默认值、9 组时间轴纯移除规则，使用锁定 Python 3.13.15/Pydantic 2.14.4/core2.50.5。生成器 `scripts/export-go-video-file-mutations.py --check` 核原文 SHA。SQLite 回归覆盖八并发 CAS、晚撤销/迟到任务、SQL IGNORE 回滚、跨应用/历史 pin、孤立/未知任务，以及真实 COMMIT ack 丢失后仅 marker 恢复。真实 Core HTTP 证据将在固定提交快照验收后补齐；不得据纯规则或存储测试宣告正式安装完成。
+
+## 真实生产 Core HTTP/CLI 复测
+
+固定 Video `9dcdff1`、Core `a097727`、Kit `3dd9fcb` 的隔离提交快照，运行 `.local/video-project-assets-native/runs/go-pages-uadl0vj4/report.json` 全 11 项通过；同一精确快照先跑完整 Video 所有包及 cmd `-race`。真实普通账号密码/SSO 后处理 >1MiB 原件、复制/重试、Range/ETag；PATCH 名称+效果后原件完整 SHA 不变、旧 revision409 含当前值；真实 addClip 后 DELETE422/asset_in_use；只读插件 PATCH/DELETE403，轮换/撤销仍401；同根重启后标签/效果/metadata 修订保持；DELETE 未引用的复制素材200，内容及派生404，再次同根重启列表仍无该素材，另一个原件 SHA 保持。
+
+0 模型调用，没有 HTTP mock、fakeAuthority、原库或正式安装。两个服务最终都经公开 CLI 返回 `running=false,ready=false,pid=0`。unknown/迟到活动和 COMMIT ack 丢失覆盖属于真实 SQLite 定向回归，不冒充通过 HTTP 产生了未知外部任务；原件物理清理由提供方正常日志 worker 承担，脚本不直接删除原件/改写业务行。浏览器截图与正式载荷仍单列。

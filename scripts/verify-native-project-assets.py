@@ -24,7 +24,7 @@ sys.path.insert(0, str(WORKSPACE / "scripts"))
 from go_page_fixture import Fixture  # noqa: E402
 from go_sources import PROVIDERS, snapshot_go_sources  # noqa: E402
 
-CORE_REVISION = "beb4ebad96dc934c226624d08c035377f2b61eec"
+CORE_REVISION = "a0977272cc1b2f9f3420fe2e23b38ddc7d3602b6"
 
 
 class NativeFixture(Fixture):
@@ -351,7 +351,7 @@ def main():
         copied, _ = expect(video, cookies, "POST", base + "/import", {"assetIds": [library["id"]]})
         copy_id = copied["items"][0]["id"]
         assert copy_id not in {uploaded["id"], library["id"]}
-        wait_asset(video, cookies, project["id"], copy_id)
+        copy_ready = wait_asset(video, cookies, project["id"], copy_id)
         original, _ = expect(video, cookies, "GET", f"/v1/files/{copy_id}/content")
         assert hashlib.sha256(original).hexdigest() == sample_sha
         check(
@@ -382,6 +382,84 @@ def main():
         head, _ = expect(video, cookies, "HEAD", variant)
         assert head == b""
         check("actual derivative complete SHA, Range, conditional ETag and HEAD")
+        copy_path = base + "/" + copy_id
+        changed, _ = expect(
+            video,
+            cookies,
+            "PATCH",
+            copy_path,
+            {
+                "expectedRevision": copy_ready["revision"],
+                "displayName": " 原生改名验收 ",
+                "defaultEffects": {
+                    "chromaKey": {"enabled": True, "color": "#123456", "similarity": "17"}
+                },
+            },
+        )
+        assert changed["displayName"] == "原生改名验收"
+        assert changed["revision"] == copy_ready["revision"] + 1
+        assert changed["defaultEffects"]["chromaKey"]["similarity"] == 17.0
+        conflict, _ = expect(
+            video,
+            cookies,
+            "PATCH",
+            copy_path,
+            {
+                "expectedRevision": copy_ready["revision"],
+                "displayName": "must not win",
+            },
+            status=409,
+        )
+        assert (
+            conflict["code"] == "revision_conflict"
+            and conflict["current"]["displayName"] == "原生改名验收"
+        )
+        original, _ = expect(video, cookies, "GET", f"/v1/files/{copy_id}/content")
+        assert hashlib.sha256(original).hexdigest() == sample_sha
+        check(
+            "source metadata CAS rename/effects preserves immutable original bytes and rejects stale revision"
+        )
+        timeline_path = "/v1/video-editor/projects/" + project["id"] + "/timeline"
+        timeline, _ = expect(video, cookies, "GET", timeline_path)
+        clip_id = "native-reference-guard"
+        timeline, _ = expect(
+            video,
+            cookies,
+            "POST",
+            timeline_path + "/operations",
+            {
+                "expectedRevision": timeline["revision"],
+                "requestId": "clip-" + secrets.token_hex(16),
+                "operations": [
+                    {
+                        "type": "addClip",
+                        "clip": {
+                            "id": clip_id,
+                            "kind": "image",
+                            "trackId": "visual-1",
+                            "assetId": uploaded["id"],
+                            "name": "guard",
+                            "timelineStartUs": 0,
+                            "durationUs": 1000000,
+                        },
+                    }
+                ],
+            },
+        )
+        denied, _ = expect(video, cookies, "DELETE", base + "/" + uploaded["id"], status=422)
+        assert denied["code"] == "asset_in_use"
+        expect(
+            video,
+            cookies,
+            "POST",
+            timeline_path + "/operations",
+            {
+                "expectedRevision": timeline["revision"],
+                "requestId": "remove-clip-" + secrets.token_hex(16),
+                "operations": [{"type": "removeClip", "clipId": clip_id}],
+            },
+        )
+        check("actual timeline reference prevents original deletion before any source mutation")
         expect(video, cookies, "POST", "/v1/app/plugin", {"read_only": True})
         readonly = json.loads((video_data / "plugin.json").read_text())["token"]
         expect(
@@ -390,6 +468,23 @@ def main():
             "POST",
             base + "/import",
             {"assetIds": [library["id"]]},
+            status=403,
+            extra={"Authorization": "Bearer " + readonly},
+        )
+        expect(
+            video,
+            {},
+            "PATCH",
+            copy_path,
+            {"expectedRevision": changed["revision"], "displayName": "forbidden"},
+            status=403,
+            extra={"Authorization": "Bearer " + readonly},
+        )
+        expect(
+            video,
+            {},
+            "DELETE",
+            copy_path,
             status=403,
             extra={"Authorization": "Bearer " + readonly},
         )
@@ -424,6 +519,31 @@ def main():
         assert hashlib.sha256(original).hexdigest() == sample_sha
         check(
             "app session revocation and fresh SSO; CLI stop/serve same root retains metadata and all hashes"
+        )
+        persisted_copy = wait_asset(video, cookies, project["id"], copy_id)
+        assert (
+            persisted_copy["displayName"] == "原生改名验收"
+            and persisted_copy["revision"] == changed["revision"]
+        )
+        assert persisted_copy["defaultEffects"]["chromaKey"]["color"] == "#123456"
+        deleted, _ = expect(video, cookies, "DELETE", copy_path)
+        assert deleted == {"deleted": True}
+        missing, _ = expect(video, cookies, "GET", f"/v1/files/{copy_id}/content", status=404)
+        assert missing["code"] == "not_found"
+        expect(video, cookies, "GET", copy_path + "/thumbnail", status=404)
+        # Give the provider's regular one-second cleanup worker its normal tick;
+        # no fixture reads or deletes original files or business rows directly.
+        time.sleep(1.2)
+        stopped = cli(f, video_binary, "stop", video_data)
+        assert not stopped["running"] and stopped["pid"] == 0
+        f.start(video_binary, video_data, port)
+        assets, _ = expect(video, cookies, "GET", base)
+        assert all(item["id"] != copy_id for item in assets["items"])
+        expect(video, cookies, "GET", f"/v1/files/{copy_id}/content", status=404)
+        original, _ = expect(video, cookies, "GET", f"/v1/files/{uploaded['id']}/content")
+        assert hashlib.sha256(original).hexdigest() == sample_sha
+        check(
+            "unreferenced project asset deletion and original journal survive same-root restart; retained original stays intact"
         )
         report["sample"] = {
             "bytes": len(image_data),
