@@ -29,6 +29,7 @@ type IntakeController struct {
 	config     IntakeControllerConfig
 	mu         sync.Mutex
 	paused     bool
+	recovering bool
 	operations map[*intakeOperation]bool
 }
 
@@ -40,7 +41,7 @@ func (c *IntakeController) Ready() error {
 		return mediaUnavailable()
 	}
 	c.mu.Lock()
-	paused := c.paused
+	paused := c.paused || c.recovering
 	c.mu.Unlock()
 	if paused {
 		return fault.New(409, "video_asset_intakes_paused", "素材摄取已暂停")
@@ -81,7 +82,7 @@ func (c *IntakeController) create(requestCtx context.Context, owner, project str
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	op := &intakeOperation{cancel: cancel, done: make(chan struct{})}
 	c.mu.Lock()
-	if c.paused {
+	if c.paused || c.recovering {
 		c.mu.Unlock()
 		cancel()
 		return nil, fault.New(409, "video_asset_intakes_paused", "素材摄取已暂停")

@@ -44,6 +44,10 @@ func (c *IntakeController) Resume() {
 // can deliver already published originals and cancel provably unissued work.
 func (c *IntakeController) Recover(ctx context.Context) error {
 	c.mu.Lock()
+	if c.recovering {
+		c.mu.Unlock()
+		return fault.New(409, "video_asset_recovery_active", "素材恢复已在进行")
+	}
 	for op := range c.operations {
 		select {
 		case <-op.done:
@@ -52,9 +56,27 @@ func (c *IntakeController) Recover(ctx context.Context) error {
 			return fault.New(409, "video_asset_intake_active", "素材摄取仍在执行")
 		}
 	}
+	c.recovering = true
 	c.mu.Unlock()
+	defer func() { c.mu.Lock(); c.recovering = false; c.mu.Unlock() }()
 	records, err := c.config.Journal.Records(ctx)
 	if err != nil {
+		return err
+	}
+	// Deliver explicit media cancellation proofs before generic registration
+	// recovery decides which remaining reservations were never issued.
+	if err = c.config.Media.Recover(ctx); err != nil {
+		return err
+	}
+	sha := map[string]string{}
+	for _, record := range records {
+		sha[record.Key] = record.SHA256
+	}
+	persist := func(key string, raw []byte) error {
+		written, err := c.config.Journal.Put(ctx, key, raw, sha[key])
+		if err == nil {
+			sha[key] = written.SHA256
+		}
 		return err
 	}
 	for _, record := range records {
@@ -64,5 +86,21 @@ func (c *IntakeController) Recover(ctx context.Context) error {
 			}
 		}
 	}
-	return c.config.Media.Recover(ctx)
+	for _, record := range records {
+		if strings.HasPrefix(record.Key, "intake-") {
+			if err = c.config.Repository.RecoverIntakeRecord(ctx, record.Raw, persist); err != nil {
+				return err
+			}
+		}
+	}
+	c.mu.Lock()
+	for op := range c.operations {
+		select {
+		case <-op.done:
+			delete(c.operations, op)
+		default:
+		}
+	}
+	c.mu.Unlock()
+	return nil
 }

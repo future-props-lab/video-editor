@@ -22,6 +22,7 @@ type IntakeRepository interface {
 	ReserveIntake(context.Context, string, string, IntakeInput, func(context.Context) error) (IntakePlan, LiveIntake, error)
 	RecordIntake(context.Context, []byte) error
 	RestoreIntakeRegistration(context.Context, []byte) error
+	RecoverIntakeRecord(context.Context, []byte, func(string, []byte) error) error
 }
 type OriginalPublication interface {
 	Prior(context.Context, PublicationScope) ([]Original, error)

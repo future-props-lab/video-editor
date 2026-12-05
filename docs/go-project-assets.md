@@ -104,3 +104,11 @@ Recover 仅读 journal 并交付确认事实，从不重建 Issue 或调用 rend
 目前 Go 尚无项目/素材业务 DELETE，因此不存在可宣称的既有删除保护。新增 MediaActivity 只读事实可在未来原 Source 删除事务内直接复用：旧 kind=media 非终态、Go-owned reserved/issued/observed/unknown 和未知 phase 都阻断；nonce/binding/dispatch 异常时不能确定 asset，保守保护全项目，不输出私有 proof。HTTP 新批次没有添加 DELETE，也不移除旧 project/reference-set 引用。
 
 派生读取只接受本账号/项目下已确认的 Source metadata、Task、dispatch、private nonce/frozen 和 journal SHA，随后通过独立 artifact manifest 核完整字节。发送前保留账号 Refresh 和 Source 当前绑定再核；Range/HEAD/ETag 由 ServeContent 处理，no-store/nosniff，不暴露真实路径。旧派生来源尚未迁入时明确 503，不返回伪空文件。实际 PNG 原件→管理器→Source 完成→派生读取的完整 SHA、跨账号/路径/晚 metadata 变化/损坏 private nonce 负例已验证；公开路由在 main 未接 Variants 端口时保持不可用。
+
+## 摄取中断恢复
+
+恢复先交付精确媒体 proof，再恢复登记，避免把有明确未发出失败/取消回执的任务改成另一种终态。原件已有真实完整出版回执时，Publishing/Published 的 native 意图按原件全 SHA、实际数量/身份和原 nonce/Source binding 核对，只补登记并把未领取媒体任务标明确未开始取消；不会再次 Stage/Publish 或执行引擎。文件 journal 先 CAS 写回，再短 Source 事务交付。已完成的来源事务重复恢复幂等。
+
+Reserved journal 与来源 reserved/staging 可证明未进入出版时，仅在真实原件回执查询成功且为空后拒绝；旧/导入 pending 没有私有 nonce 不收养。Publishing 尚无回执保持 pending/未知并阻止停服，不自动拒绝或重新上传。原件已出版但 Register 前会话撤销，可按已确认出版事实补本地登记，媒体仍取消等待显式重试；不会通过恢复生成新权限。
+
+实际 Assets SQL 出版后模拟丢确认、出版后撤销、无确认回执和 reserved→staging 崩溃窗口回归通过；两轮恢复均没有调用 Stage/Publish/renderer，完整原件保留。无 proof、丢失或未知私有目录依旧需要人工核对，不按时间删除或重演。公开 HTTP 成功仍待最后装配及真实页面验收。
