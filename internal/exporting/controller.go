@@ -201,7 +201,9 @@ func (c *Controller) run(ctx context.Context, id, owner, project string, owned O
 }
 func (c *Controller) finishBeforePublish(id string, owned OwnedExport, output Output, err error) {
 	phase, message := "failed", "本地导出未完成，已观察原件保留供核对"
-	if errors.Is(err, context.Canceled) {
+	if engineUnconfirmed(err) {
+		phase, message = "unknown", "本地观察或进程回收未确认；保留原任务与原件，不会自动重新渲染"
+	} else if errors.Is(err, context.Canceled) {
 		phase, message = "cancelled", "本地导出已取消，已观察原件保留供核对"
 	}
 	c.finish(id, owned, Observation{Phase: phase, Output: output, Problem: message})

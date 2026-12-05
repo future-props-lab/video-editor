@@ -64,7 +64,8 @@ func (r contextReader) Read(p []byte) (int, error) {
 
 // Render writes a completely verified movie to a caller-owned empty private
 // file. The caller owns its persistence/publication and must retain unknown
-// publication outcomes. Input staging is always removed after process cleanup.
+// publication outcomes. Staging is removed only after owned process cleanup
+// and preservation of all observed output have both been confirmed.
 // No user path or output destination is passed to the Python engine.
 func (e *Engine) Render(ctx context.Context, owner, projectID string, request Request, destination *os.File) (out Output, err error) {
 	if err = request.Validate(); err != nil {
@@ -126,6 +127,12 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 	}
 	var confirmed *Output
 	defer func() {
+		// A process group may still be writing. Do not copy changing output or
+		// unlink its sole workspace until owned cleanup has been confirmed.
+		if engineUnconfirmed(err) {
+			err = PreserveEngineUncertainty(err)
+			return
+		}
 		if err != nil {
 			captureCtx, captureCancel := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
 			maximum := e.config.MaxOutputBytes
@@ -141,13 +148,33 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 				}
 			}
 			if captureErr != nil {
-				err = errors.Join(err, captureErr)
+				err = PreserveEngineUncertainty(errors.Join(err, captureErr))
+				return // The private workspace may contain the only observed bytes.
+			}
+			if retained.Truncated {
+				err = PreserveEngineUncertainty(err)
+				return // Preserve the complete oversized original as well as its preview.
 			}
 		}
 		if cleanupErr := os.RemoveAll(root); cleanupErr != nil {
-			err = errors.Join(err, fault.New(503, "export_cleanup_unconfirmed", "导出临时目录清理未确认"))
+			err = PreserveEngineUncertainty(errors.Join(err, fault.New(503, "export_cleanup_unconfirmed", "导出临时目录清理未确认")))
 		}
 	}()
+	encodedRequest, err := json.Marshal(request)
+	if err != nil {
+		return out, err
+	}
+	requestHash := sha256.Sum256(encodedRequest)
+	ownerHash := sha256.Sum256([]byte(owner))
+	projectHash := sha256.Sum256([]byte(projectID))
+	if err = privatefile.JSON(filepath.Join(root, "go-export-evidence.json"), struct {
+		Version int    `json:"version"`
+		Request string `json:"request_sha256"`
+		Owner   string `json:"owner_sha256"`
+		Project string `json:"project_sha256"`
+	}{1, hex.EncodeToString(requestHash[:]), hex.EncodeToString(ownerHash[:]), hex.EncodeToString(projectHash[:])}); err != nil {
+		return out, err
+	}
 	staged := map[string]string{}
 	var total int64
 	for i, input := range request.Files {
