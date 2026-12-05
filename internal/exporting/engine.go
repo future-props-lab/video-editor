@@ -1,0 +1,294 @@
+package exporting
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-kit/process"
+	"github.com/future-props-lab/video-editor/internal/document"
+)
+
+type Originals interface {
+	Content(context.Context, string, string) (*os.File, assets.Asset, error)
+}
+type Config struct {
+	Python, Script, Staging, ToolDirectory string
+	MaxDurationUS, MaxOutputBytes          int64
+	Timeout                                time.Duration
+}
+type Engine struct {
+	config    Config
+	originals Originals
+	slots     chan struct{}
+}
+
+func NewEngine(config Config, originals Originals) *Engine {
+	return &Engine{config: config, originals: originals, slots: make(chan struct{}, 1)}
+}
+
+type Output struct {
+	SHA256   string          `json:"sha256"`
+	ByteSize int64           `json:"byte_size"`
+	Probe    json.RawMessage `json:"probe"`
+}
+
+func engineUnavailable() error {
+	return fault.New(503, "video_export_engine_unavailable", "本地成片导出引擎未配置或不可用")
+}
+
+type contextReader struct {
+	ctx    context.Context
+	source io.Reader
+}
+
+func (r contextReader) Read(p []byte) (int, error) {
+	if err := r.ctx.Err(); err != nil {
+		return 0, err
+	}
+	return r.source.Read(p)
+}
+
+// Render writes a completely verified movie to a caller-owned empty private
+// file. The caller owns its persistence/publication and must retain unknown
+// publication outcomes. Input staging is always removed after process cleanup.
+// No user path or output destination is passed to the Python engine.
+func (e *Engine) Render(ctx context.Context, owner, projectID string, request Request, destination *os.File) (out Output, err error) {
+	if err = request.Validate(); err != nil {
+		return out, err
+	}
+	if request.Transparent || request.VideoBake || request.Preview {
+		return out, fault.New(503, "video_export_variant_unavailable", "该成片变体尚未接通原生导出")
+	}
+	preset, ok := Presets[request.Preset]
+	if !ok {
+		return out, invalid("导出规格无效")
+	}
+	doc, err := document.Normalize(request.Document)
+	if err != nil {
+		return out, err
+	}
+	duration, err := doc.Duration()
+	if err != nil {
+		return out, err
+	}
+	if request.EndUS > duration {
+		return out, invalid("导出范围超出时间轴")
+	}
+	if e == nil || e.originals == nil || !filepath.IsAbs(e.config.Python) || !filepath.IsAbs(e.config.Script) || !filepath.IsAbs(e.config.ToolDirectory) {
+		return out, engineUnavailable()
+	}
+	if _, err = privatefile.CheckRoot(e.config.Staging); err != nil {
+		return out, engineUnavailable()
+	}
+	maximumDuration := e.config.MaxDurationUS
+	if maximumDuration <= 0 {
+		maximumDuration = 30 * 60 * 1_000_000
+	}
+	if request.EndUS-request.StartUS > maximumDuration {
+		return out, fault.New(413, "export_capacity_exceeded", "导出时长超过当前本地执行容量")
+	}
+	if destination == nil {
+		return out, invalid("导出目标必须为本次私有空文件")
+	}
+	info, err := destination.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() != 0 || info.Mode().Perm()&0077 != 0 {
+		return out, invalid("导出目标必须为本次私有空文件")
+	}
+	ids := doc.AssetIDs()
+	if len(ids) != len(request.Files) {
+		return out, invalid("导出原件闭包不匹配")
+	}
+	for i, id := range ids {
+		if request.Files[i].ID != id {
+			return out, invalid("导出原件闭包不匹配")
+		}
+	}
+	select {
+	case e.slots <- struct{}{}:
+		defer func() { <-e.slots }()
+	default:
+		return out, fault.New(429, "export_busy", "本地导出繁忙，请稍后重试")
+	}
+	root, err := os.MkdirTemp(e.config.Staging, "export-")
+	if err != nil {
+		return out, err
+	}
+	defer func() {
+		if cleanupErr := os.RemoveAll(root); cleanupErr != nil {
+			err = errors.Join(err, fault.New(503, "export_cleanup_unconfirmed", "导出临时目录清理未确认"))
+		}
+	}()
+	staged := map[string]string{}
+	var total int64
+	for i, input := range request.Files {
+		file, record, readErr := e.originals.Content(ctx, owner, input.ID)
+		if readErr != nil {
+			return out, readErr
+		}
+		if record.OwnerID != owner || !record.VideoProjectID.Valid || record.VideoProjectID.String != projectID || record.ProjectID.Valid || record.GalgameProjectID.Valid || record.MotionProjectID.Valid {
+			file.Close()
+			return out, fault.New(404, "not_found", "导出原件不属于当前项目")
+		}
+		if record.ByteSize < 0 || record.ByteSize > MaxInputBytes-total {
+			file.Close()
+			return out, fault.New(413, "export_capacity_exceeded", "导出原件总量超过容量")
+		}
+		total += record.ByteSize
+		name := "input-" + strconv.Itoa(i)
+		extension := filepath.Ext(record.OriginalFilename)
+		if len(extension) <= 16 && !strings.ContainsAny(extension, "/\\") {
+			name += extension
+		}
+		target, openErr := os.OpenFile(filepath.Join(root, name), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if openErr != nil {
+			file.Close()
+			return out, openErr
+		}
+		hash := sha256.New()
+		n, copyErr := io.Copy(io.MultiWriter(target, hash), io.LimitReader(contextReader{ctx, file}, record.ByteSize+1))
+		closeErr := target.Close()
+		file.Close()
+		if copyErr != nil {
+			return out, copyErr
+		}
+		if closeErr != nil {
+			return out, closeErr
+		}
+		if n != record.ByteSize || hex.EncodeToString(hash.Sum(nil)) != input.SHA256 {
+			return out, fault.New(409, "source_changed", "冻结导出原件摘要与当前内容不匹配")
+		}
+		staged[input.ID] = name
+	}
+	raw, err := json.Marshal(map[string]any{"schema_version": 1, "operation": "export", "document": request.Document, "preset": request.Preset, "start_us": request.StartUS, "end_us": request.EndUS, "assets": staged})
+	if err != nil {
+		return out, err
+	}
+	timeout := e.config.Timeout
+	if timeout <= 0 {
+		timeout = 30 * time.Minute
+	}
+	runCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	session, err := process.StartDuplex(runCtx, process.DuplexOptions{Executable: e.config.Python, Args: []string{"-I", "-B", e.config.Script}, Dir: root, Env: []string{"PATH=" + e.config.ToolDirectory + ":/usr/bin:/bin", "LANG=en_US.UTF-8", "FPL_VIDEO_TOOL_DIRECTORY=" + e.config.ToolDirectory}, GracePeriod: 250 * time.Millisecond})
+	if err != nil {
+		return out, engineUnavailable()
+	}
+	defer func() {
+		if cleanupErr := session.Close(); cleanupErr != nil {
+			err = errors.Join(err, cleanupErr)
+		}
+	}()
+	if _, err = session.Stdin().Write(raw); err != nil {
+		if runCtx.Err() != nil {
+			return out, runCtx.Err()
+		}
+		return out, err
+	}
+	if err = session.Stdin().Close(); err != nil {
+		return out, err
+	}
+	response, readErr := io.ReadAll(io.LimitReader(session.Stdout(), (2<<20)+1))
+	if readErr != nil {
+		if runCtx.Err() != nil {
+			return out, runCtx.Err()
+		}
+		return out, readErr
+	}
+	if len(response) > 2<<20 {
+		return out, fault.New(503, "video_export_protocol_invalid", "导出结果回执超过限制")
+	}
+	_, err = session.Wait()
+	if err != nil {
+		if ctx.Err() != nil {
+			return out, ctx.Err()
+		}
+		return out, fault.New(503, "video_export_failed", "本地导出未完成")
+	}
+	var reply struct {
+		Schema int `json:"schema_version"`
+		Output
+		Error *struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	decoder := json.NewDecoder(bytes.NewReader(response))
+	decoder.DisallowUnknownFields()
+	if decoder.Decode(&reply) != nil || reply.Schema != 1 {
+		return out, engineUnavailable()
+	}
+	var extra any
+	if decoder.Decode(&extra) != io.EOF {
+		return out, engineUnavailable()
+	}
+	if reply.Error != nil {
+		if reply.Error.Code == "export_rejected" {
+			return out, invalid("成片输入或原件不能完成合成")
+		}
+		return out, fault.New(503, "video_export_failed", "本地导出未完成")
+	}
+	maximum := e.config.MaxOutputBytes
+	if maximum <= 0 {
+		maximum = 2 << 30
+	}
+	if reply.ByteSize <= 0 || reply.ByteSize > maximum || !digestPattern.MatchString(reply.SHA256) {
+		return out, fault.New(413, "export_capacity_exceeded", "成片大小或回执无效")
+	}
+	if err = verifyProbe(reply.Probe, preset, request.EndUS-request.StartUS); err != nil {
+		return out, err
+	}
+	outputDirectory, err := privatefile.OpenDirectory(e.config.Staging, filepath.Base(root), false)
+	if err != nil {
+		return out, err
+	}
+	defer outputDirectory.Close()
+	output, err := outputDirectory.Open("output.mp4", maximum)
+	if err != nil {
+		return out, err
+	}
+	defer output.Close()
+	actual, err := output.Stat()
+	if err != nil || actual.Size() != reply.ByteSize {
+		return out, fault.New(409, "export_output_changed", "成片与回执长度不一致")
+	}
+	hash := sha256.New()
+	if _, err = io.Copy(hash, contextReader{ctx, output}); err != nil {
+		return out, err
+	}
+	if hex.EncodeToString(hash.Sum(nil)) != reply.SHA256 {
+		return out, fault.New(409, "export_output_changed", "成片摘要不一致")
+	}
+	if _, err = output.Seek(0, io.SeekStart); err != nil {
+		return out, err
+	}
+	if latest, checkErr := destination.Stat(); checkErr != nil || latest.Size() != 0 {
+		return out, invalid("导出目标在渲染期间已变化")
+	}
+	if _, err = destination.Seek(0, io.SeekStart); err != nil {
+		return out, err
+	}
+	writtenHash := sha256.New()
+	written, copyErr := io.Copy(io.MultiWriter(destination, writtenHash), contextReader{ctx, output})
+	if copyErr != nil {
+		return out, copyErr
+	}
+	if written != reply.ByteSize || hex.EncodeToString(writtenHash.Sum(nil)) != reply.SHA256 {
+		return out, fault.New(409, "export_output_changed", "写入成片与已确认摘要不一致")
+	}
+	if err = destination.Sync(); err != nil {
+		return out, err
+	}
+	return reply.Output, nil
+}

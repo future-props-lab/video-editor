@@ -1,0 +1,2465 @@
+{
+  "sources": {
+    "contracts/video_editor/video_exports.py": "51bed59dae79d4ee7812e4240225538e51f828cf8ff1724c31d0752ff4bb8e35",
+    "apps/video_editor/schemas/base.py": "ba5e78ee6a781cf1f9b0160eedeeb98885f469b3d8bc506b5be9eac34b16d260",
+    "apps/video_editor/render_preflight.py": "cc1884eb3cc511413957563058ed54b358ae9cda06cd9fe57b4abb0cef9a95cb"
+  },
+  "preflight": [
+    {
+      "name": "color 720p30 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": true,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 100000,
+        "frameCount": 3,
+        "fingerprint": "6936c086c35905745ec2876d8a36ed7d74ce77c4842c7c58923657d2d1f654d7",
+        "blockers": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "color 720p30 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 9999999,
+        "frameCount": 300,
+        "fingerprint": "c586f0ecf18012fa21a789deadd9e753542b8d0b83a15140bb487a0ae6e0e2a5",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "color 1080p60 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": true,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 100000,
+        "frameCount": 6,
+        "fingerprint": "3057f425e6e3a3c9bb4804de75a5935ba007d69e6bff8c4ff43e85281ec99764",
+        "blockers": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "color 1080p60 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 9999999,
+        "frameCount": 600,
+        "fingerprint": "9646b13e0dbaf15e71215c152565ec0d3c9edbed7962c83fa246ebd2dfde9c80",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "gap 720p30 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": true,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 1000000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": true,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 1000000,
+        "frameCount": 30,
+        "fingerprint": "42bdfb5e797331a0eb6b5c4de5dd6c211b2e35f8495c22fd1d6a2404fd359194",
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "visual_gap",
+            "message": "该区间没有视觉 Clip，将显示项目底色",
+            "startUs": 0,
+            "endUs": 1000000
+          }
+        ]
+      }
+    },
+    {
+      "name": "gap 720p30 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": true,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 1000000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 9999999,
+        "frameCount": 300,
+        "fingerprint": "efcef9c5cfa9b5578b255272c4c3b1e24fc093d94b76719f03b419fd236709ba",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": [
+          {
+            "code": "visual_gap",
+            "message": "该区间没有视觉 Clip，将显示项目底色",
+            "startUs": 0,
+            "endUs": 1000000
+          }
+        ]
+      }
+    },
+    {
+      "name": "gap 1080p60 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": true,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 1000000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": true,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 1000000,
+        "frameCount": 60,
+        "fingerprint": "57ad9a13dd118541f3f908d41711c258fbfcd18cef5995e4469af89fc06bd46d",
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "visual_gap",
+            "message": "该区间没有视觉 Clip，将显示项目底色",
+            "startUs": 0,
+            "endUs": 1000000
+          }
+        ]
+      }
+    },
+    {
+      "name": "gap 1080p60 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": true,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 1000000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 9999999,
+        "frameCount": 600,
+        "fingerprint": "b94fe9f0e4ba475b83f4f7b98400ff2ef39487ba78023fc1f2a9f998e6d368f7",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": [
+          {
+            "code": "visual_gap",
+            "message": "该区间没有视觉 Clip，将显示项目底色",
+            "startUs": 0,
+            "endUs": 1000000
+          }
+        ]
+      }
+    },
+    {
+      "name": "round-tie 720p30 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 150000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": true,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 150000,
+        "frameCount": 4,
+        "fingerprint": "8fbeffba35218c6f48959a93e430231264e16581514face502245f508e098122",
+        "blockers": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "round-tie 720p30 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 150000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 9999999,
+        "frameCount": 300,
+        "fingerprint": "6505bb9b7dd8d2dc2d31d2bc9b03e6272af4fb3fb88e18f5fc0ef4a8314f7390",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "round-tie 1080p60 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 150000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": true,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 150000,
+        "frameCount": 9,
+        "fingerprint": "c0947408d41b2f40f79c05524ea743aa28626c162ce58c73be9446651b540880",
+        "blockers": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "round-tie 1080p60 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "color",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 150000,
+                  "color": "#123456"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": []
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 9999999,
+        "frameCount": 600,
+        "fingerprint": "a20befc92d47da1ec2c23fdbe20cdb0447bf85e9a0829086e87fff66c782c70a",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "ready-asset 720p30 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "image",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456",
+                  "assetId": "image"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": [
+          {
+            "id": "image",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revision": 2,
+            "processing": "ready"
+          }
+        ]
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": true,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 100000,
+        "frameCount": 3,
+        "fingerprint": "bcc5d503ca9cdf5fde28bbadda74b75efd5b96dd805b2006662caa0ef93d7ff8",
+        "blockers": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "ready-asset 720p30 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "image",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456",
+                  "assetId": "image"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": [
+          {
+            "id": "image",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revision": 2,
+            "processing": "ready"
+          }
+        ]
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 9999999,
+        "frameCount": 300,
+        "fingerprint": "57904ffab6856ae0d7030cc09d13b975e7065d780b81d123dbd19162308c22d1",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "ready-asset 1080p60 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "image",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456",
+                  "assetId": "image"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": [
+          {
+            "id": "image",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revision": 2,
+            "processing": "ready"
+          }
+        ]
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": true,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 100000,
+        "frameCount": 6,
+        "fingerprint": "b1cd972062ac3246ed2a9a941c3e8ff9373d62dc3d4011c1b0f69019c8ec439e",
+        "blockers": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "ready-asset 1080p60 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "image",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456",
+                  "assetId": "image"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": [
+          {
+            "id": "image",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revision": 2,
+            "processing": "ready"
+          }
+        ]
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 9999999,
+        "frameCount": 600,
+        "fingerprint": "ce97902ee3746f8aa3296c3e720bf27364296604cd0b6f1e0a325babf2a5d80b",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "unready-asset 720p30 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "image",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456",
+                  "assetId": "image"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": [
+          {
+            "id": "image",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revision": 2,
+            "processing": "pending"
+          }
+        ]
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 100000,
+        "frameCount": 3,
+        "fingerprint": "bcc5d503ca9cdf5fde28bbadda74b75efd5b96dd805b2006662caa0ef93d7ff8",
+        "blockers": [
+          {
+            "code": "asset_not_ready",
+            "message": "素材 image 尚未处理完成",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "unready-asset 720p30 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "image",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456",
+                  "assetId": "image"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": [
+          {
+            "id": "image",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revision": 2,
+            "processing": "pending"
+          }
+        ]
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "720p30",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "720p30",
+        "durationUs": 9999999,
+        "frameCount": 300,
+        "fingerprint": "57904ffab6856ae0d7030cc09d13b975e7065d780b81d123dbd19162308c22d1",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          },
+          {
+            "code": "asset_not_ready",
+            "message": "素材 image 尚未处理完成",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "unready-asset 1080p60 all",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "image",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456",
+                  "assetId": "image"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": [
+          {
+            "id": "image",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revision": 2,
+            "processing": "pending"
+          }
+        ]
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 100000,
+        "frameCount": 6,
+        "fingerprint": "b1cd972062ac3246ed2a9a941c3e8ff9373d62dc3d4011c1b0f69019c8ec439e",
+        "blockers": [
+          {
+            "code": "asset_not_ready",
+            "message": "素材 image 尚未处理完成",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "unready-asset 1080p60 invalid-range",
+      "snapshot": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": [
+                {
+                  "id": "clip",
+                  "kind": "image",
+                  "trackId": "visual-1",
+                  "name": "Color",
+                  "timelineStartUs": 0,
+                  "durationUs": 100000,
+                  "color": "#123456",
+                  "assetId": "image"
+                }
+              ]
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "revision": 3,
+        "assets": [
+          {
+            "id": "image",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revision": 2,
+            "processing": "pending"
+          }
+        ]
+      },
+      "input": {
+        "expectedRevision": 3,
+        "preset": "1080p60",
+        "startUs": 0,
+        "endUs": 9999999
+      },
+      "expected": {
+        "ready": false,
+        "revision": 3,
+        "preset": "1080p60",
+        "durationUs": 9999999,
+        "frameCount": 600,
+        "fingerprint": "ce97902ee3746f8aa3296c3e720bf27364296604cd0b6f1e0a325babf2a5d80b",
+        "blockers": [
+          {
+            "code": "invalid_range",
+            "message": "导出范围超出时间轴",
+            "startUs": null,
+            "endUs": null
+          },
+          {
+            "code": "asset_not_ready",
+            "message": "素材 image 尚未处理完成",
+            "startUs": null,
+            "endUs": null
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ],
+  "requests": [
+    {
+      "name": "valid",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mp4",
+        "files": []
+      },
+      "valid": true,
+      "expected": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mp4",
+        "transparent": false,
+        "video_bake": false,
+        "preview": false,
+        "files": []
+      }
+    },
+    {
+      "name": "transparent",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mov",
+        "files": [],
+        "transparent": true
+      },
+      "valid": true,
+      "expected": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mov",
+        "transparent": true,
+        "video_bake": false,
+        "preview": false,
+        "files": []
+      }
+    },
+    {
+      "name": "mixed-variant",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mov",
+        "files": [],
+        "transparent": true,
+        "video_bake": true
+      },
+      "valid": false
+    },
+    {
+      "name": "preview-transparent",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mov",
+        "files": [],
+        "transparent": true,
+        "preview": true
+      },
+      "valid": false
+    },
+    {
+      "name": "traversal",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "../movie.mp4",
+        "files": []
+      },
+      "valid": false
+    },
+    {
+      "name": "backslash",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "dir\\movie.mp4",
+        "files": []
+      },
+      "valid": false
+    },
+    {
+      "name": "bad-digest",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mp4",
+        "files": [
+          {
+            "id": "a",
+            "sha256": "bad"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "duplicate",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mp4",
+        "files": [
+          {
+            "id": "a",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "a",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "unsorted",
+      "input": {
+        "document": {
+          "schemaVersion": "1.0",
+          "settings": {
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "backgroundColor": "#000000",
+            "videoFitPolicyVersion": 1
+          },
+          "assetOrganization": {
+            "folders": [],
+            "rootAssetIds": []
+          },
+          "transitions": [],
+          "tracks": [
+            {
+              "id": "visual-1",
+              "kind": "visual",
+              "name": "画面 1",
+              "order": 0,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "mixed-1",
+              "kind": "mixed",
+              "name": "混合 1",
+              "order": 1,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            },
+            {
+              "id": "audio-1",
+              "kind": "audio",
+              "name": "音频 1",
+              "order": 2,
+              "locked": false,
+              "hidden": false,
+              "muted": false,
+              "clips": []
+            }
+          ]
+        },
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mp4",
+        "files": [
+          {
+            "id": "b",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "a",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "null-document",
+      "input": {
+        "document": null,
+        "preset": "720p30",
+        "start_us": 0,
+        "end_us": 1,
+        "filename": "成片.mp4",
+        "files": []
+      },
+      "valid": false
+    }
+  ]
+}

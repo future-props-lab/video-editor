@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "modifications": [
+    "namespace imports",
+    "trusted local tool/protocol wrapper",
+    "Kit-owned process group; direct-child early release"
+  ],
+  "files": [
+    {
+      "source": "backend/studio/apps/media_rendering/local/render_engine.py",
+      "target": "fpl_video_compositor/exporting/render_engine.py",
+      "source_sha256": "b1bf62f1760672f232a2f4b71298e5610c6d34149661c1abc7d08e3e0395537f",
+      "target_sha256": "d50c17c5e7bd0f9bad6a3bfad5bd650020d56b24ffc9dc3b763c477e0a057a0f"
+    },
+    {
+      "source": "backend/studio/apps/media_rendering/local/presets.py",
+      "target": "fpl_video_compositor/exporting/presets.py",
+      "source_sha256": "72a860bd33c674f04ffe74b1dc6d28fdb3dd6be72e3a07f6c427594d4580f2ee",
+      "target_sha256": "72a860bd33c674f04ffe74b1dc6d28fdb3dd6be72e3a07f6c427594d4580f2ee"
+    },
+    {
+      "source": "backend/studio/apps/media_rendering/local/render_errors.py",
+      "target": "fpl_video_compositor/exporting/render_errors.py",
+      "source_sha256": "e6d49e656f1495e83ee9a572a1d5374981b0abe5739d6b4e37af0755d96199d3",
+      "target_sha256": "e6d49e656f1495e83ee9a572a1d5374981b0abe5739d6b4e37af0755d96199d3"
+    }
+  ]
+}
