@@ -1,0 +1,12 @@
+{
+  "source": {
+    "python/fpl_video/rendering/local/video_derivatives.py": "0c3a0218541a4a0bb96c94728e3394bc8957ea59b09b2b5d866347f168441389",
+    "python/fpl_video/runtime/files/digests.py": "806122563cb6a07f74891dd1b23ded793c268d32a669128fd7da5cc62a053253"
+  },
+  "target": {
+    "engines/video/fpl_video_compositor/media/derivatives.py": "c1227420fa70c5daa77979c35ada3b90d23c9639b7a581039408f0ae1c54dad2",
+    "engines/video/fpl_video_compositor/media/digests.py": "806122563cb6a07f74891dd1b23ded793c268d32a669128fd7da5cc62a053253"
+  },
+  "transform": "rewrite subprocess adapter and digest namespace only; original derivative algorithm preserved",
+  "generator_sha256": "a34a8b8c1e026f40593a93030a3373a74792c26b3235cc726806a5aeb4af576f"
+}

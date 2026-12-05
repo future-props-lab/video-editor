@@ -24,3 +24,17 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 `storage.NewProjectAssetSources(ctx, filesDB)` 先 assets.Check，再只读本应用显式注入的账本；`httpapi.ProjectAssets{Sources: sources}.Install(mux)` 安装原 import-sources GET。当前账号、读取范围和 late actor.Refresh 均保留。非空目录、账号隔离、已有/空字符串 Video 归属排除、先 LIMIT 后过滤，以及查询不造 intake/task 的实际 SQLite 回归已通过。
 
 上传/复制发布、原素材处理/派生读取、PATCH/DELETE 和重试尚未由本批迁移，不宣称完整摄取已交付。
+
+## 隔离媒体引擎组件
+
+`NewMediaEngine(MediaConfig)` / `Process(ctx, descriptor, sourceFD, variantFDs)` 只处理一个已经由调用方取得授权的原件 FD。Go 不接收 UI 路径、不写业务表、不标 ready。配置需显式指定 Python、`FPL_VIDEO_MEDIA_ENGINE_SCRIPT` 对应的 media_engine.py、已初始化私有 staging 和本地工具目录；未配置的真实摄取必须在准入前 503。
+
+输入默认 200 MiB，输出默认每项 512 MiB、上限 2 GiB，整体处理默认 5 分钟；原始/派生图片另有 64M 像素容量。Go 记录 inode、size、mode、mtime、ctime，前后流式核对完整 SHA；读取保留 caller FD offset。Header/MIME 验证后再从实际 FD 容器签名得到受限 demuxer，错误名称/容器不能成为任意 `-f`。本机 ffprobe 9.0.2 对标准 1kHz PCM WAV 误判 mpegts 的失败样本与命令保存在工作区忽略验收目录；确认 WAV 头和完整 RIFF 长度后指定 wav，未删减时长或非静音断言。
+
+原 `video_derivatives.py` 的 184 行算法和流式 digest 闭包以来源 SHA 提取，仅替换模块与受控工具适配；继续原代理格式、960×540 视频画幅、480 宽缩略图、48k AAC 和波形语义。Go 的有限 stdout ffprobe 端口负责实际 probe，Python 只调用本地 ffmpeg，stdout/stderr 不进无界捕获，单命令有界并继承 Kit owned 进程组，输出设 RLIMIT_FSIZE。没有加载旧 Python HTTP、数据库或模型凭据。
+
+返回真实 probe、输入 fingerprint 和每个输出的 filename/MIME/完整 SHA/字节；格式、编码和 FD 版本全部核对后才交 caller FD。正常处理删除私有 workspace；普通取消可保已观察 partial。若进程回收不明，不读取会变化的输出；唯一结果保留失败或截断时也保整个 workspace。`MediaUnconfirmed` 优先于 context.Canceled，调用方必须保持未知任务及输入保护，不能把它写成 failed/cancelled/ready。私有 RetainedArtifact 只为相对证据编号，不是 UI 路径或重新执行权。
+
+四类真实 Source 对照均逐字节一致：图片缩略图、音频 AAC/波形、视频代理/缩略图和 OTF 字体。音频保留原 1 秒 probe，48k 解码样本数与 RMS 非静音检查；图片实际解码中心像素核对。另有错 MIME/错容器、恢复 mtime 的 ctime 检测、caller offset、只读目标保唯一文件、晚取消 partial 与不明错误优先级回归。
+
+这仍是独立处理组件；native intake、Assets 批量回执、媒体任务/派生文件持久发布与公开 HTTP 写入尚未接通，不据此宣称完整导入可用。
