@@ -13,6 +13,7 @@ import (
 	"github.com/future-props-lab/video-editor/internal/exporting"
 	"github.com/future-props-lab/video-editor/internal/httpapi"
 	"github.com/future-props-lab/video-editor/internal/project"
+	"github.com/future-props-lab/video-editor/internal/projectassets"
 	"github.com/future-props-lab/video-editor/internal/schema"
 	"github.com/future-props-lab/video-editor/internal/storage"
 	timelinecase "github.com/future-props-lab/video-editor/internal/usecase/timeline"
@@ -87,6 +88,36 @@ func definition() apphost.Definition {
 			cleanup()
 			return nil, nil, err
 		}
+		mediaRuntime, err := projectassets.PrepareMediaRuntime(ctx, filepath.Join(runtime.Root, "rendering"))
+		if err != nil {
+			journal.Close()
+			cleanup()
+			return nil, nil, err
+		}
+		assetIntakes := storage.NewProjectAssetIntakes(store)
+		assetPublication, err := storage.NewProjectAssetPublication(ctx, filesDB)
+		if err != nil {
+			mediaRuntime.Close()
+			journal.Close()
+			cleanup()
+			return nil, nil, err
+		}
+		mediaEngine := projectassets.NewMediaEngine(projectassets.MediaConfig{Python: os.Getenv("FPL_VIDEO_ENGINE_PYTHON"), Script: os.Getenv("FPL_VIDEO_MEDIA_ENGINE_SCRIPT"), ToolDirectory: os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY"), Staging: mediaRuntime.Engine})
+		media, err := projectassets.NewMediaManager(projectassets.MediaManagerConfig{Renderer: mediaEngine, Originals: files, Delivery: storage.ProjectMediaDelivery{Store: assetIntakes, Files: mediaRuntime.Artifacts}, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal, TemporaryRoot: mediaRuntime.Temporary})
+		if err != nil {
+			mediaRuntime.Close()
+			journal.Close()
+			cleanup()
+			return nil, nil, err
+		}
+		assetController := projectassets.NewIntakeController(projectassets.IntakeControllerConfig{Repository: storage.ProjectIntakeControllerStore{Store: assetIntakes, Publication: assetPublication, Originals: files}, Publication: assetPublication, Originals: files, Stager: projectassets.CoreOriginalPreparer{Store: files}, Journal: mediaRuntime.Journal, Media: media})
+		if err = assetController.Recover(ctx); err != nil && !projectassets.MediaUnconfirmed(err) {
+			media.Close()
+			mediaRuntime.Close()
+			journal.Close()
+			cleanup()
+			return nil, nil, err
+		}
 		workers, cancel := context.WithCancel(context.Background())
 		var group sync.WaitGroup
 		group.Go(func() { refs.Run(workers) })
@@ -94,17 +125,22 @@ func definition() apphost.Definition {
 		closeApp := func() error {
 			drain, stopDrain := context.WithTimeout(context.Background(), 45*time.Second)
 			defer stopDrain()
-			if err := exports.PauseAndDrain(drain); err != nil {
+			exportErr := exports.PauseAndDrain(drain)
+			assetErr := assetController.PauseAndDrain(drain)
+			if err := errors.Join(exportErr, assetErr); err != nil {
 				return err // Live workers still own their stores and evidence.
 			}
 			cancel()
 			group.Wait()
-			return errors.Join(journal.Close(), cleanup())
+			return errors.Join(media.Close(), mediaRuntime.Close(), journal.Close(), cleanup())
 		}
 		checks := storage.StopChecks{Business: db, Files: filesDB, Rendering: renderDB, References: refs}
 		runtime.Editors.Configure(httpapi.EditorFlush, func(ctx context.Context) ([]protocol.LifecycleBlocker, error) {
 			defer exports.Resume() // The editor barrier controls explicit resume.
-			if err := exports.PauseAndDrain(ctx); err != nil {
+			defer assetController.Resume()
+			exportErr := exports.PauseAndDrain(ctx)
+			assetErr := assetController.PauseAndDrain(ctx)
+			if err := errors.Join(exportErr, assetErr); err != nil {
 				return nil, err
 			}
 			return checks.Blockers(ctx)
@@ -116,7 +152,7 @@ func definition() apphost.Definition {
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
 		(httpapi.VideoExports{Records: store, Submitter: exports, Canceller: exports}).Install(mux)
 		(httpapi.ProjectTaskReads{Records: store}).Install(mux)
-		(httpapi.ProjectAssets{Sources: assetSources}).Install(mux)
+		(httpapi.ProjectAssets{Sources: assetSources, Submitter: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)

@@ -1,6 +1,6 @@
 # 提供方 main 装配接口
 
-本文件供负责 `cmd/fpl-video/main.go` 的主代理合入，子任务不直接改 main。业务 SQL/operational ledger 已由现有 schema.Registry 显式初始化；以下仅准备已初始化 rendering 根中的新 Go-owned 运行 namespace，不启动引擎。
+主代理现已将 `cmd/fpl-video/main.go` 独占交本子任务，以下接线已实际合入；本文保留组件/清理合同供复核。业务 SQL/operational ledger 已由现有 schema.Registry 显式初始化；以下仅准备已初始化 rendering 根中的新 Go-owned 运行 namespace，不启动引擎。
 
 在已有 `store`、`files`、`filesDB` 与导出控制器后装配：
 
