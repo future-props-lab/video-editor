@@ -68,3 +68,11 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 每个本次新增的媒体任务仅返回一个不可序列化 live handle。Issue 再核完整 frozen/nonce/来源 Task/dispatch/project/queued 元数据，原子变 running/processing；八个并发领取只有一个成功。用户已修改的 default_effects 与修订不会被旧快照覆盖。
 
 登记 raw proof 必须先由后续 manager 放到私有 journal，SQL 只保存 SHA。RestoreRegistration 只交付确认出版的原件，不返回执行 handle：明确未发出的保留原件并记已知未开始取消，提示显式重试；issued/unknown 保持原事实，不从磁盘重领或自动跑引擎。伪 nonce、被修改的 proof 和外部 scope 被拒绝，重复恢复幂等。此批仍未接后台 manager、衍生文件持久发布或 HTTP 上传/复制成功。
+
+## 持久派生结果与来源任务结算
+
+`MediaArtifacts` 只打开已显式初始化的相对私有目录，使用 Kit 持有目录 FD 准备文件与独占发布；不会将 engine 临时目录当下载来源。每个文件流式核对实际容量、完整 SHA 与 FD 版本，清单绑定完整 MediaPlan/Result，重开与读取时再核清单和实际字节。未知复制/发布保留准备目录，不按超时清理未知结果。
+
+`OwnedProjectMedia.Receipt` 产生私有 journal 观察；`ObserveMedia` 只记录 SHA 与结果事实，确认结果不能被较晚的旧失败/取消覆盖。`SettleMedia` 在 SQL 外核对完整派生文件，然后在原来源事务更新 metadata、Task、dispatch 和 private phase；default_effects 保留。取消/失败不会写 ready 或发布 partial URL，partial 原件仍由私有 manifest 保留。未知执行不可结算成终态，未知 COMMIT 优先于取消，并保留已观察结果供幂等交付，不重跑引擎。
+
+真实 PNG 经引擎、私有发布、关闭重开、完整下载 SHA 的回归通过；SQL IGNORE 全回滚、真实 deferred COMMIT 不明后的同结果交付、取消 partial 保留、账号/计划/字节篡改拒绝均已验证。四类原引擎对照与本批相关 Go 包完整 race 通过。后台 manager/显式重试、公开上传复制和派生下载装配仍未完成，不据组件测试宣称完整导入上线。
