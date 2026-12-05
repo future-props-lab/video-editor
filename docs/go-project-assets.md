@@ -38,3 +38,9 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 四类真实 Source 对照均逐字节一致：图片缩略图、音频 AAC/波形、视频代理/缩略图和 OTF 字体。音频保留原 1 秒 probe，48k 解码样本数与 RMS 非静音检查；图片实际解码中心像素核对。另有错 MIME/错容器、恢复 mtime 的 ctime 检测、caller offset、只读目标保唯一文件、晚取消 partial 与不明错误优先级回归。
 
 这仍是独立处理组件；native intake、Assets 批量回执、媒体任务/派生文件持久发布与公开 HTTP 写入尚未接通，不据此宣称完整导入可用。
+
+## 两层摘要的共同规则
+
+`contracts.OriginalDescription` 保留原 ModelOutputDescription 的 filename、mime_type、byte_size、content_sha256 四字段。ContentSHA256 是完整文件字节摘要；Fingerprint 是四字段经原 Python ASCII、排序、紧凑 JSON 后的摘要，两者不能混用。
+
+原上传摄取与成片 Assets 写入的 asset_video_file_write_receipts 使用描述 Fingerprint；copy 使用排序后的 VideoCopyQuery 摘要；媒体处理结果中的 fingerprint 则是内容 SHA。34 组实际 Source dataclass 对照覆盖非 ASCII/emoji/引号、反斜线拒绝、严格整数字节、2^53+1 与更大 int64 文件值、错 SHA/缺字段/多余字段。

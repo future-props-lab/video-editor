@@ -1,0 +1,336 @@
+{
+  "source": "python/fpl_video/runtime/files/signed_payloads.py",
+  "source_sha256": "fdd14f197f4a4d4d9fb3bdf1f3aff603467f26d3b993598e2a08a62accdb55b6",
+  "generator_sha256": "819e50c3ca4a37b552ce511e27e85e37cb9d1d101a4628d47ffe2314f996d472",
+  "cases": [
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":24,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"movie.mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "0ca50f967b59ab5a72840960604fd42ecd48135b5dcf39f8545a9d02cdb1b42a"
+    },
+    {
+      "input": {
+        "filename": "中文🎬.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":24,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"\\u4e2d\\u6587\\ud83c\\udfac.mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "cd89ab2c1e4df1633095565667620d665491efd017a224b5d4ad342aa136dc4d"
+    },
+    {
+      "input": {
+        "filename": "quote\".mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":24,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"quote\\\".mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "9dd6e00b431f0ab8a952d1ec4f7dc866f9b92ce7e0db1bdfa154e8bd4a49c231"
+    },
+    {
+      "input": {
+        "filename": "quote\\.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "line\n.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "../movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": ".",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "..",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":24,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"..\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "4b2a09dbe47f42adb53bd96eb3964c93fd592873294141e51d019d0b769e577c"
+    },
+    {
+      "input": {
+        "filename": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":24,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "ce454a7c799c25a81e3e9b5fc685ab6f3efa95788aa83bae22325bcd3bbb9ae4"
+    },
+    {
+      "input": {
+        "filename": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "x y.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":24,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"x\\u2028y.mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "1c09d5ea6aa303b8a8d0bc25a0995be2f09dbf0702f98c17a7015532e9b26452"
+    },
+    {
+      "input": {
+        "filename": "",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "Video/MP4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4; charset=utf-8",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "application/octet-stream",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":24,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"movie.mp4\",\"mime_type\":\"application/octet-stream\"}",
+      "fingerprint": "6828352a084e7f069d18facf9072bb673b8884d16fe48eb65e798f67e79aaf03"
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/x-custom+type",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":24,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"movie.mp4\",\"mime_type\":\"video/x-custom+type\"}",
+      "fingerprint": "0ab05f79eaa963f65137bde0dfb991e4d69f45b7b5b2a1110fb35809f684f17a"
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 0,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": -1,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": true,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 1.0,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": "24",
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 209715200,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":209715200,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"movie.mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "f546919843c40ac1fe7bd4bc3162d3acfe2eacd57e7ad59f55064deadf7c1931"
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 5368709120,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":5368709120,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"movie.mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "ee6036acf3cb9a7a9aa5837cb956c6a1ea1421318ea113cd7ccb89e91bc62ea0"
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 1099511627776,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":1099511627776,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"movie.mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "69a80a9a37e6dad877e88bee84c6ced281240a468003f474000092d2a3b76e7c"
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 9007199254740993,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":9007199254740993,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"movie.mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "0ebaf7b91f041b8e261b998bda324cad86ae5eaffc1b794728a3db38b8381a33"
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 9223372036854775807,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": true,
+      "encoded": "{\"byte_size\":9223372036854775807,\"content_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"filename\":\"movie.mp4\",\"mime_type\":\"video/mp4\"}",
+      "fingerprint": "485a161050b042aee3bd86e08ddfc04c10d8da3be3eb294eb1108c5a8a5598f3"
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ignored": 1
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "mime_type": "video/mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "byte_size": 24,
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "accepted": false
+    },
+    {
+      "input": {
+        "filename": "movie.mp4",
+        "mime_type": "video/mp4",
+        "byte_size": 24
+      },
+      "accepted": false
+    }
+  ]
+}
