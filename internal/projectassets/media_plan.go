@@ -46,6 +46,9 @@ func ReadVerifiedOriginal(ctx context.Context, reader OriginalReader, owner, pro
 	if err != nil {
 		return nil, err
 	}
+	if file == nil {
+		return nil, mediaUnavailable()
+	}
 	defer func() {
 		if problem != nil {
 			file.Close()

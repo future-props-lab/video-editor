@@ -80,3 +80,13 @@ Go 新领取需用显式 operational migration 区分本次原生意图与旧 as
 首次把私有完成观察公开为 metadata ready 必须在完整派生文件核对前后复核当前账号授权。会话撤销时保持 private observed，不通过重启自动发布；显式重新授权可交付同一结果而不渲染。若同一来源事务已经确认 completed，后续精确回执只确认原结果，不再需要旧浏览器权限。失败/取消只结算原任务并保留私有 partial。此区别保留旧 MediaDelivery 的已确认事实交付，也防止 private observed 被误当首次公开权限。
 
 私有 ProjectAssetJournal 使用持有目录 FD 和完整文件 SHA 作 CAS；晚到回调不能覆盖较新观察，也不能收养已有未知记录。重复枚举可看到新增记录，未知叶子或软链接失败保留；清理需精确 SHA，不能删新观察。raw nonce 不写公共 Task 或配置，后续 manager 才消费此组件。
+
+## 本次媒体后台管理器
+
+`MediaManager` 只接本次 Register 返回的 live handle，显式本地引擎与持久文件端口 Ready 后才接受；初始化、读取配置不会启动引擎。任务使用服务端 owned context，页面请求或插件断开不传递取消；只有显式 Cancel/PauseAndDrain 回收本次任务。并发上限 1–4、排队上限 128，完整 nonce/Task/dispatch 绑定由 Issue/Check 再核对。
+
+每次真实结果先保管完整文件并写 private CAS journal，再观察及结算。首次公开结果仍须当前授权；会话撤销后 private observed 保留，显式 ResumeDelivery 只发布同一结果，不重新渲染。已确认结果、取消 partial、Source 事务不明与进程回收不明分别处理；未知任务保持原 Task running/private unknown，并阻止正常停服，不能按取消底层 cause 猜成 cancelled。
+
+Recover 仅读 journal 并交付确认事实，从不重建 Issue 或调用 renderer；明确未发出的本次失败/取消有单独短事务，先核完整 Task/dispatch/nonce 绑定，避免 queued cancel 与 Issue 之间的窗口被误记 unknown。恢复期间拒绝新开始，旧/导入任务没有 handle。真实 PNG 管理器处理与重启计数仍为一次；实际处理后撤销→重启 hold→显式重新授权无重渲染、早撤销零引擎、受控 cancel、未知取消原因优先、停服阻断和绑定变更负例均有回归。受控取消门控是管理器层测试，不冒充真实 ffmpeg 中途取消；实际进程组/partial 由媒体引擎组件原有回归覆盖。
+
+目前尚无公开上传/复制 controller 或 main 装配；已完成的只是可组合、真实执行过的后台组件。未知或被撤销的过程可能留下私有临时副本，未按年龄自动清理；已确认文件依然有独立完整 manifest，不依赖这些临时副本。
