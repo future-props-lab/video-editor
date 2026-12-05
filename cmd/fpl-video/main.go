@@ -110,7 +110,7 @@ func definition() apphost.Definition {
 			cleanup()
 			return nil, nil, err
 		}
-		assetController := projectassets.NewIntakeController(projectassets.IntakeControllerConfig{Repository: storage.ProjectIntakeControllerStore{Store: assetIntakes, Publication: assetPublication, Originals: files}, Publication: assetPublication, Originals: files, Stager: projectassets.CoreOriginalPreparer{Store: files}, Journal: mediaRuntime.Journal, Media: media})
+		assetController := projectassets.NewIntakeController(projectassets.IntakeControllerConfig{Retries: assetIntakes, Repository: storage.ProjectIntakeControllerStore{Store: assetIntakes, Publication: assetPublication, Originals: files}, Publication: assetPublication, Originals: files, Stager: projectassets.CoreOriginalPreparer{Store: files}, Journal: mediaRuntime.Journal, Media: media})
 		if err = assetController.Recover(ctx); err != nil && !projectassets.MediaUnconfirmed(err) {
 			media.Close()
 			mediaRuntime.Close()
@@ -152,7 +152,7 @@ func definition() apphost.Definition {
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
 		(httpapi.VideoExports{Records: store, Submitter: exports, Canceller: exports}).Install(mux)
 		(httpapi.ProjectTaskReads{Records: store}).Install(mux)
-		(httpapi.ProjectAssets{Sources: assetSources, Submitter: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
+		(httpapi.ProjectAssets{Sources: assetSources, Submitter: assetController, Retry: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)

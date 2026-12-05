@@ -80,6 +80,16 @@ func (c *IntakeController) Recover(ctx context.Context) error {
 		return err
 	}
 	for _, record := range records {
+		if strings.HasPrefix(record.Key, "retry-") {
+			if c.config.Retries == nil {
+				return mediaUnavailable()
+			}
+			if err = c.config.Retries.RecoverMediaRetry(ctx, record.Raw); err != nil {
+				return err
+			}
+		}
+	}
+	for _, record := range records {
 		if strings.HasPrefix(record.Key, "registration-") {
 			if err = c.config.Repository.RestoreIntakeRegistration(ctx, record.Raw); err != nil {
 				return err

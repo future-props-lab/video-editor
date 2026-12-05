@@ -14,6 +14,7 @@ import (
 
 type IntakeControllerConfig struct {
 	Repository  IntakeRepository
+	Retries     MediaRetryRepository
 	Publication OriginalPublication
 	Originals   OriginalReader
 	Stager      OriginalPreparer

@@ -17,7 +17,7 @@ import (
 
 const journalLimit int64 = 2 << 20
 
-var journalKey = regexp.MustCompile(`^(intake|registration|media|custody)-[A-Za-z0-9_-]{1,64}$`)
+var journalKey = regexp.MustCompile(`^(intake|registration|media|custody|retry)-[A-Za-z0-9_-]{1,64}$`)
 
 type JournalRecord struct {
 	Key, SHA256 string
