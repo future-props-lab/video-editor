@@ -47,6 +47,7 @@ const report = {
   checks: [],
   screenshots: [],
   imageObservations: [],
+  branding: [],
   staticRequests: [],
   failedRequests: [],
   humanReview: 'pending'
@@ -70,6 +71,21 @@ page.on('requestfailed', request => report.failedRequests.push({
   error: request.failure()?.errorText
 }));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const visibleBrokenImages = () => page.locator('img').evaluateAll(images => images.filter(image => image.complete && image.naturalWidth === 0 && image.getAttribute('src') && image.getClientRects().length && getComputedStyle(image).visibility !== 'hidden').map(image => image.getAttribute('src')));
+const assertBranding = async label => {
+  await expect.poll(visibleBrokenImages).toEqual([]);
+  const icon = page.locator('.workshop-brand > span > svg');
+  await expect(icon).toBeVisible();
+  await expect(icon).toHaveClass(/lucide-film/);
+  await expect(page.locator('.workshop-brand > span > img')).toHaveCount(0);
+  report.branding.push({
+    label,
+    width: page.viewportSize().width,
+    applicationFallbackSVG: true,
+    svgClass: await icon.getAttribute('class'),
+    visibleBrokenImages: await visibleBrokenImages()
+  });
+};
 const shot = async name => {
   const path = resolve(output, name + '.png');
   await page.screenshot({
@@ -176,11 +192,13 @@ try {
       name: '浅色',
       exact: true
     }).first().click();
+    await assertBranding('projects-wide-light');
     await shot('projects-wide-light');
     await page.getByRole('button', {
       name: '深色',
       exact: true
     }).first().click();
+    await assertBranding('projects-wide-dark');
     await shot('projects-wide-dark');
     await page.getByRole('button', {
       name: '新建剪辑',
@@ -418,11 +436,13 @@ try {
       name: '浅色',
       exact: true
     }).first().click();
+    await assertBranding('narrow-projects-light');
     await shot('narrow-projects-light');
     await page.getByRole('button', {
       name: '深色',
       exact: true
     }).first().click();
+    await assertBranding('narrow-projects-dark');
     await shot('narrow-projects-dark');
     report.checks.push({
       kind: 'viewport-theme-evidence',

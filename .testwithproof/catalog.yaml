@@ -6,7 +6,7 @@ features:
     criteria:
       - id: native-assets-page.roundtrip
         title: 大素材上传、编辑、引用保护、删除与重启
-        expected: 从项目页创建剪辑，在UI上传超过1MiB素材并读取真实派生预览；UI下载原件完整SHA一致；名称和默认效果保存刷新保持；通过UI上clip后删除被拒且原件保持；独立未引用副本由UI删除，刷新及公开CLI同根重启不再出现；保留宽窄屏和明暗截图及真实网络trace，无未说明API错误，无模型调用。截图由人审。
+        expected: 从项目页创建剪辑，在UI上传超过1MiB素材并读取真实派生预览；UI下载原件完整SHA一致；名称和默认效果保存刷新保持；通过UI上clip后删除被拒且原件保持；独立未引用副本由UI删除，刷新及公开CLI同根重启不再出现；宽窄屏和明暗项目页无可见破图且应用降级SVG可见，保留截图及真实网络trace，无未说明API错误，无模型调用。截图由人审。
         tests: [{executor: nativeAssetsPage, id: native-assets-page.roundtrip}]
         evidence: [steps, file, screenshot, trace]
         reviewRequired: true

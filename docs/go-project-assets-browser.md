@@ -20,3 +20,9 @@
 原始 lineage：`22b266ea`/`9f306506` 为共享脱敏器缺 fflate 的执行器载入失败；`705334ee` 页面已完成但 wrapper 错计六项而实际五个语义类别；`a1f51672` 为错误把批量预设面板当现值读取；修正后 `2026-12-05T10-38-43-412Z-c5711c39` 执行通过、5类操作+重启检查通过，图/trace与人审未自动认可。后续以 current/integrity verify 和导出报告为准。
 
 音频/视频/字体页面、Library import UI、正式 payload/setup/安装均未据 PNG 流程宣告完成；目录保留未测条目。
+
+## 公共图标降级修复的复验规则
+
+保留上述旧 `b3e3e11e`/旧截图观察，不用新的运行覆盖历史。公共 UI `81e9425` 改为可选品牌图解码失败时显示当前应用的 inline BrandIcon SVG；Video `26ae900` 将精确 UI pin 更新为该提交。本仓仅加强验收，不修改 Core/UI/pin：四种项目页组合（1440/390px × 浅色/深色）等待无可见 `complete && naturalWidth==0` 图片，明确检查 `.workshop-brand > span > svg.lucide-film` 可见且原破图 img 已被替换，随截图记录 `branding` 四项事实。
+
+原素材闭环、普通账号 SSO、完整 SHA、刷新/重启后的抠像继承与删除守卫全部保留；Go 二进制仍复用通过 HTTP11 的固定版本且核业务源码相同，页面从新的已提交 Video HEAD 与 `81e9425` pin 隔离构建。TWP 最终执行/当前版本/完整性与人工待审状态以新导出报告为准，不提前审批截图。

@@ -82,6 +82,16 @@ def test_native_project_asset_page(twp_evidence):
         "ui-delete-independent-uploaded-copy",
         "viewport-theme-evidence",
     }
+    assert {entry["label"] for entry in report["browser"]["branding"]} == {
+        "projects-wide-light",
+        "projects-wide-dark",
+        "narrow-projects-light",
+        "narrow-projects-dark",
+    }
+    assert all(
+        entry["applicationFallbackSVG"] and entry["visibleBrokenImages"] == []
+        for entry in report["browser"]["branding"]
+    )
     assert len(report["restart_browser"]["checks"]) == 1
     assert report["browser"]["humanReview"] == "pending"
     assert len(report["cleanup"]) == 2 and all(
