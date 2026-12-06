@@ -2,14 +2,18 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/future-props-lab/fpl-core/apphost"
 	"github.com/future-props-lab/fpl-core/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/fpl-core/apphost/sourceassets"
 	"github.com/future-props-lab/fpl-core/embedded"
+	"github.com/future-props-lab/fpl-core/maintenance/publication"
 	"github.com/future-props-lab/fpl-core/protocol"
+	"github.com/future-props-lab/fpl-kit/privatefile"
 	"github.com/future-props-lab/video-editor/internal/compositor"
 	"github.com/future-props-lab/video-editor/internal/exporting"
 	"github.com/future-props-lab/video-editor/internal/httpapi"
@@ -44,10 +48,32 @@ func definition() apphost.Definition {
 			db.Close()
 			return nil, nil, err
 		}
-		cleanup := func() error { return errors.Join(renderDB.Close(), filesDB.Close(), db.Close()) }
+		var legacy *projectassets.SourceMedia
+		cleanup := func() error { return errors.Join(legacy.Close(), renderDB.Close(), filesDB.Close(), db.Close()) }
+		if _, e := os.Lstat(filepath.Join(runtime.Root, "source-video-media.json")); e == nil {
+			raw, e := privatefile.Read(filepath.Join(runtime.Root, "application-source-publication.json"), 64<<20)
+			var p publication.Provider
+			if e != nil || json.Unmarshal(raw, &p) != nil {
+				cleanup()
+				return nil, nil, fmt.Errorf("历史媒体应用范围未确认")
+			}
+			legacy, e = projectassets.OpenSourceMedia(ctx, runtime.Root, p)
+			if e != nil {
+				cleanup()
+				return nil, nil, e
+			}
+		} else if !os.IsNotExist(e) {
+			cleanup()
+			return nil, nil, e
+		}
 		exportScopes := project.NewExportReferenceScopes()
 		policy := project.ReferencePolicy{Exports: exportScopes}
 		files, err := assets.New(ctx, filesDB, filepath.Join(runtime.Root, "assets"), assets.PolicyDeclaration{Service: "video", Policy: policy})
+		if err != nil {
+			cleanup()
+			return nil, nil, err
+		}
+		files, err = configureSourceOriginals(ctx, runtime, filesDB, files)
 		if err != nil {
 			cleanup()
 			return nil, nil, err
@@ -153,7 +179,7 @@ func definition() apphost.Definition {
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
 		(httpapi.VideoExports{Records: store, Submitter: exports, Canceller: exports}).Install(mux)
 		(httpapi.ProjectTaskReads{Records: store}).Install(mux)
-		(httpapi.ProjectAssets{Changes: storage.ProjectAssetChanges{Projects: store, Originals: files}, Sources: assetSources, Submitter: assetController, Retry: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
+		(httpapi.ProjectAssets{Changes: storage.ProjectAssetChanges{Projects: store, Originals: files}, Sources: assetSources, Submitter: assetController, Retry: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Legacy: legacy, SourceOriginals: sourceassets.SourceOriginalBindings{DB: filesDB, Application: "dsh-video-editor", Service: "video"}, Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)

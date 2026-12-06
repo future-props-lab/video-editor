@@ -3,16 +3,19 @@ package storage
 import (
 	"context"
 	"database/sql"
+	"github.com/future-props-lab/fpl-core/apphost/sourceassets"
 
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/video-editor/internal/projectassets"
 )
 
 type ProjectAssetVariants struct {
-	Store     *ProjectAssetIntakes
-	Originals projectassets.OriginalReader
-	Artifacts *projectassets.MediaArtifacts
-	Journal   *projectassets.ProjectAssetJournal
+	Store           *ProjectAssetIntakes
+	Originals       projectassets.OriginalReader
+	Artifacts       *projectassets.MediaArtifacts
+	Journal         *projectassets.ProjectAssetJournal
+	Legacy          *projectassets.SourceMedia
+	SourceOriginals sourceassets.SourceBindings
 }
 
 func variantColumn(variant string) string {
@@ -131,6 +134,45 @@ func (a ProjectAssetVariants) OpenVariant(ctx context.Context, owner, project, a
 		}
 		result = projectassets.MediaVariant{File: file, Descriptor: descriptor, Check: check}
 		return result, nil
+	}
+	if a.Legacy != nil && a.SourceOriginals != nil {
+		binding, err := a.SourceOriginals.LookupSourceOriginal(ctx, owner, asset)
+		if err != nil {
+			return result, err
+		}
+		check := func(ctx context.Context) error {
+			if _, err := a.Store.Projects.Get(ctx, owner, project); err != nil {
+				return err
+			}
+			var name sql.NullString
+			var current string
+			if err := a.Store.db.QueryRowContext(ctx, `SELECT `+column+`,fingerprint FROM video_editor_asset_metadata WHERE asset_id=? AND project_id=?`, asset, project).Scan(&name, &current); err != nil {
+				return err
+			}
+			if !name.Valid || name.String != filename.String || current != fingerprint {
+				return fault.New(409, "media_scope_changed", "当前素材派生信息已变化")
+			}
+			actual, err := a.SourceOriginals.LookupSourceOriginal(ctx, owner, asset)
+			if err != nil {
+				return err
+			}
+			if actual != binding {
+				return fault.New(409, "media_scope_changed", "历史原件绑定已变化")
+			}
+			file, record, err := a.Originals.Content(ctx, owner, asset)
+			if err != nil {
+				return err
+			}
+			if file == nil {
+				return fault.New(503, "assets_unavailable", "原件描述符未确认")
+			}
+			file.Close()
+			if record.ID != asset || record.OwnerID != owner || !record.VideoProjectID.Valid || record.VideoProjectID.String != project {
+				return fault.New(409, "media_scope_changed", "历史派生原件范围已变化")
+			}
+			return nil
+		}
+		return a.Legacy.Open(ctx, owner, project, asset, variant, filename.String, fingerprint, binding.SHA256, check)
 	}
 	return result, fault.New(503, "video_media_variant_unavailable", "原派生文件的本应用处理回执尚未迁入，保留原数据供核对")
 }
