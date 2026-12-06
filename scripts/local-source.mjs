@@ -1,5 +1,6 @@
 /** Launch the explicitly migrated original-account Go workspace. */
-import {readFile,lstat,mkdir,open} from 'node:fs/promises';
+import {readFile,lstat,mkdir,open,stat,access} from 'node:fs/promises';
+import {constants} from 'node:fs';
 import {execFile,spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {promisify} from 'node:util';
@@ -17,12 +18,18 @@ if(![1,2].includes(q.version)||q.application!=='dsh-video-editor'||Object.keys(q
 if(q.version===2){
  if(q.mode!=='embedded'||['core_binary','core_root','core_port'].some(k=>k in q))throw Error('单进程配置不能依赖独立 Core');
  const owner=JSON.parse(await readFile(resolve(q.application_root,'go-owner.json'),'utf8'));
- if(owner.application_id!==q.application||owner.runtime!=='go'||owner.embedded_core!==true)throw Error('现有数据尚未显式迁入单进程模式；保留原目录，不新建替代工作空间');
+ if(owner.application_id!==q.application||owner.runtime!=='go'||owner.embedded_core!==true)throw Error('现有数据尚未显式迁入单进程模式；保留原账号、项目与素材，不新建替代数据');
 }
 for(const k of ['application_binary','application_root','web_root'])if(typeof q[k]!=='string'||!isAbsolute(q[k]))throw Error('需要明确的绝对路径');
 if(!Number.isInteger(q.application_port)||q.application_port<1024||q.application_port>65535)throw Error('端口无效');
 for(const [k,v] of Object.entries(q.environment))if(!/^FPL_[A-Z_]+$/.test(k)||typeof v!=='string'||(v&&!isAbsolute(v)))throw Error('引擎配置无效');
 const env={...process.env,...q.environment};
+if(action==='start'||action==='open'){
+ for(const key of ['FPL_MEDIA_ENGINE_PYTHON','FPL_MEDIA_ENGINE_SCRIPT','FPL_MEDIA_ENGINE_TOOL_DIRECTORY'])if(!q.environment[key])throw Error('本地预览配置缺失：'+key);
+ const python=await stat(q.environment.FPL_MEDIA_ENGINE_PYTHON),script=await stat(q.environment.FPL_MEDIA_ENGINE_SCRIPT),tools=await stat(q.environment.FPL_MEDIA_ENGINE_TOOL_DIRECTORY);
+ if(!python.isFile()||!script.isFile()||!tools.isDirectory())throw Error('本地预览运行路径不可用');
+ await access(q.environment.FPL_MEDIA_ENGINE_PYTHON,constants.X_OK);await access(q.environment.FPL_MEDIA_ENGINE_SCRIPT,constants.R_OK);await access(resolve(q.environment.FPL_MEDIA_ENGINE_TOOL_DIRECTORY,'ffmpeg'),constants.X_OK);
+}
 // Only this provider's public CLI is allowed here. Shared/other processes are
 // never started, stopped or probed by a workshop source launcher.
 async function cli(operation){const a=[operation,'--data-root',q.application_root];if(operation==='start')a.push('--port',String(q.application_port),'--web-root',q.web_root,'--desktop-entry');try{return JSON.parse((await execute(q.application_binary,a,{env,timeout:240000,maxBuffer:1<<20})).stdout)}catch(e){throw Error((e.stderr||e.message).trim())}}

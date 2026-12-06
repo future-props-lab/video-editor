@@ -10,6 +10,6 @@ if(args.includes('--legacy-python')){
  const position=args.indexOf('--runtime');
  const manifest=position>=0?resolve(args[position+1]||''):fileURLToPath(new URL('../.runtime/local-source.json',import.meta.url));
  const config=JSON.parse(await readFile(manifest,'utf8'));
- if(config.version!==2||config.mode!=='embedded')throw Error('现有工作空间尚未完成单进程交接；保留原账号和数据。显式旧 Python 兼容须加 --legacy-python。');
+ if(config.version!==2||config.mode!=='embedded')throw Error('原账号数据尚未完成单进程交接；保留项目与素材。显式旧 Python 兼容须加 --legacy-python。');
  await import('./local-source.mjs');
 }

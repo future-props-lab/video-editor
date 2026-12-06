@@ -10,9 +10,9 @@ const {test,expect,_electron}=require('@playwright/test');
 
 test('Go source desktop enters original account and closes only after editor save',async({},info)=>{
  info.annotations.push({type:'twp',description:'local-source.desktop'});
- const q=JSON.parse(await readFile(resolve(repo,'.runtime/local-source.json'),'utf8'));
+ const runtimeFile=process.env.FPL_SOURCE_RUNTIME||resolve(repo,'.runtime/local-source.json'),q=JSON.parse(await readFile(runtimeFile,'utf8'));
  const publication=JSON.parse(await readFile(resolve(q.application_root,'source-publication.json'),'utf8'));
- const env={...process.env,FPL_APPLICATION_LOCAL_URL:`http://127.0.0.1:${q.application_port}/__desktop/entry`,FPL_APPLICATION_LOCAL_STATE:info.outputPath('private-profile'),FPL_APPLICATION_RUNTIME:resolve(repo,'.runtime/local-source.json')};delete env.ELECTRON_RUN_AS_NODE;
+ const env={...process.env,FPL_APPLICATION_LOCAL_URL:`http://127.0.0.1:${q.application_port}/__desktop/entry`,FPL_APPLICATION_LOCAL_STATE:info.outputPath('private-profile'),FPL_APPLICATION_RUNTIME:runtimeFile};delete env.ELECTRON_RUN_AS_NODE;
  const app=await _electron.launch({executablePath:createRequire(resolve(repo,'desktop/package.json'))('electron'),args:[resolve(repo,'desktop/local-source.mjs')],cwd:repo,env,timeout:30000});
  let closed=false,savedURL,projectID;const run=promisify(execFile),marker="桌面关闭保存 "+new Date().toISOString();
  try{
@@ -32,8 +32,8 @@ test('Go source desktop enters original account and closes only after editor sav
   await test.step('Close through the native window save protocol',async()=>{
    const done=app.waitForEvent('close');await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());await done;closed=true;
   });
-  expect(JSON.parse((await run(process.execPath,[resolve(repo,q.version===2?'scripts/application.mjs':'scripts/local-source.mjs'),'status'])).stdout).application.running).toBe(false);
-  await run(process.execPath,[resolve(repo,q.version===2?'scripts/application.mjs':'scripts/local-source.mjs'),'start']);
+  expect(JSON.parse((await run(process.execPath,[resolve(repo,q.version===2?'scripts/application.mjs':'scripts/local-source.mjs'),'status','--runtime',runtimeFile])).stdout).application.running).toBe(false);
+  await run(process.execPath,[resolve(repo,q.version===2?'scripts/application.mjs':'scripts/local-source.mjs'),'start','--runtime',runtimeFile]);
   const {chromium}=require('@playwright/test'),browser=await chromium.launch({channel:'chrome',headless:true});try{const verify=await browser.newPage();await verify.goto(env.FPL_APPLICATION_LOCAL_URL);await verify.getByRole('button',{name:'本地进入',exact:true}).click();await expect(verify.getByRole('heading',{name:'我的视频剪辑工程',exact:true})).toBeVisible();await verify.goto(savedURL);expect((await verify.evaluate(async id=>(await(await fetch('/v1/video-editor/projects/'+id+'/timeline')).json()),projectID)).document.tracks.length).toBeGreaterThan(0);await expect(verify.getByLabel('项目名称',{exact:true})).toHaveValue('本机迁入验收 '+marker);await info.attach('desktop-edit-after-restart',{body:await verify.screenshot(),contentType:'image/png'});await verify.evaluate(async()=>{const me=await(await fetch('/v1/auth/me')).json(),r={scope:JSON.stringify(['dsh-video-editor',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:r}));await Promise.all(r.pending)})}finally{await browser.close()}
   expect(pageErrors).toEqual([]);expect(modelsCalled).toBe(0);
   await info.attach('desktop-result',{body:Buffer.from(JSON.stringify({originalAccount:true,nativeWindowClosedAfterSave:closed,modelsCalled,pageErrors})),contentType:'application/json'});

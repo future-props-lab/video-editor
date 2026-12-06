@@ -9,7 +9,7 @@ const {test,expect}=createRequire(new URL('../web/package.json',import.meta.url)
 const repo=fileURLToPath(new URL('../',import.meta.url)),sha=b=>createHash('sha256').update(b).digest('hex');
 test('original local entry, historical originals and native editor',async({page,context},info)=>{
  info.annotations.push({type:'twp',description:'local-source.usable'});
- const q=JSON.parse(await readFile(resolve(repo,'.runtime/local-source.json'),'utf8')),base=`http://127.0.0.1:${q.application_port}`;
+ const runtimeFile=process.env.FPL_SOURCE_RUNTIME||resolve(repo,'.runtime/local-source.json'),q=JSON.parse(await readFile(runtimeFile,'utf8')),base=`http://127.0.0.1:${q.application_port}`;
  const publication=JSON.parse(await readFile(resolve(q.application_root,'source-publication.json'),'utf8'));
  const provider=JSON.parse(await readFile(resolve(q.application_root,'application-source-publication.json'),'utf8'));
  const report={checks:[],pageErrors:[],badResponses:[],modelsCalled:0,versions:{binarySHA256:sha(await readFile(q.application_binary)),coreMode:q.version===2?'embedded':'external-migration',...(q.core_binary?{coreBinarySHA256:sha(await readFile(q.core_binary))}:{}),webManifestSHA256:sha(await readFile(resolve(q.web_root,'.vite/manifest.json')))}};
@@ -18,7 +18,7 @@ test('original local entry, historical originals and native editor',async({page,
  const shot=async name=>info.attach(name,{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
  const readyEditor=async()=>{await expect(page.getByLabel('项目名称',{exact:true})).toBeVisible();await expect(page.locator('.ve-save-state')).toContainText('已自动保存');};
  const closeSession=async()=>page.evaluate(async()=>{const r=await fetch('/v1/auth/me');if(!r.ok)return;const me=await r.json(),request={scope:JSON.stringify(['dsh-video-editor',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:request}));await Promise.all(request.pending)});
- const restart=async()=>{const run=promisify(execFile);await run(process.execPath,[resolve(repo,q.version===2?'scripts/application.mjs':'scripts/local-source.mjs'),'stop'],{cwd:repo,timeout:240000});await run(process.execPath,[resolve(repo,q.version===2?'scripts/application.mjs':'scripts/local-source.mjs'),'start'],{cwd:repo,timeout:240000});};
+ const restart=async()=>{const run=promisify(execFile);await run(process.execPath,[resolve(repo,q.version===2?'scripts/application.mjs':'scripts/local-source.mjs'),'stop','--runtime',runtimeFile],{cwd:repo,timeout:240000});await run(process.execPath,[resolve(repo,q.version===2?'scripts/application.mjs':'scripts/local-source.mjs'),'start','--runtime',runtimeFile],{cwd:repo,timeout:240000});};
  let savedPath,savedValue,savedURL;
  const get=async path=>{const r=await context.request.get(base+path,{timeout:120000});expect(r.status(),path).toBe(200);return r};
  try{
