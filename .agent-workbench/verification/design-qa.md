@@ -6,7 +6,7 @@ final result: passed
 
 - 源图：工作区 `.local/workshop-home-concepts/video-home.png`，用户已选择据此实现。
 - 实现：隔离测试服务的 `/core/` 页面，真实项目接口与独立测试数据目录。
-- 截图：`../.local/workshop-home-rollout/video-editor/desktop-light.jpg`、`mobile-dark.jpg`。同目录 `comparison.png` 为源图/实现完整并排对照，`hero-comparison.png` 为首屏局部，`comparison-overview.png` 为等比例概览。
+- 截图：`../../../../.local/workshop-home-rollout/video-editor/desktop-light.jpg`、`mobile-dark.jpg`。同目录 `comparison.png` 为源图/实现完整并排对照，`hero-comparison.png` 为首屏局部，`comparison-overview.png` 为等比例概览。
 - 源图与最终实现截图均为 1487 × 1058 像素，CSS viewport 1487 × 1058，devicePixelRatio=1。使用 CUA 原生截图保存，未将裁切宽度不足的早期截图用于最终判断。移动端 390 × 844；额外检查 860、1024px。
 - 数据差异：源图中的三个演示项目不写入产品；实现展示通过隔离页面实际创建的项目，或真实空态。无用户预览时明确显示无预览，不用品牌图冒充作品。
 

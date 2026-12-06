@@ -19,7 +19,7 @@ pnpm --dir desktop start
 
 安装脚本自动获取 `fpl-core.lock.json` 指定的完整提交（当前为 `63018dae000da4b498fa91998ed4466f0bd14224`），安装 Core Python 包并构建公共 UI，无需手动克隆 Core。省略 `--desktop` 可只准备后端和 Web 构建；下面的旧独立服务入口仍需要连接外部 Core。
 
-联合开发显式使用 `pnpm run setup --desktop --core-source ../fpl-core`；重新执行不带 `--core-source` 的 setup 即切回固定版本。来源选择位于忽略的 `.runtime/`，不会改写仓库依赖锁。更多说明见[桌面开发与构建](../docs/desktop.md)。
+联合开发显式使用 `pnpm run setup --desktop --core-source ../fpl-core`；重新执行不带 `--core-source` 的 setup 即切回固定版本。来源选择位于忽略的 `.runtime/`，不会改写仓库依赖锁。更多说明见[桌面开发与构建](desktop.md)。
 
 ## 兼容独立服务安装与启动
 
@@ -48,7 +48,7 @@ pnpm pack:plugin
 pnpm release:service
 ```
 
-产物在 `.runtime/packages/`。在 DSH 中安装插件 tarball，配置 `endpoint` 和初始化生成的 `.runtime/application/plugin.json` **绝对路径**。详见 [插件安装](../docs/PLUGIN.zh.md)。插件通过本应用公开启动器管理启停，并登记入口与工具。
+产物在 `.runtime/packages/`。在 DSH 中安装插件 tarball，配置 `endpoint` 和初始化生成的 `.runtime/application/plugin.json` **绝对路径**。详见 [插件安装](PLUGIN.zh.md)。插件通过本应用公开启动器管理启停，并登记入口与工具。
 
 `src/icon.svg` 是可分发的通用回退。此机器的应用头像放 `.runtime/assets/brand/video-editor-mark.png`，本地打包器会使用它；头像不提交到 Git。服务页面、Core 卡片和浏览器 favicon 使用同一个应用头像入口。
 
@@ -70,7 +70,7 @@ pnpm test:python
 
 当前应用回归：9 个 Python 测试；Node 插件和进程生命周期测试另行运行。真实服务组合验收覆盖 Core 双账号登录、私人资源隔离、原生 PPTX、知识库与社区授权、官方导入、写作、WAV 转录、飞书完整同步和 FFmpeg 视频片段交接。模型与飞书的外部响应使用确定性夹具；不以此宣称验证了真实付费供应商。
 
-源码来源、SHA256 和迁入范围见 [迁移说明](../docs/migration.md)、`docs/source-extraction.json`、`docs/web-extraction.json` 和 `docs/unit-test-extraction.json`。接口归本仓库所有；通过公开 Core HTTP/WS 使用基础能力，不导入 Core 私有实现。
+源码来源、SHA256 和迁入范围见 [迁移说明](migration.md)、[source-extraction.json](../.agent-workbench/maintenance/extraction/source-extraction.json)、[web-extraction.json](../.agent-workbench/maintenance/extraction/web-extraction.json) 和 [test-extraction.json](../.agent-workbench/maintenance/extraction/test-extraction.json)。接口归本仓库所有；通过公开 Core HTTP/WS 使用基础能力，不导入 Core 私有实现。
 
 ## 配对恢复
 
@@ -111,4 +111,4 @@ macOS 用户可在 DSH `0.2.2-rc.1` 或 `0.2.2-rc.5` 中启用 Core 和本插件
 浏览器刷新也使用原 FPL 的 HTML 首屏加载动画：在 React 与工坊代码下载前即可展示，加载完成后自然交给应用；快速刷新不人为延长等待。
 
 
-桌面模式使用同进程公共 Core 库，安装后无需单独启动 Core；开发、打包与旧状态导入见[桌面入口](../docs/desktop.md)。
+桌面模式使用同进程公共 Core 库，安装后无需单独启动 Core；开发、打包与旧状态导入见[桌面入口](desktop.md)。
