@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-type sourceScope struct{ owner, project, kind string }
+type sourceScope struct{ owner, project, kind, status string }
 type sourceSelector struct {
 	ctx            context.Context
 	owner          string
@@ -88,7 +88,7 @@ func (s *sourceSelector) unresolved(code string) {
 func selectSourceBusiness(ctx context.Context, db *sql.DB, owner string, yield func(SourceBusinessFact) error) (SourceBusinessSummary, error) {
 	known, e := validateSourceDatabase(ctx, db)
 	if e != nil {
-		return SourceBusinessSummary{}, e
+		return SourceBusinessSummary{}, sourceFailure("database_schema")
 	}
 	s := &sourceSelector{ctx: ctx, owner: owner, projects: map[string]string{}, tasks: map[string]sourceScope{}, metadata: map[string]string{}, summary: emptySourceSummary(), yield: yield}
 	h := sha256.New()
@@ -100,11 +100,11 @@ func selectSourceBusiness(ctx context.Context, db *sql.DB, owner string, yield f
 		use          func([]string) error
 	}{
 		{"projects", `SELECT id,owner_user_id FROM video_editor_projects ORDER BY id`, func(v []string) error { s.projects[v[0]] = v[1]; return nil }},
-		{"tasks", `SELECT id,owner_user_id,project_id,kind FROM video_editor_tasks ORDER BY id`, func(v []string) error {
+		{"tasks", `SELECT id,owner_user_id,project_id,kind,status FROM video_editor_tasks ORDER BY id`, func(v []string) error {
 			if o, ok := s.projects[v[2]]; ok && o != v[1] {
 				return ErrSourceBusiness
 			}
-			s.tasks[v[0]] = sourceScope{v[1], v[2], v[3]}
+			s.tasks[v[0]] = sourceScope{v[1], v[2], v[3], v[4]}
 			return nil
 		}},
 		{"metadata", `SELECT asset_id,project_id FROM video_editor_asset_metadata ORDER BY asset_id`, func(v []string) error {

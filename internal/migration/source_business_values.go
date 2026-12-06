@@ -549,6 +549,24 @@ func (s *sourceSelector) selectRow() error {
 			if e != nil {
 				return e
 			}
+			// Source settle() deliberately clears terminal request inputs. A
+			// settled preview retains just its retirement marker. These are
+			// receipts, with the task's snapshots/outputs selected separately.
+			if len(v) == 0 || len(v) == 1 && v["preview"] == true {
+				settled, ok := s.row["settled"].(int64)
+				if !ok || settled != 1 {
+					return ErrSourceBusiness
+				}
+				if task, exists := s.tasks[id]; exists {
+					if task.status != "completed" && task.status != "failed" && task.status != "cancelled" {
+						return ErrSourceBusiness
+					}
+					if len(v) == 1 && task.kind != "preview_render" {
+						return ErrSourceBusiness
+					}
+				}
+				return nil
+			}
 			return s.frozen(v)
 		}
 	case "video_asset_intakes":

@@ -14,6 +14,34 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
 )
 
+func TestSourceBusinessSettledDispatchTombstones(t *testing.T) {
+	for _, preview := range []bool{false, true} {
+		t.Run(map[bool]string{false: "render", true: "preview"}[preview], func(t *testing.T) {
+			_, db := sourceFixture(t)
+			completeVideoRows(t, db)
+			frozen, kind := "{}", "render"
+			if preview {
+				frozen, kind = `{"preview":true}`, "preview_render"
+			}
+			sourceSQL(t, db, `UPDATE video_editor_tasks SET kind=? WHERE id='task-render'`, kind)
+			sourceSQL(t, db, `UPDATE video_render_dispatches SET settled=1,frozen=? WHERE task_id='task-render'`, frozen)
+			s, _ := collectVideo(t, db)
+			if !s.DatabaseReferencesComplete {
+				t.Fatal("terminal tombstone unresolved")
+			}
+			sourceSQL(t, db, `UPDATE video_render_dispatches SET settled=0 WHERE task_id='task-render'`)
+			if _, e := selectSourceBusiness(context.Background(), db, "owner-a", func(SourceBusinessFact) error { return nil }); e == nil {
+				t.Fatal("unsettled empty request accepted")
+			}
+			sourceSQL(t, db, `UPDATE video_render_dispatches SET settled=1 WHERE task_id='task-render'`)
+			sourceSQL(t, db, `UPDATE video_editor_tasks SET status='running' WHERE id='task-render'`)
+			if _, e := selectSourceBusiness(context.Background(), db, "owner-a", func(SourceBusinessFact) error { return nil }); e == nil {
+				t.Fatal("active task cleared request accepted")
+			}
+		})
+	}
+}
+
 func TestSourceBusinessRejectsDamagedOrCrossOwnerFacts(t *testing.T) {
 	cases := map[string]func(*testing.T, *sql.DB){
 		"ledger": func(t *testing.T, d *sql.DB) {

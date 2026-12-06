@@ -84,15 +84,22 @@ func ReadSourceBusiness(ctx context.Context, reader SourceDatabaseReader, reques
 		}
 		var err error
 		result, err = selectSourceBusiness(ctx, db, owner, yield)
-		if err != nil || b.Validate() != nil {
-			return ErrSourceBusiness
+		if err != nil {
+			return err
+		}
+		if b.Validate() != nil {
+			return sourceFailure("reader_binding_expired")
 		}
 		result.Source = binding
 		checked = true
 		return nil
 	})
 	if err != nil || !checked || callbacks != 1 || ctx.Err() != nil {
-		return SourceBusinessSummary{}, ErrSourceBusiness
+		var failure *SourceBusinessFailure
+		if errors.As(err, &failure) {
+			return SourceBusinessSummary{}, failure
+		}
+		return SourceBusinessSummary{}, sourceFailure("frozen_source_reader")
 	}
 	result.SourceAttested = true
 	return result, nil
@@ -120,3 +127,10 @@ func emptySourceSummary() SourceBusinessSummary {
 	}}
 }
 func hashString(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
+
+// SourceBusinessFailure contains a fixed provider phase, never a row/body/ID.
+type SourceBusinessFailure struct{ Phase string }
+
+func (e *SourceBusinessFailure) Error() string { return "来源业务核验失败：" + e.Phase }
+func (e *SourceBusinessFailure) Unwrap() error { return ErrSourceBusiness }
+func sourceFailure(phase string) error         { return &SourceBusinessFailure{Phase: phase} }

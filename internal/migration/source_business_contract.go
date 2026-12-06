@@ -55,6 +55,9 @@ package migration
 // an external Visual project. task_id is a Rendering export-job ID. All three
 // Source work variants are classified; unknown variants/fields are unresolved.
 // Source: contracts/video_editor/video_exports.py, baking/bake_requests.py.
+// render_delivery.py:settle clears a terminal dispatch to {} (or {preview:true}
+// for preview retirement). Only settled=true plus a terminal matching task
+// permits this known tombstone; a missing task remains archived receipt history.
 //
 // video_media_dispatches: asset_id and external Rendering media task_id.
 // historical=true can legitimately lack a Video task (migration_records.py
