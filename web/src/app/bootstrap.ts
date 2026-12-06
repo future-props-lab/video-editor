@@ -1,5 +1,11 @@
 import { startBootLoading } from "./bootLoading";
 
+// Native local login returns to the application origin. Resolve that root to
+// this provider's own library before the router mounts.
+if (location.pathname === "/") {
+  history.replaceState(null, "", "/apps/video-editor" + location.search + location.hash);
+}
+
 // Keep refresh feedback independent of React and feature downloads.
 const stopBootLoading = startBootLoading();
 void (location.pathname.startsWith("/core/") ? import("./entries/core") : import("./entries/video")).then(stopBootLoading).catch(() => {
