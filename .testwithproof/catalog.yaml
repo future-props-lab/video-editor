@@ -1,5 +1,20 @@
 version: 1
 features:
+  - id: local-source
+    title: 原账号历史与本机进入
+    criteria:
+      - id: local-source.desktop
+        title: 现有 Electron 外壳的原账号本地进入与关闭保存
+        expected: 使用现有 Electron 源码外壳和正式运行配置进入原账号应用列表，保留截图与 trace，原生窗口仅在编辑会话保存协议完成后关闭，零模型调用。
+        tests: [{executor: localSourceDesktop, id: local-source.desktop}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
+      - id: local-source.usable
+        title: 原账号本地进入、历史原件、编辑保存与重启
+        expected: 通过既有本地进入恢复原账号；真实历史项目、原件摘要与页面可用；只在本次创建的独立内容中编辑保存，重载与正常同目录重启保持；编辑预览与实际本地导出、明暗宽窄屏留证，零模型调用。截图由人审。
+        tests: [{executor: localSource, id: local-source.usable}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true
   - id: native-assets-page
     title: 原生剪辑素材页面
     description: 独立临时根、生产Core普通用户SSO、已提交Go与精确CoreUI pin、实际Chrome；0模型。
