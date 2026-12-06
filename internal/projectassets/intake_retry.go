@@ -54,7 +54,7 @@ func (c *IntakeController) Retry(request context.Context, owner, project, asset 
 		}
 		return []Original{OriginalFrom(record)}, nil
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(request), 3*time.Minute)
 	op := &intakeOperation{cancel: cancel, done: make(chan struct{})}
 	c.mu.Lock()
 	if c.paused || c.recovering {
@@ -113,7 +113,7 @@ func (c *IntakeController) Retry(request context.Context, owner, project, asset 
 	if handle == nil {
 		return fail(PreserveMediaUncertainty(mediaInvalid("素材重试准入未返回本次领取")))
 	}
-	if err = c.config.Media.Start(handle, fresh); err != nil {
+	if err = startMedia(ctx, c.config.Media, handle, fresh); err != nil {
 		raw, receiptErr := handle.Receipt(MediaObservation{Status: "cancelled", Result: MediaResult{Variants: map[string]DerivedFile{}}, Problem: "素材重试未开始，原件已保留"})
 		if receiptErr != nil {
 			return fail(PreserveMediaUncertainty(receiptErr))

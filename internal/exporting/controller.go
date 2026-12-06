@@ -82,7 +82,7 @@ func (c *Controller) CreateExport(ctx context.Context, owner, project string, in
 		c.mu.Unlock()
 		return task, err
 	}
-	background, cancel := context.WithCancel(context.Background())
+	background, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	job := &exportJob{owner: owner, project: project, cancel: cancel, done: make(chan struct{})}
 	c.jobs[task.ID] = job
 	if c.paused {

@@ -84,7 +84,7 @@ func (c *IntakeController) create(requestCtx context.Context, owner, project str
 	}
 	// Admission owns its lifetime after this point. Browser/plugin disconnection
 	// never cancels a submitted original write or a registered media job.
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(requestCtx), 3*time.Minute)
 	op := &intakeOperation{cancel: cancel, done: make(chan struct{})}
 	c.mu.Lock()
 	if c.paused || c.recovering {
@@ -244,7 +244,7 @@ func (c *IntakeController) create(requestCtx context.Context, owner, project str
 		return nil, PreserveMediaUncertainty(err)
 	}
 	for _, media := range handles {
-		if err = c.config.Media.Start(media, fresh); err != nil {
+		if err = startMedia(ctx, c.config.Media, media, fresh); err != nil {
 			raw, receiptErr := media.Receipt(MediaObservation{Status: "cancelled", Result: MediaResult{Variants: map[string]DerivedFile{}}, Problem: "素材处理未开始，原件已保留"})
 			if receiptErr != nil {
 				return nil, PreserveMediaUncertainty(receiptErr)

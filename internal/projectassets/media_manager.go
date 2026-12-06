@@ -51,6 +51,12 @@ func (m *MediaManager) Ready() error {
 // Start accepts only the live handles returned by this admission. Background
 // work deliberately does not inherit a browser/HTTP/plugin cancellation context.
 func (m *MediaManager) Start(handle OwnedMedia, fresh func(context.Context) error) error {
+	return m.StartContext(context.Background(), handle, fresh)
+}
+
+// StartContext retains the authenticated subject, while ownership of cancellation
+// remains with the media job and its existing fresh authorization checks.
+func (m *MediaManager) StartContext(parent context.Context, handle OwnedMedia, fresh func(context.Context) error) error {
 	if err := m.Ready(); err != nil {
 		return err
 	}
@@ -83,9 +89,20 @@ func (m *MediaManager) Start(handle OwnedMedia, fresh func(context.Context) erro
 	if active >= 128 {
 		return fault.New(429, "video_media_queue_full", "本地素材处理队列已满")
 	}
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(context.WithoutCancel(parent))
 	job := &mediaJob{plan: plan, cancel: cancel, done: make(chan struct{})}
 	m.jobs[plan.ID] = job
 	go m.run(ctx, job, handle, fresh)
 	return nil
+}
+
+func startMedia(ctx context.Context, media interface {
+	Start(OwnedMedia, func(context.Context) error) error
+}, handle OwnedMedia, fresh func(context.Context) error) error {
+	if scoped, ok := media.(interface {
+		StartContext(context.Context, OwnedMedia, func(context.Context) error) error
+	}); ok {
+		return scoped.StartContext(ctx, handle, fresh)
+	}
+	return media.Start(handle, fresh)
 }
