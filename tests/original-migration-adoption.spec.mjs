@@ -1,0 +1,20 @@
+import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+const {test,expect}=createRequire(new URL('../web/package.json',import.meta.url))('@playwright/test');
+const repo=resolve(import.meta.dirname,'..'),sha=b=>createHash('sha256').update(b).digest('hex');
+
+test('adopted original account retains owned projects, originals and native preview',async({page,context},info)=>{
+ info.annotations.push({type:'twp',description:'native-migration.original-adoption'});
+ const config=JSON.parse(await readFile(resolve(repo,'.runtime/local-source.json'),'utf8')),origin='http://127.0.0.1:'+config.application_port;
+ const installation=JSON.parse(await readFile(resolve(config.application_root,'go-installation.json'),'utf8'));
+ const report={binarySHA256:sha(await readFile(config.application_binary)),errors:[],httpErrors:[],modelsCalled:0};
+ page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{if(r.status()>=400)report.httpErrors.push({path:new URL(r.url()).pathname,status:r.status()})});page.on('request',r=>{if(r.method()==='POST'&&/generations|assistant-turns|executions/.test(r.url()))report.modelsCalled++});
+ const get=async path=>{const r=await context.request.get(origin+path);expect(r.status(),path).toBe(200);return r.json()};
+ try{
+ await test.step('Enter the retained account through its original desktop route',async()=>{await page.goto(origin+'/__desktop/entry');await page.getByRole('button',{name:'本地进入',exact:true}).click();await expect(page.getByRole('heading',{name:'我的视频剪辑工程',exact:true})).toBeVisible();const me=await get('/v1/auth/me');expect(me.user.id).toBe(installation.account_id);report.accountSHA256=sha(Buffer.from(me.user.id));await info.attach('original-projects',{body:await page.screenshot({fullPage:true}),contentType:'image/png'})});
+ await test.step('Read retained projects and full original bytes without changing business content',async()=>{const projects=(await get('/v1/video-editor/projects')).items;expect(projects.length).toBeGreaterThan(0);report.projectCount=projects.length;for(const project of projects){const timeline=await get('/v1/video-editor/projects/'+project.id+'/timeline'),assets=(await get('/v1/video-editor/projects/'+project.id+'/assets')).items;const clips=timeline.document.tracks.flatMap(t=>t.clips);if(!report.sample&&assets.some(a=>a.processingStatus==='ready')){const asset=assets.find(a=>a.processingStatus==='ready');const response=await context.request.get(origin+'/v1/files/'+asset.id+'/content');expect(response.status()).toBe(200);const bytes=await response.body();expect(bytes.length).toBeGreaterThan(0);report.sample={bytes:bytes.length,sha256:sha(bytes)};await page.goto(origin+'/apps/video-editor/projects/'+project.id+'/editor');await expect(page.getByLabel('项目名称',{exact:true})).toBeVisible();if(clips.length){const frame=await context.request.get(origin+'/v1/video-editor/projects/'+project.id+'/preview/frame?revision='+timeline.revision+'&timeUs=0&width=320');expect(frame.status(),await frame.text().catch(()=>'' )).toBe(200);expect(frame.headers()['content-type']).toContain('image/png');await info.attach('original-native-frame',{body:await frame.body(),contentType:'image/png'})};await info.attach('original-editor',{body:await page.screenshot({fullPage:true}),contentType:'image/png'})}}expect(report.sample).toBeTruthy();const targets=await get('/v1/video-editor/visual-targets');report.connectionConfigured=targets.connected});
+ await test.step('Close only this acceptance window through the public save protocol',async()=>{await page.evaluate(async()=>{const me=await(await fetch('/v1/auth/me')).json(),request={scope:JSON.stringify(['dsh-video-editor',me.user.id]),pending:[]};window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:request}));await Promise.all(request.pending)});expect(report.errors).toEqual([]);expect(report.httpErrors).toEqual([]);expect(report.modelsCalled).toBe(0)});
+ }finally{await info.attach('original-readonly-report',{body:Buffer.from(JSON.stringify(report,null,2)),contentType:'application/json'})}
+});

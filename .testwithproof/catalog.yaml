@@ -47,3 +47,10 @@ features:
         tests: [{executor: remainingMigration, id: native-migration.remaining}]
         evidence: [steps, screenshot, trace, file]
         reviewRequired: true
+
+      - id: native-migration.original-adoption
+        title: 原账号源码候选采用后只读保全
+        expected: 沿原本机进入保持相同账号、项目列表与素材，完整读取原件并显示原生PNG停帧，保留页面截图与trace；只关闭本次验收窗口，零模型调用。原59业务表与12账号元数据摘要另由停机/启动审计核验。
+        tests: [{executor: originalAdoption, id: native-migration.original-adoption}]
+        evidence: [steps, file, screenshot, trace]
+        reviewRequired: true
