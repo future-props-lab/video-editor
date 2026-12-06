@@ -17,6 +17,7 @@ import (
 )
 
 type exportBinding struct {
+	Kind                             string `json:",omitempty"`
 	Task, Owner, Project             string
 	Frozen, Snapshot, Payload        string
 	PinRequest, PinDigest, PinIntent string
@@ -39,7 +40,11 @@ func exportObservationRecord(raw []byte, evidence exportEvidence) (string, error
 }
 func exportHash(raw []byte) string { sum := sha256.Sum256(raw); return hex.EncodeToString(sum[:]) }
 func (h *OwnedVideoExport) bound() exportBinding {
-	return exportBinding{h.task, h.owner, h.project, exportHash(h.frozen), exportHash(h.snapshot), exportHash(h.payload), h.pins.RequestID, h.pins.Digest, h.pins.IntentID}
+	kind := h.kind
+	if kind == "render" {
+		kind = ""
+	}
+	return exportBinding{kind, h.task, h.owner, h.project, exportHash(h.frozen), exportHash(h.snapshot), exportHash(h.payload), h.pins.RequestID, h.pins.Digest, h.pins.IntentID}
 }
 func (h *OwnedVideoExport) binding() (string, error) {
 	raw, err := json.Marshal(h.bound())
@@ -98,13 +103,13 @@ func (h *OwnedVideoExport) Check(ctx context.Context, fresh func(context.Context
 	})
 }
 func (h *OwnedVideoExport) checkStored(ctx context.Context, q query) error {
-	var owner, project, frozen, snapshot, payload, status string
+	var owner, project, frozen, snapshot, payload, status, kind string
 	var settled bool
-	err := q.QueryRowContext(ctx, `SELECT d.owner_user_id,d.project_id,d.frozen,d.settled,t.snapshot_document,t.request_payload,t.status FROM video_render_dispatches d JOIN video_editor_tasks t ON t.id=d.task_id AND t.owner_user_id=d.owner_user_id AND t.project_id=d.project_id WHERE d.task_id=?`, h.task).Scan(&owner, &project, &frozen, &settled, &snapshot, &payload, &status)
+	err := q.QueryRowContext(ctx, `SELECT d.owner_user_id,d.project_id,d.frozen,d.settled,t.snapshot_document,t.request_payload,t.status,t.kind FROM video_render_dispatches d JOIN video_editor_tasks t ON t.id=d.task_id AND t.owner_user_id=d.owner_user_id AND t.project_id=d.project_id WHERE d.task_id=?`, h.task).Scan(&owner, &project, &frozen, &settled, &snapshot, &payload, &status, &kind)
 	if err != nil {
 		return err
 	}
-	if owner != h.owner || project != h.project || frozen != string(h.frozen) || snapshot != string(h.snapshot) || payload != string(h.payload) || settled || (status != "running" && status != "queued") {
+	if kind != h.taskKind() || owner != h.owner || project != h.project || frozen != string(h.frozen) || snapshot != string(h.snapshot) || payload != string(h.payload) || settled || (status != "running" && status != "queued") {
 		return fault.New(409, "render_binding_conflict", "成片任务与冻结领取不符")
 	}
 	var digest, intent, state string
@@ -129,7 +134,7 @@ func (h *OwnedVideoExport) Receipt(observation exporting.Observation) ([]byte, e
 }
 func (s *VideoExportStore) readEvidence(ctx context.Context, raw []byte) (*OwnedVideoExport, exportEvidence, error) {
 	var evidence exportEvidence
-	if len(raw) > 65536 {
+	if len(raw) > 1<<20 {
 		return nil, evidence, fmt.Errorf("export observation too large")
 	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
@@ -142,7 +147,7 @@ func (s *VideoExportStore) readEvidence(ctx context.Context, raw []byte) (*Owned
 		return nil, evidence, fmt.Errorf("invalid private export observation suffix")
 	}
 	b := evidence.Binding
-	h := &OwnedVideoExport{store: s.Projects, scopes: s.scopes, owner: b.Owner, project: b.Project, task: b.Task, nonce: evidence.Nonce, pins: retention.Prepared{Owner: b.Owner, RequestID: b.PinRequest, Digest: b.PinDigest, IntentID: b.PinIntent}}
+	h := &OwnedVideoExport{store: s.Projects, scopes: s.scopes, owner: b.Owner, project: b.Project, task: b.Task, kind: b.Kind, nonce: evidence.Nonce, pins: retention.Prepared{Owner: b.Owner, RequestID: b.PinRequest, Digest: b.PinDigest, IntentID: b.PinIntent}}
 	var frozen, snapshot, payload, change string
 	if err := s.db.QueryRowContext(ctx, `SELECT d.frozen,t.snapshot_document,t.request_payload FROM video_render_dispatches d JOIN video_editor_tasks t ON t.id=d.task_id AND t.owner_user_id=d.owner_user_id AND t.project_id=d.project_id WHERE d.task_id=? AND d.owner_user_id=? AND d.project_id=?`, b.Task, b.Owner, b.Project).Scan(&frozen, &snapshot, &payload); err != nil {
 		return nil, evidence, err

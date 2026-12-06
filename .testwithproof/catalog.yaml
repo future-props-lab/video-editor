@@ -37,3 +37,13 @@ features:
         tests: []
         evidence: [steps, file]
         reviewRequired: false
+
+  - id: native-migration
+    title: 剪辑剩余 Go 功能迁移
+    criteria:
+      - id: native-migration.remaining
+        title: 单进程真实媒体、专业剪辑与工程包
+        expected: 隔离新账号通过原生本地进入和UI新建、上传音频视频图片字体；实际文字PNG与音频候选、UI透明合并与撤销、私有预渲染播放、图片烘焙、原始分段编码与ZIP、工程包原件重映射及重启持久化；保留明暗项目页与宽窄编辑器截图和trace，零模型调用。另以两个独立账号在UI连接视觉，核验既有/新画布、原件SHA、响应丢失只读恢复及撤销拒绝；正式载荷与原账号切换另记。
+        tests: [{executor: remainingMigration, id: native-migration.remaining}]
+        evidence: [steps, screenshot, trace, file]
+        reviewRequired: true

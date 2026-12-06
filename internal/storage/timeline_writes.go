@@ -68,6 +68,9 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 	}
 	wrote := false
 	err = sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+		if _, err := availableProject(ctx, tx, owner, id); err != nil {
+			return err
+		}
 		current, err := timelineSnapshot(ctx, tx, owner, id)
 		if err != nil {
 			return err
@@ -77,6 +80,30 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 		}
 		if current.Revision != batch.Expected {
 			return fault.Revision(batch.Expected, current.Revision, current)
+		}
+		for _, op := range batch.Operations {
+			if op["type"] == "applyClipMerge" || op["type"] == "undoClipMerge" {
+				contexts, e := mergeContexts(ctx, tx, owner, id, batch)
+				if e != nil {
+					return e
+				}
+				source, e := document.Normalize(current.Document)
+				if e != nil {
+					return e
+				}
+				rechecked, e := source.ApplyWithMerges(batch, contexts)
+				if e != nil {
+					return e
+				}
+				actual, e := rechecked.JSON()
+				if e != nil {
+					return e
+				}
+				if string(actual) != string(raw) {
+					return fault.New(409, "merge_source_changed", "合并上下文已变化")
+				}
+				break
+			}
 		}
 		if err := checkTimelineMedia(ctx, tx, id, ids); err != nil {
 			return err

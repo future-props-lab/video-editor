@@ -24,19 +24,34 @@ type Input struct {
 	SHA256 string `json:"sha256"`
 }
 type Request struct {
-	Document    json.RawMessage `json:"document"`
-	Preset      string          `json:"preset"`
-	StartUS     int64           `json:"start_us"`
-	EndUS       int64           `json:"end_us"`
-	Filename    string          `json:"filename"`
-	Transparent bool            `json:"transparent"`
-	VideoBake   bool            `json:"video_bake"`
-	Preview     bool            `json:"preview"`
-	Files       []Input         `json:"files"`
+	Destination  *SegmentDestination `json:"segment_destination,omitempty"`
+	PrepareMedia bool                `json:"prepare_media,omitempty"`
+	Segments     []Segment           `json:"segments,omitempty"`
+	ImageBake    json.RawMessage     `json:"image_bake,omitempty"`
+	Document     json.RawMessage     `json:"document"`
+	Preset       string              `json:"preset"`
+	StartUS      int64               `json:"start_us"`
+	EndUS        int64               `json:"end_us"`
+	Filename     string              `json:"filename"`
+	Transparent  bool                `json:"transparent"`
+	VideoBake    bool                `json:"video_bake"`
+	Preview      bool                `json:"preview"`
+	Files        []Input             `json:"files"`
 }
 
 func invalid(message string) error { return fault.New(422, "invalid_video_export", message) }
 func (r Request) Validate() error {
+	if r.Destination != nil {
+		if len(r.Segments) == 0 || r.Destination.Connection == "" {
+			return invalid("分段目标绑定无效")
+		}
+		if err := r.Destination.Target.Validate(); err != nil {
+			return err
+		}
+	}
+	if err := r.validateSegments(); err != nil {
+		return err
+	}
 	var document map[string]json.RawMessage
 	if json.Unmarshal(r.Document, &document) != nil || document == nil {
 		return invalid("导出文档必须为对象")
@@ -47,6 +62,12 @@ func (r Request) Validate() error {
 	suffix := ".mp4"
 	if r.Transparent {
 		suffix = ".mov"
+	}
+	if len(r.ImageBake) > 0 {
+		suffix = ".png"
+		if r.Transparent || r.VideoBake || r.Preview || len(r.Files) != 1 || !json.Valid(r.ImageBake) {
+			return invalid("图片烘焙范围无效")
+		}
 	}
 	if !strings.HasSuffix(r.Filename, suffix) {
 		return invalid("剪辑导出文件名无效")

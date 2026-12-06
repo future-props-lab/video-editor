@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"github.com/future-props-lab/fpl-core/apphost"
 	"github.com/future-props-lab/fpl-kit/fault"
@@ -25,7 +26,11 @@ type VideoExportCanceller interface {
 
 // VideoExports keeps submission separate from database admission. Without an
 // owned executor+publisher, it refuses submission rather than leaving fake work.
+type VideoExportRemover interface {
+	RemoveRender(context.Context, string, string, string, int64, func(context.Context) error) error
+}
 type VideoExports struct {
+	Remover   VideoExportRemover
 	Records   VideoExportRecords
 	Submitter VideoExportSubmitter
 	Canceller VideoExportCanceller
@@ -33,6 +38,24 @@ type VideoExports struct {
 
 func (a VideoExports) Install(mux *http.ServeMux) {
 	const base = "/v1/video-editor/projects/{project}/renders"
+	mux.HandleFunc("DELETE "+base+"/{task}", endpoint(func(w http.ResponseWriter, r *http.Request) error {
+		actor, err := apphost.Current(r.Context())
+		if err != nil {
+			return err
+		}
+		expected, err := strconv.ParseInt(r.URL.Query().Get("expected_revision"), 10, 64)
+		if err != nil || expected < 0 {
+			return fault.New(422, "validation_error", "需要成片任务版本")
+		}
+		if a.Remover == nil {
+			return fault.New(503, "video_render_unavailable", "成片删除暂不可用")
+		}
+		if err = a.Remover.RemoveRender(r.Context(), actor.OwnerID, r.PathValue("project"), r.PathValue("task"), expected, actor.Refresh); err != nil {
+			return err
+		}
+		jsonio.Write(w, 200, map[string]bool{"deleted": true})
+		return nil
+	}))
 	mux.HandleFunc("POST "+base+"/preflight", endpoint(func(w http.ResponseWriter, r *http.Request) error {
 		actor, err := apphost.Current(r.Context())
 		if err != nil {

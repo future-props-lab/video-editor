@@ -1,0 +1,1 @@
+export default {testDir:'.',testMatch:'remaining-migration.spec.mjs',outputDir:'../.local/remaining-migration/playwright',workers:1,timeout:900000,use:{browserName:'chromium',channel:'chrome',headless:true,viewport:{width:1440,height:1000},actionTimeout:20000,trace:'on',screenshot:'on'}};

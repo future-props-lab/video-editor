@@ -21,18 +21,21 @@ type ExportJournal interface {
 // Controller owns only work admitted during this process. Request/window/plugin
 // cancellation cannot cancel it. No startup scan ever renders or publishes.
 type Controller struct {
-	Repository     ControllerRepository
-	Engine         Renderer
-	Publisher      Publisher
-	Journal        ExportJournal
-	AdmissionReady func() error
-	AdmissionLimit int
-	mu             sync.Mutex
-	paused         bool
-	admitting      int
-	jobs           map[string]*exportJob
-	changed        chan struct{}
-	execution      chan struct{}
+	Handoffs         SegmentHandoffs
+	Segments         SegmentPublications
+	BeforeSettlement func(context.Context, string, string, string, PublishedFile, Output, func(context.Context) error) error
+	Repository       ControllerRepository
+	Engine           Renderer
+	Publisher        Publisher
+	Journal          ExportJournal
+	AdmissionReady   func() error
+	AdmissionLimit   int
+	mu               sync.Mutex
+	paused           bool
+	admitting        int
+	jobs             map[string]*exportJob
+	changed          chan struct{}
+	execution        chan struct{}
 }
 type exportJob struct {
 	owner, project string
@@ -45,6 +48,12 @@ func NewController(repository ControllerRepository, engine Renderer, publisher P
 }
 func (c *Controller) notify() { close(c.changed); c.changed = make(chan struct{}) }
 func (c *Controller) CreateExport(ctx context.Context, owner, project string, input CreateInput, fresh func(context.Context) error) (Task, error) {
+	return c.create(ctx, owner, project, fresh, func() (Task, OwnedExport, error) {
+		return c.Repository.AdmitOwnedExport(ctx, owner, project, input, fresh)
+	})
+}
+func (c *Controller) create(ctx context.Context, owner, project string, fresh func(context.Context) error, admit func() (Task, OwnedExport, error)) (Task, error) {
+
 	if c.Repository == nil || c.Engine == nil || c.Publisher.Repository == nil || c.Publisher.Stager == nil || c.Journal == nil {
 		return Task{}, fault.New(503, "video_render_unavailable", "成片任务控制器与发布端口尚未连接")
 	}
@@ -74,7 +83,7 @@ func (c *Controller) CreateExport(ctx context.Context, owner, project string, in
 	c.admitting++
 	c.notify()
 	c.mu.Unlock()
-	task, owned, err := c.Repository.AdmitOwnedExport(ctx, owner, project, input, fresh)
+	task, owned, err := admit()
 	c.mu.Lock()
 	c.admitting--
 	c.notify()
@@ -116,7 +125,7 @@ func (c *Controller) finish(id string, owned OwnedExport, observation Observatio
 		return
 	}
 	_, err = c.Repository.SettleObservedExport(ctx, raw, c.Publisher.Repository)
-	if err == nil && observation.Phase == "completed" {
+	if err == nil && observation.Phase == "completed" && !observation.Cache {
 		if cleaner, ok := c.Journal.(interface {
 			ConfirmCompleted(context.Context, string, Output) error
 		}); ok {
@@ -177,14 +186,60 @@ func (c *Controller) run(ctx context.Context, id, owner, project string, owned O
 		c.finishBeforePublish(id, owned, observed, err)
 		return
 	}
+	if request.Preview {
+		c.finish(id, owned, Observation{Phase: "completed", Output: observed, Cache: true})
+		return
+	}
 	if _, err = c.preserve(evidenceCtx, id, owned, Observation{Phase: "publishing", Output: observed}); err != nil {
 		return
 	}
-	scope := StageRequest{Owner: owner, Project: project, RequestID: strings.ReplaceAll(id, "-", ""), Filename: request.Filename, MIME: "video/mp4", SHA256: observed.SHA256, ByteSize: observed.ByteSize}
+	if len(request.Segments) > 0 {
+		if c.Segments == nil {
+			c.finishBeforePublish(id, owned, observed, fmt.Errorf("segment publisher unavailable"))
+			return
+		}
+		published, err := c.Segments.PublishSegments(ctx, owner, project, id, request, observed, output, func(check context.Context) error { return owned.Check(check, fresh) })
+		if len(published) > 0 {
+			var handoff *SegmentHandoffReceipt
+			if request.Destination != nil {
+				if c.Handoffs == nil {
+					return
+				}
+				handoff, err = c.Handoffs.Deliver(ctx, owner, project, id, request, published, func(check context.Context) error { return owned.Check(check, fresh) })
+				if errors.Is(err, ErrSegmentAborted) {
+					c.finish(id, owned, Observation{Phase: "cancelled", Output: observed, Problem: "视觉分段交接已取消，原件已保留"})
+					return
+				}
+				if err != nil || handoff == nil {
+					return
+				}
+			}
+			c.finish(id, owned, Observation{Phase: "completed", Output: observed, Segments: published, Handoff: handoff})
+			return
+		}
+		if err != nil {
+			var rollback *PublicationRollback
+			var unsubmitted *PublicationNotSubmitted
+			if errors.As(err, &rollback) || errors.As(err, &unsubmitted) {
+				c.finishBeforePublish(id, owned, observed, err)
+			}
+		}
+		return
+	}
+	scope := StageRequest{Owner: owner, Project: project, RequestID: strings.ReplaceAll(id, "-", ""), Filename: request.Filename, MIME: request.MIME(), SHA256: observed.SHA256, ByteSize: observed.ByteSize}
 	published, err := c.Publisher.Publish(ctx, scope, output, func(checkCtx context.Context) error { return owned.Check(checkCtx, fresh) })
 	if published.ID != "" {
 		// Committed may report a remaining private cleanup problem. Its confirmed
 		// publication identity is still a real result and must be settled as such.
+
+		if request.PrepareMedia {
+			if c.BeforeSettlement == nil {
+				return
+			}
+			if err := c.BeforeSettlement(ctx, owner, project, id, published, observed, func(check context.Context) error { return owned.Check(check, fresh) }); err != nil {
+				return
+			}
+		}
 		c.finish(id, owned, Observation{Phase: "completed", Output: observed, Published: &published})
 		return
 	}
@@ -265,6 +320,9 @@ func (c *Controller) RecoverObserved(ctx context.Context) error {
 	var problems error
 	err := c.Journal.Walk(ctx, func(id string, raw []byte) error {
 		resolved, err := c.Repository.ReconcileExportObservation(ctx, raw, c.Publisher.Repository)
+		if errors.Is(err, ErrExportRemoved) {
+			return ctx.Err()
+		}
 		if err == nil {
 			err = c.Journal.Save(ctx, id, resolved)
 		}
@@ -274,7 +332,7 @@ func (c *Controller) RecoverObserved(ctx context.Context) error {
 				var wrapper struct {
 					Observation Observation `json:"observation"`
 				}
-				if json.Unmarshal(resolved, &wrapper) == nil && wrapper.Observation.Phase == "completed" {
+				if json.Unmarshal(resolved, &wrapper) == nil && wrapper.Observation.Phase == "completed" && !wrapper.Observation.Cache {
 					if cleaner, ok := c.Journal.(interface {
 						ConfirmCompleted(context.Context, string, Output) error
 					}); ok {

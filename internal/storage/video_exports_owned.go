@@ -24,6 +24,7 @@ type OwnedVideoExport struct {
 	scopes               *project.ExportReferenceScopes
 	nonce                string
 	owner, project, task string
+	kind                 string
 	frozen               []byte
 	snapshot, payload    []byte
 	pins                 retention.Prepared
@@ -84,7 +85,7 @@ func (h *OwnedVideoExport) Issue(ctx context.Context, fresh func(context.Context
 		if err = tx.QueryRowContext(ctx, `SELECT snapshot_document,request_payload FROM video_editor_tasks WHERE id=?`, h.task).Scan(&snapshot, &payload); err != nil {
 			return err
 		}
-		if snapshot != string(h.snapshot) || payload != string(h.payload) || task.Kind != "render" || task.Progress != 0 || task.OutputAssetID != nil || task.Error != nil {
+		if snapshot != string(h.snapshot) || payload != string(h.payload) || task.Kind != h.taskKind() || task.Progress != 0 || task.OutputAssetID != nil || task.Error != nil {
 			return fault.New(409, "render_binding_conflict", "成片任务内容与本次准入不符")
 		}
 		var cancelled bool
@@ -114,4 +115,11 @@ func (h *OwnedVideoExport) Issue(ctx context.Context, fresh func(context.Context
 		return exporting.Request{}, err
 	}
 	return request, nil
+}
+
+func (h *OwnedVideoExport) taskKind() string {
+	if h.kind == "" {
+		return "render"
+	}
+	return h.kind
 }

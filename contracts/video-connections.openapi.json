@@ -1,0 +1,214 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Video explicit Visual connection",
+    "version": "1"
+  },
+  "paths": {
+    "/v1/video-editor/visual-targets": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Confirmed response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisualTargets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/video-editor/visual-connection": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisualConnectionReceipt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmed response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/video-editor/projects/{project}/segment-exports/{task}/reconcile": {
+      "post": {
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original task receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VisualConnectionReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "credential",
+          "endpoint",
+          "application_id",
+          "expires",
+          "name",
+          "source_application",
+          "source_origin",
+          "source_account_id",
+          "scope"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "application_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source_application": {
+            "type": "string"
+          },
+          "source_origin": {
+            "type": "string"
+          },
+          "source_account_id": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "purpose",
+              "project_ids",
+              "allow_new"
+            ],
+            "properties": {
+              "purpose": {
+                "type": "string",
+                "enum": [
+                  "video.segment-handoff"
+                ]
+              },
+              "project_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 100
+              },
+              "allow_new": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "VisualTargets": {
+        "type": "object",
+        "required": [
+          "items",
+          "connected",
+          "allowNew"
+        ],
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          },
+          "allowNew": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "kind"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "canvas"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Connected": {
+        "type": "object",
+        "required": [
+          "connected"
+        ],
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

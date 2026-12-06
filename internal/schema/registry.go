@@ -39,6 +39,10 @@ func Registries() map[string][]sqlite.Migration {
 	result["video"] = append(result["video"], operations.Migrations()...)
 	result["video"] = append(result["video"], ledger.Migrations()...)
 	result["video"] = append(result["video"], projectassetledger.Migrations()...)
+	result["video"] = append(result["video"], ledger.RemovalMigrations()...)
+	result["video"] = append(result["video"], ledger.SnapshotMigrations()...)
+	result["video"] = append(result["video"], ledger.ProjectRemovalMigrations()...)
+	result["video"] = append(result["video"], ledger.SegmentHandoffMigrations()...)
 	return result
 }
 func Open(ctx context.Context, root, service string) (*sql.DB, error) {

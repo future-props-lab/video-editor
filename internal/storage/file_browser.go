@@ -7,7 +7,7 @@ import (
 
 // FileProjects is the owner-scoped projection; Core never infers application tables.
 func (s *Projects) FileProjects(ctx context.Context, owner string) ([]protocol.FileProjectSummary, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id,title FROM video_editor_projects WHERE owner_user_id=? ORDER BY updated_at DESC,id", owner)
+	rows, err := s.db.QueryContext(ctx, "SELECT id,title FROM video_editor_projects WHERE owner_user_id=? AND id NOT IN (SELECT project_id FROM video_go_project_removals_v1) ORDER BY updated_at DESC,id", owner)
 	if err != nil {
 		return nil, err
 	}

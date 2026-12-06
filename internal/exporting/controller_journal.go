@@ -102,7 +102,7 @@ func observationIdentity(raw []byte) (string, string, error) {
 	return string(wrapper.Binding), wrapper.Nonce, nil
 }
 func (j *FileJournal) Save(ctx context.Context, id string, raw []byte) error {
-	if !exportJournalID(id) || len(raw) > 65536 {
+	if !exportJournalID(id) || len(raw) > 1<<20 {
 		return fmt.Errorf("invalid private export evidence size or identity")
 	}
 	var identity struct{ Binding struct{ Task string } }
@@ -118,7 +118,7 @@ func (j *FileJournal) Save(ctx context.Context, id string, raw []byte) error {
 	if err = j.open(true); err != nil {
 		return err
 	}
-	_, err = j.directory.Replace(ctx, id+".json", bytes.NewReader(raw), 65536, func(prior *os.File) error {
+	_, err = j.directory.Replace(ctx, id+".json", bytes.NewReader(raw), 1<<20, func(prior *os.File) error {
 		if prior == nil {
 			return nil
 		}
@@ -174,7 +174,7 @@ func (j *FileJournal) Walk(ctx context.Context, consume func(string, []byte) err
 			j.mu.Unlock()
 			return err
 		}
-		file, err := j.directory.Open(name, 65536)
+		file, err := j.directory.Open(name, 1<<20)
 		j.mu.Unlock()
 		if err != nil {
 			return err
@@ -239,4 +239,53 @@ func (j *FileJournal) ConfirmCompleted(ctx context.Context, id string, output Ou
 		}
 		return nil
 	})
+}
+
+// ReadCache holds the private FD and verifies complete bytes against the exact
+// observed descriptor; callers authenticate and check timeline identity first.
+func (j *FileJournal) ReadCache(ctx context.Context, id string, output Output) (*os.File, error) {
+	if !exportJournalID(id) || output.ByteSize <= 0 || output.Partial || output.Truncated {
+		return nil, fmt.Errorf("invalid cache descriptor")
+	}
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if err := j.open(false); err != nil {
+		return nil, err
+	}
+	file, err := j.directory.Open(id+".mp4", output.ByteSize)
+	if err != nil {
+		return nil, err
+	}
+	stat, err := file.Stat()
+	if err != nil || stat.Size() != output.ByteSize {
+		file.Close()
+		return nil, fmt.Errorf("cache size changed")
+	}
+	hash := sha256.New()
+	n, err := io.Copy(hash, contextReader{ctx, io.NewSectionReader(file, 0, output.ByteSize+1)})
+	if err != nil || n != output.ByteSize || hex.EncodeToString(hash.Sum(nil)) != output.SHA256 {
+		file.Close()
+		return nil, fmt.Errorf("cache digest changed")
+	}
+	return file, nil
+}
+
+func (j *FileJournal) ReadObservation(ctx context.Context, id string) ([]byte, error) {
+	if !exportJournalID(id) {
+		return nil, fmt.Errorf("invalid private export identity")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if err := j.open(false); err != nil {
+		return nil, err
+	}
+	file, err := j.directory.Open(id+".json", 1<<20)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	return io.ReadAll(file)
 }

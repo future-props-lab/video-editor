@@ -13,10 +13,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import {
-  getVisualWorkshopProjects,
-  visualWorkshopQueryKeys,
-} from "@features/visual-workshop";
+import {getVisualTargets,visualTargetQueryKey,connectVisual,reconcileSegmentTask} from "./visualConnectionApi";
 import {
   createVideoEditorSegmentExport,
   getVideoEditorSegmentExport,
@@ -155,10 +152,13 @@ export function VideoEditorSegmentExportDialog({
     ),
   );
   const projects = useQuery({
-    queryKey: visualWorkshopQueryKeys.projectsForSegmentTarget,
-    queryFn: getVisualWorkshopProjects,
+    queryKey: visualTargetQueryKey,
+    queryFn: getVisualTargets,
     enabled: importRequested,
   });
+  const [connectionOpen,setConnectionOpen]=useState(false);
+ const [connectionReceipt,setConnectionReceipt]=useState("");
+ const connection=useMutation({mutationFn:()=>connectVisual(connectionReceipt),onSuccess:()=>{setConnectionReceipt("");setConnectionOpen(false);void client.invalidateQueries({queryKey:visualTargetQueryKey})}});
   const availableProjects = (projects.data?.items ?? []).filter(
     (project) => project.kind === "canvas",
   );
@@ -212,6 +212,7 @@ export function VideoEditorSegmentExportDialog({
       });
     },
   });
+  const reconcile=useMutation({mutationFn:()=>reconcileSegmentTask(projectId,createdTask!.id),onSuccess:(result)=>{setCreatedTask(result);void task.refetch()}});
   const locked = Boolean(createdTask) || mutation.isPending;
   const patchConfig = (clipId: string, patch: Partial<SegmentConfig>) =>
     setConfigs((current) => ({
@@ -233,7 +234,7 @@ export function VideoEditorSegmentExportDialog({
     (!importRequested ||
       (targetMode === "existing"
         ? Boolean(targetId)
-        : Boolean(newProjectTitle.trim())));
+        : Boolean(projects.data?.allowNew && newProjectTitle.trim())));
 
   return (
     <div className="ve-dialog-backdrop ve-segment-backdrop">
@@ -412,7 +413,7 @@ export function VideoEditorSegmentExportDialog({
                 </button>
                 <button
                   className={targetMode === "new" ? "active" : ""}
-                  disabled={locked}
+                  disabled={locked || !projects.data?.allowNew}
                   onClick={() => setTargetMode("new")}
                 >
                   新建画布项目
@@ -445,6 +446,15 @@ export function VideoEditorSegmentExportDialog({
               )}
             </div>
           ) : null}
+          {importRequested && <div className="ve-segment-connection">
+            <button type="button" onClick={()=>setConnectionOpen(v=>!v)}>{projects.data?.connected ? "更新视觉连接" : "连接视觉工坊"}</button>
+            {connectionOpen && <div>
+              <p>在视觉工坊账号批准目标项目后，粘贴返回的连接凭证。</p>
+              <label>视觉连接凭证<textarea autoComplete="off" spellCheck={false} value={connectionReceipt} onChange={e=>setConnectionReceipt(e.target.value)} /></label>
+              <button type="button" disabled={!connectionReceipt.trim()||connection.isPending} onClick={()=>connection.mutate()}>保存连接</button>
+              {connection.error && <p role="alert">{connection.error.message}</p>}
+            </div>}
+          </div>}
           {importRequested && projects.isError ? (
             <p className="ve-segment-error">
               项目加载失败。
@@ -494,6 +504,9 @@ export function VideoEditorSegmentExportDialog({
                   </small>
                 </div>
                 <b>{trackedTask.progress}%</b>
+                {importRequested && taskActive && <button type="button" disabled={reconcile.isPending} onClick={()=>reconcile.mutate()}>核对交接状态</button>}
+                {reconcile.error && <p role="alert">{reconcile.error.message}</p>}
+
               </div>
               <ProgressBar
                 value={trackedTask.progress}

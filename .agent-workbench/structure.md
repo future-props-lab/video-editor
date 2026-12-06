@@ -3,8 +3,8 @@
 | 目录 | 用途 |
 | --- | --- |
 | `web/` | 工坊前端、组件和前端测试 |
-| `python/` | Python 业务后端 |
-| `internal/` | 已有的 Go 内部实现与测试（迁移进度见工作区迁移记录） |
+| `python/` | 显式旧版兼容与纯媒体算法来源 |
+| `internal/` | 原生 Go 业务、存储、控制器与测试 |
 | `desktop/` | Electron 桌面入口 |
 | `src/` | DSH 连接层及生成的工具定义 |
 | `locale/` | DSH 本地化文案 |
@@ -21,6 +21,7 @@
 - [设计验收记录](verification/design-qa.md)：历史设计、实页验证和截图依据。
 - `maintenance/extraction/`：迁入来源、文件摘要及提取范围清单，保留原始内容。
 - `verification/README.md`：已有的总体验证记录。
+- [剩余原生迁移与验收](../docs/go-remaining-migration.md)：专业任务、工程包和删除恢复。
 - [实现决定](../docs/decisions.md)：重要实现决定。
 
 `contracts/` 是程序使用的接口定义；代理协作规则放在 `.agent-workbench/rules/`，两者分开维护。

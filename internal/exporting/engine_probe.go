@@ -8,6 +8,9 @@ import (
 )
 
 func verifyProbe(raw json.RawMessage, preset Preset, duration int64) error {
+	return verifyVariantProbe(raw, preset, duration, false)
+}
+func verifyVariantProbe(raw json.RawMessage, preset Preset, duration int64, transparent bool) error {
 	var probe struct {
 		Duration int64 `json:"durationUs"`
 		Streams  []struct {
@@ -25,10 +28,15 @@ func verifyProbe(raw json.RawMessage, preset Preset, duration int64) error {
 	}
 	video, audio := false, false
 	frames := int64(math.RoundToEven(float64(duration) / 1_000_000 * float64(preset.FPS)))
+	codec, pixel := "h264", "yuv420p"
+	if transparent {
+		frames = (duration*int64(preset.FPS) + 999999) / 1000000
+		codec, pixel = "prores", "yuva444p12le"
+	}
 	for _, stream := range probe.Streams {
 		switch stream.Kind {
 		case "video":
-			if video || stream.Codec != "h264" || stream.Width != preset.Width || stream.Height != preset.Height || stream.Pixel != "yuv420p" {
+			if video || stream.Codec != codec || stream.Width != preset.Width || stream.Height != preset.Height || stream.Pixel != pixel {
 				return engineUnavailable()
 			}
 			count, err := strconv.ParseInt(stream.Frames, 10, 64)

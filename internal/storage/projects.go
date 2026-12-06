@@ -65,10 +65,10 @@ func load(ctx context.Context, q query, owner, id string) (project.Project, erro
 	return scan(q.QueryRowContext(ctx, "SELECT "+columns+" FROM video_editor_projects WHERE owner_user_id=? AND id=?", owner, id))
 }
 func (s *Projects) Get(ctx context.Context, owner, id string) (project.Project, error) {
-	return load(ctx, s.db, owner, id)
+	return availableProject(ctx, s.db, owner, id)
 }
 func (s *Projects) List(ctx context.Context, owner string) ([]project.Project, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT "+columns+" FROM video_editor_projects WHERE owner_user_id=? ORDER BY updated_at DESC,created_at DESC,id", owner)
+	rows, err := s.db.QueryContext(ctx, "SELECT "+columns+" FROM video_editor_projects WHERE owner_user_id=? AND id NOT IN (SELECT project_id FROM video_go_project_removals_v1) ORDER BY updated_at DESC,created_at DESC,id", owner)
 	if err != nil {
 		return nil, err
 	}
@@ -99,6 +99,9 @@ func (s *Projects) Timeline(ctx context.Context, owner, id string) (project.Time
 // TimelineSnapshot retains the stored wire input for exact source fingerprints
 // and one-pass normalization at the frame/use-case boundary.
 func (s *Projects) TimelineSnapshot(ctx context.Context, owner, id string) (project.Timeline, error) {
+	if _, err := s.Get(ctx, owner, id); err != nil {
+		return project.Timeline{}, err
+	}
 	return timelineSnapshot(ctx, s.db, owner, id)
 }
 func timelineSnapshot(ctx context.Context, q query, owner, id string) (project.Timeline, error) {
@@ -221,7 +224,7 @@ func (s *Projects) Create(ctx context.Context, owner, request string, input proj
 func (s *Projects) Patch(ctx context.Context, owner, id string, input project.PatchInput) (project.Project, error) {
 	var out project.Project
 	err := sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
-		current, err := load(ctx, tx, owner, id)
+		current, err := availableProject(ctx, tx, owner, id)
 		if err != nil {
 			return err
 		}

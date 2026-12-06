@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"image/png"
 	"io"
 	"os"
 	"path/filepath"
@@ -71,9 +72,6 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 	if err = request.Validate(); err != nil {
 		return out, err
 	}
-	if request.Transparent || request.VideoBake || request.Preview {
-		return out, fault.New(503, "video_export_variant_unavailable", "该成片变体尚未接通原生导出")
-	}
 	preset, ok := Presets[request.Preset]
 	if !ok {
 		return out, invalid("导出规格无效")
@@ -107,6 +105,12 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 		return out, invalid("导出目标必须为本次私有空文件")
 	}
 	ids := doc.AssetIDs()
+	if len(request.Segments) > 0 {
+		ids = []string{}
+		for _, f := range request.Files {
+			ids = append(ids, f.ID)
+		}
+	}
 	if len(ids) != len(request.Files) {
 		return out, invalid("导出原件闭包不匹配")
 	}
@@ -139,7 +143,7 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 			if maximum <= 0 {
 				maximum = 2 << 30
 			}
-			retained, captureErr := capturePrivateExport(captureCtx, e.config.Staging, filepath.Base(root), destination, maximum)
+			retained, captureErr := capturePrivateExportNamed(captureCtx, e.config.Staging, filepath.Base(root), exportOutputName(request), destination, maximum)
 			captureCancel()
 			if retained.ByteSize > 0 {
 				out = retained
@@ -195,7 +199,7 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 		staged[input.ID] = name
 	}
 
-	raw, err := json.Marshal(map[string]any{"schema_version": 1, "operation": "export", "document": request.Document, "preset": request.Preset, "start_us": request.StartUS, "end_us": request.EndUS, "assets": staged})
+	raw, err := json.Marshal(map[string]any{"schema_version": 1, "operation": "export", "document": request.Document, "preset": request.Preset, "start_us": request.StartUS, "end_us": request.EndUS, "assets": staged, "transparent": request.Transparent, "image_bake": request.ImageBake, "segments": request.Segments})
 	if err != nil {
 		return out, err
 	}
@@ -269,15 +273,17 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 	if reply.ByteSize <= 0 || reply.ByteSize > maximum || !digestPattern.MatchString(reply.SHA256) {
 		return out, fault.New(413, "export_capacity_exceeded", "成片大小或回执无效")
 	}
-	if err = verifyProbe(reply.Probe, preset, request.EndUS-request.StartUS); err != nil {
-		return out, err
+	if len(request.ImageBake) == 0 && len(request.Segments) == 0 {
+		if err = verifyVariantProbe(reply.Probe, preset, request.EndUS-request.StartUS, request.Transparent); err != nil {
+			return out, err
+		}
 	}
 	outputDirectory, err := privatefile.OpenDirectory(e.config.Staging, filepath.Base(root), false)
 	if err != nil {
 		return out, err
 	}
 	defer outputDirectory.Close()
-	output, err := outputDirectory.Open("output.mp4", maximum)
+	output, err := outputDirectory.Open(exportOutputName(request), maximum)
 	if err != nil {
 		return out, err
 	}
@@ -292,6 +298,22 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 	}
 	if hex.EncodeToString(hash.Sum(nil)) != reply.SHA256 {
 		return out, fault.New(409, "export_output_changed", "成片摘要不一致")
+	}
+	if len(request.ImageBake) > 0 {
+		if _, err = output.Seek(0, io.SeekStart); err != nil {
+			return out, err
+		}
+		image, e := png.DecodeConfig(output)
+		if e != nil || image.Width < 1 || image.Height < 1 || int64(image.Width)*int64(image.Height) > 32_000_000 {
+			return out, engineUnavailable()
+		}
+		var probe struct {
+			Kind    string                        `json:"mediaKind"`
+			Streams []struct{ Width, Height int } `json:"streams"`
+		}
+		if json.Unmarshal(reply.Probe, &probe) != nil || probe.Kind != "image" || len(probe.Streams) != 1 || probe.Streams[0].Width != image.Width || probe.Streams[0].Height != image.Height {
+			return out, engineUnavailable()
+		}
 	}
 	confirmation := reply.Output
 	confirmed = &confirmation
@@ -316,4 +338,17 @@ func (e *Engine) Render(ctx context.Context, owner, projectID string, request Re
 		return out, err
 	}
 	return reply.Output, nil
+}
+
+func exportOutputName(r Request) string {
+	if len(r.Segments) > 0 {
+		return "output.zip"
+	}
+	if len(r.ImageBake) > 0 {
+		return "output.png"
+	}
+	if r.Transparent {
+		return "output.mov"
+	}
+	return "output.mp4"
 }

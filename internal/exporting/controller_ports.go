@@ -10,13 +10,19 @@ import (
 // Unknown outcomes retain the original task state. A published identity is
 // accepted only after the application's publication receipt confirms it.
 type Observation struct {
-	Phase     string         `json:"phase"`
-	Output    Output         `json:"output"`
-	Published *PublishedFile `json:"published,omitempty"`
-	Problem   string         `json:"problem,omitempty"`
+	Handoff   *SegmentHandoffReceipt `json:"handoff,omitempty"`
+	Segments  []PublishedSegment     `json:"segments,omitempty"`
+	Cache     bool                   `json:"cache,omitempty"`
+	Phase     string                 `json:"phase"`
+	Output    Output                 `json:"output"`
+	Published *PublishedFile         `json:"published,omitempty"`
+	Problem   string                 `json:"problem,omitempty"`
 }
 
 func (o Observation) Validate() error {
+	if o.Handoff != nil && (o.Phase != "completed" || len(o.Segments) == 0 || o.Handoff.State != "published" || len(o.Handoff.Nodes) != len(o.Segments) || len(o.Handoff.Assets) != len(o.Segments)) {
+		return invalid("分段画布回执不完整")
+	}
 	switch o.Phase {
 	case "admitted", "issued", "rendered", "publishing", "completed", "failed", "cancelled", "unknown":
 	default:
@@ -34,8 +40,18 @@ func (o Observation) Validate() error {
 	if o.Published != nil && (o.Output.Partial || o.Output.Truncated || o.Output.ByteSize <= 0 || o.Published.ID == "" || o.Published.ByteSize != o.Output.ByteSize) {
 		return invalid("导出观察发布记录无效")
 	}
+	if len(o.Segments) > 0 {
+		if o.Phase != "completed" || o.Published != nil || o.Cache || o.Output.Partial || o.Output.Truncated || o.Output.ByteSize <= 0 || len(o.Segments) > 100 {
+			return invalid("分段完成回执无效")
+		}
+		for _, s := range o.Segments {
+			if s.Asset.ID == "" || s.Asset.ByteSize <= 0 || !digestPattern.MatchString(s.SHA) || !json.Valid(s.Probe) {
+				return invalid("分段完成原件无效")
+			}
+		}
+	}
 	var probe map[string]json.RawMessage
-	if o.Phase == "completed" && (o.Published == nil || json.Unmarshal(o.Output.Probe, &probe) != nil || len(probe) == 0) {
+	if o.Phase == "completed" && (o.Published == nil && !o.Cache && len(o.Segments) == 0 || o.Cache && (o.Published != nil || o.Output.Partial || o.Output.Truncated || o.Output.ByteSize <= 0) || json.Unmarshal(o.Output.Probe, &probe) != nil || len(probe) == 0) {
 		return invalid("成片完成需要已确认的原件与发布回执")
 	}
 	return nil

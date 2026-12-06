@@ -1,0 +1,14 @@
+{
+  "source": {
+    "python/fpl_video/rendering/local/audio_matching.py": "8ea936891dbd2a890fbdc2e582bd034a98b4fe8acdc1cd1ab1c219c107642c0c",
+    "python/fpl_video/contracts/video_editor/audio_seam_results.py": "3fddd0af7bc3ce9993559542debbcdb27dc3f83e064fb1d7750ea9d30460743b",
+    "python/fpl_video/rendering/local/video_segment_encode.py": "5a5ce1107883dbff3cbdd456e7320a49f1dcdbaf29d16bfb0fdab1ae3af45f44"
+  },
+  "target": {
+    "engines/video/fpl_video_compositor/rendering/local/audio_matching.py": "0125d38dd08643e9424cf8acdcc4fb4b9019aae6de91a0cc71b27e8db39755c1",
+    "engines/video/fpl_video_compositor/contracts/video_editor/audio_seam_results.py": "3fddd0af7bc3ce9993559542debbcdb27dc3f83e064fb1d7750ea9d30460743b",
+    "engines/video/fpl_video_compositor/exporting/segment_encode.py": "3e6850ab4b51fd06bd2932e38a0441b2e06b6d6cf9be74ab3f13814ce7071939"
+  },
+  "transform": "namespace imports and bounded local subprocess adapter only",
+  "generator_sha256": "047691c4b8b30de97dc4a4dc841dd06157e602294b10618eabba914649420711"
+}

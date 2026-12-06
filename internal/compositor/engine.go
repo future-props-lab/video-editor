@@ -53,6 +53,16 @@ func (e *Engine) Frame(ctx context.Context, owner, project string, doc document.
 	if err := doc.CheckFrame(timeUS, width, compare); err != nil {
 		return nil, err
 	}
+	input, err := e.run(ctx, owner, project, doc.FrameAssets(timeUS), map[string]any{"operation": "frame", "document": doc.Value, "time_us": timeUS, "width": width, "without_chroma_clip_id": compare}, 45*time.Second)
+	if err != nil {
+		return nil, err
+	}
+	return decodeImage(input, width, width*9/16)
+}
+
+// run shares the same owner-bound FD staging, queue and isolated process for
+// deterministic frame, text-layer and audio analysis operations.
+func (e *Engine) run(ctx context.Context, owner, project string, ids []string, body map[string]any, timeout time.Duration) ([]byte, error) {
 	if e == nil || !filepath.IsAbs(e.Python) || !filepath.IsAbs(e.Script) || e.Originals == nil {
 		return nil, unavailable()
 	}
@@ -71,7 +81,7 @@ func (e *Engine) Frame(ctx context.Context, owner, project string, doc document.
 	defer os.RemoveAll(root)
 	files := map[string]string{}
 	var total int64
-	for index, id := range doc.FrameAssets(timeUS) {
+	for index, id := range ids {
 		file, record, err := e.Originals.Content(ctx, owner, id)
 		if err != nil {
 			return nil, err
@@ -109,7 +119,8 @@ func (e *Engine) Frame(ctx context.Context, owner, project string, doc document.
 		}
 		files[id] = name
 	}
-	input, err := json.Marshal(map[string]any{"schema_version": 1, "operation": "frame", "document": doc.Value, "time_us": timeUS, "width": width, "without_chroma_clip_id": compare, "assets": files})
+	body["schema_version"], body["assets"] = 1, files
+	input, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
@@ -120,13 +131,17 @@ func (e *Engine) Frame(ctx context.Context, owner, project string, doc document.
 	if filepath.IsAbs(e.ToolDirectory) {
 		env[0] = "PATH=" + e.ToolDirectory + ":/usr/bin:/bin"
 	}
-	result, err := process.Run(ctx, process.Options{Executable: e.Python, Args: []string{"-I", "-B", e.Script}, Dir: root, Env: env, Input: bytes.NewReader(input), MaxStdout: 18 << 20, Timeout: 45 * time.Second})
+	result, err := process.Run(ctx, process.Options{Executable: e.Python, Args: []string{"-I", "-B", e.Script}, Dir: root, Env: env, Input: bytes.NewReader(input), MaxStdout: 18 << 20, Timeout: timeout})
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
 	if err != nil {
 		return nil, fault.New(503, "video_frame_failed", "精确画面合成未能完成")
 	}
+	return result.Output, nil
+}
+
+func decodeImage(input []byte, width, height int) ([]byte, error) {
 	var reply struct {
 		Schema  int    `json:"schema_version"`
 		Content []byte `json:"content"`
@@ -134,7 +149,7 @@ func (e *Engine) Frame(ctx context.Context, owner, project string, doc document.
 			Code string `json:"code"`
 		} `json:"error"`
 	}
-	if json.Unmarshal(result.Output, &reply) != nil || reply.Schema != 1 {
+	if json.Unmarshal(input, &reply) != nil || reply.Schema != 1 {
 		return nil, unavailable()
 	}
 	if reply.Error != nil {
@@ -147,7 +162,7 @@ func (e *Engine) Frame(ctx context.Context, owner, project string, doc document.
 		return nil, unavailable()
 	}
 	config, err := png.DecodeConfig(bytes.NewReader(reply.Content))
-	if err != nil || config.Width != width || config.Height != width*9/16 {
+	if err != nil || config.Width < 1 || config.Height < 1 || config.Width > 16384 || config.Height > 16384 || int64(config.Width)*int64(config.Height) > 32_000_000 || width > 0 && (config.Width != width || config.Height != height) {
 		return nil, unavailable()
 	}
 	return reply.Content, nil

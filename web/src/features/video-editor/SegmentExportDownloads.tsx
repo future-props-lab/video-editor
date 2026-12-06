@@ -35,6 +35,7 @@ export function SegmentExportDownloads({ task }: { task: VideoEditorTask }) {
   const [expanded, setExpanded] = useState(false);
   const segments = (task.resultDetail?.segments ?? []) as Array<{
     assetId?: string;
+ downloadAssetId?: string;
     name?: string;
     outputFilename?: string;
     status?: string;
@@ -95,7 +96,7 @@ export function SegmentExportDownloads({ task }: { task: VideoEditorTask }) {
                   segment.status !== "completed"
                 }
                 aria-label={`下载片段 ${index + 1}：${segment.name ?? "未命名"}`}
-                onClick={() => download.mutate(segment.assetId)}
+                onClick={() => download.mutate(segment.downloadAssetId ?? segment.assetId)}
               >
                 <Download aria-hidden /> 下载
               </button>

@@ -20,6 +20,8 @@ import (
 	"github.com/future-props-lab/video-editor/internal/project"
 	"github.com/future-props-lab/video-editor/internal/projectassets"
 	"github.com/future-props-lab/video-editor/internal/schema"
+	"github.com/future-props-lab/video-editor/internal/segmenthandoff"
+	"github.com/future-props-lab/video-editor/internal/snapshotting"
 	"github.com/future-props-lab/video-editor/internal/storage"
 	timelinecase "github.com/future-props-lab/video-editor/internal/usecase/timeline"
 	"net/http"
@@ -110,6 +112,16 @@ func definition() apphost.Definition {
 		}
 		engine := exporting.NewEngine(exporting.Config{Python: os.Getenv("FPL_VIDEO_ENGINE_PYTHON"), Script: os.Getenv("FPL_VIDEO_EXPORT_ENGINE_SCRIPT"), Staging: filepath.Join(runtime.Root, "rendering"), ToolDirectory: os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY")}, files)
 		exports := exporting.NewController(exportStore, engine, exporting.Publisher{Stager: exporting.CoreOriginalStager{Store: files}, Repository: publication}, journal)
+		visualConnection, e := segmenthandoff.New(filepath.Join(runtime.Root, "rendering"), runtime.Origin)
+		if e != nil {
+			journal.Close()
+			cleanup()
+			return nil, nil, e
+		}
+		deliveries := storage.SegmentDeliveries{Store: exportStore, Remote: visualConnection}
+		exportStore.Targets = visualConnection
+		exportStore.Handoffs = deliveries
+		exports.Handoffs = deliveries
 		if err := exports.RecoverObserved(ctx); err != nil && !onlyUnknownExportOutcomes(err) {
 			journal.Close()
 			cleanup()
@@ -145,6 +157,58 @@ func definition() apphost.Definition {
 			cleanup()
 			return nil, nil, err
 		}
+
+		if e := exports.RecoverObserved(ctx); e != nil && !onlyUnknownExportOutcomes(e) {
+			media.Close()
+			mediaRuntime.Close()
+			journal.Close()
+			cleanup()
+			return nil, nil, e
+		}
+		exportStore.RequireOutputMedia = true
+		exports.BeforeSettlement = func(ctx context.Context, owner, project, task string, published exporting.PublishedFile, output exporting.Output, check func(context.Context) error) error {
+			if e := exportStore.PrepareOutputMedia(ctx, owner, project, task, published, output, check); e != nil {
+				return e
+			}
+			if _, e := assetController.Retry(ctx, owner, project, published.ID, check); e != nil {
+				return e
+			}
+			ticker := time.NewTicker(100 * time.Millisecond)
+			defer ticker.Stop()
+			for {
+				ready, e := exportStore.OutputMediaReady(ctx, project, published.ID)
+				if e != nil {
+					return e
+				}
+				if ready {
+					return exportStore.PlaceBakeOutput(ctx, owner, project, task, published.ID, check)
+				}
+				select {
+				case <-ctx.Done():
+					return ctx.Err()
+				case <-ticker.C:
+				}
+			}
+		}
+
+		exports.Segments = storage.VideoSegmentsPublisher{Repository: publication, Stager: exporting.CoreOriginalStager{Store: files}, Temporary: mediaRuntime.Temporary}
+		snapshotStore := storage.Snapshots{Projects: store, Originals: files, Temporary: mediaRuntime.Temporary}
+		if err = snapshotStore.Recover(ctx); err != nil {
+			media.Close()
+			mediaRuntime.Close()
+			journal.Close()
+			cleanup()
+			return nil, nil, err
+		}
+		snapshotOps := snapshotting.New(snapshotStore)
+		projectRemovals := storage.ProjectRemovals{Projects: store, Originals: files}
+		if err = projectRemovals.Recover(ctx); err != nil {
+			media.Close()
+			mediaRuntime.Close()
+			journal.Close()
+			cleanup()
+			return nil, nil, err
+		}
 		workers, cancel := context.WithCancel(context.Background())
 		var group sync.WaitGroup
 		group.Go(func() { refs.Run(workers) })
@@ -154,7 +218,8 @@ func definition() apphost.Definition {
 			defer stopDrain()
 			exportErr := exports.PauseAndDrain(drain)
 			assetErr := assetController.PauseAndDrain(drain)
-			if err := errors.Join(exportErr, assetErr); err != nil {
+			snapshotErr := snapshotOps.PauseAndDrain(drain)
+			if err := errors.Join(exportErr, assetErr, snapshotErr); err != nil {
 				return err // Live workers still own their stores and evidence.
 			}
 			cancel()
@@ -165,28 +230,36 @@ func definition() apphost.Definition {
 		runtime.Editors.Configure(httpapi.EditorFlush, func(ctx context.Context) ([]protocol.LifecycleBlocker, error) {
 			defer exports.Resume() // The editor barrier controls explicit resume.
 			defer assetController.Resume()
+			defer snapshotOps.Resume()
 			exportErr := exports.PauseAndDrain(ctx)
 			assetErr := assetController.PauseAndDrain(ctx)
-			if err := errors.Join(exportErr, assetErr); err != nil {
+			snapshotErr := snapshotOps.PauseAndDrain(ctx)
+			if err := errors.Join(exportErr, assetErr, snapshotErr); err != nil {
 				return nil, err
 			}
 			return checks.Blockers(ctx)
 		})
 		mux := http.NewServeMux()
-		(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
+		(httpapi.VisualConnection{Client: visualConnection}).Install(mux)
+		(httpapi.Projects{Service: project.Service{Repository: store}, Remover: projectRemovals}).Install(mux)
 		(httpapi.FileBrowser{Store: store}).Install(mux)
+		(httpapi.ProjectFolder{Folders: files}).Install(mux)
 		frameEngine := compositor.New(os.Getenv("FPL_VIDEO_ENGINE_PYTHON"), os.Getenv("FPL_VIDEO_ENGINE_SCRIPT"), filepath.Join(runtime.Root, "rendering"), os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY"), files)
 		(httpapi.Reads{Records: store, Renderer: frameEngine}).Install(mux)
-		(httpapi.VideoExports{Records: store, Submitter: exports, Canceller: exports}).Install(mux)
+		(httpapi.Analysis{Records: store, Media: store, Renderer: frameEngine}).Install(mux)
+		(httpapi.VideoExports{Records: store, Submitter: exports, Canceller: exports, Remover: storage.ProjectAssetChanges{Projects: store, Originals: files}}).Install(mux)
 		(httpapi.ProjectTaskReads{Records: store}).Install(mux)
+		(httpapi.ProfessionalTasks{Records: store, Controller: exports, Downloads: storage.SegmentBundles{Projects: store, Publications: publication, Originals: files, Temporary: mediaRuntime.Temporary}}).Install(mux)
+		(httpapi.PreviewRenders{Records: store, Controller: exports, Cache: journal}).Install(mux)
+		(httpapi.ProjectSnapshots{Operations: snapshotOps, Media: assetController, Temporary: mediaRuntime.Temporary}).Install(mux)
 		(httpapi.ProjectAssets{Changes: storage.ProjectAssetChanges{Projects: store, Originals: files}, Sources: assetSources, Submitter: assetController, Retry: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Legacy: legacy, SourceOriginals: sourceassets.SourceOriginalBindings{DB: filesDB, Application: "dsh-video-editor", Service: "video"}, Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
-		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store}}).Install(mux)
+		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store, Merges: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
 		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {
 			return nil, nil, errors.Join(err, closeApp())
 		}
-		return mux, closeApp, nil
+		return httpapi.ProjectAccess(mux, store), closeApp, nil
 	}}
 }
 func main() {

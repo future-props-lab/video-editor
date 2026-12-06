@@ -70,7 +70,7 @@ func decodePublication(scope exporting.StageRequest, raw string) (*exporting.Pub
 		return nil, fault.New(409, "video_output_receipt_invalid", "原成片写入回执无效，请保留后核对")
 	}
 	record := records[0]
-	if record.ID == "" || record.OriginalFilename != scope.Filename || record.MIME != scope.MIME || record.Kind != "video" || record.ByteSize != scope.ByteSize || record.Revision < 0 || record.CreatedAt == "" {
+	if record.ID == "" || record.OriginalFilename != scope.Filename || record.MIME != scope.MIME || record.Kind != scope.Kind() || record.ByteSize != scope.ByteSize || record.Revision < 0 || record.CreatedAt == "" {
 		return nil, fault.New(409, "video_output_receipt_invalid", "原成片写入回执与描述不符")
 	}
 	return &record, nil
@@ -153,7 +153,7 @@ func (r *VideoPublicationRepository) Publish(ctx context.Context, scope exportin
 		if err = videoProjectWritable(ctx, tx, scope.Owner, scope.Project); err != nil {
 			return err
 		}
-		if err = exportWriteOne(ctx, tx, `INSERT INTO visual_assets(id,owner_user_id,video_editor_project_id,original_filename,display_name,storage_key,storage_version,media_kind,mime_type,byte_size,revision,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'video',?,?,0,?,?)`, record.ID, record.OwnerID, record.VideoProjectID.String, record.OriginalFilename, record.DisplayName, record.StorageKey, record.StorageVersion, record.MIMEType, record.ByteSize, record.CreatedAt, record.UpdatedAt); err != nil {
+		if err = exportWriteOne(ctx, tx, `INSERT INTO visual_assets(id,owner_user_id,video_editor_project_id,original_filename,display_name,storage_key,storage_version,media_kind,mime_type,byte_size,revision,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,0,?,?)`, record.ID, record.OwnerID, record.VideoProjectID.String, record.OriginalFilename, record.DisplayName, record.StorageKey, record.StorageVersion, record.Kind, record.MIMEType, record.ByteSize, record.CreatedAt, record.UpdatedAt); err != nil {
 			return err
 		}
 		result = exporting.Published(record)

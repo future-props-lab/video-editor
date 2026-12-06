@@ -21,7 +21,7 @@ func exportStage(h *OwnedVideoExport, o exporting.Observation) (exporting.StageR
 	if json.Unmarshal(h.frozen, &request) != nil {
 		return exporting.StageRequest{}, fault.New(409, "render_binding_conflict", "冻结成片请求无效")
 	}
-	return exporting.StageRequest{Owner: h.owner, Project: h.project, RequestID: strings.ReplaceAll(h.task, "-", ""), Filename: request.Filename, MIME: "video/mp4", SHA256: o.Output.SHA256, ByteSize: o.Output.ByteSize}, nil
+	return exporting.StageRequest{Owner: h.owner, Project: h.project, RequestID: strings.ReplaceAll(h.task, "-", ""), Filename: request.Filename, MIME: request.MIME(), SHA256: o.Output.SHA256, ByteSize: o.Output.ByteSize}, nil
 }
 
 // SettleObservedExport is deliberately not a resume-execution operation. It may
@@ -41,7 +41,53 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 	}
 	// A completed private note is insufficient: recover the application's actual
 	// immutable asset publication receipt before preparing source settlement.
-	if o.Phase == "completed" {
+	if o.Cache {
+		var request exporting.Request
+		if h.taskKind() != "preview_render" || json.Unmarshal(h.frozen, &request) != nil || !request.Preview || o.Phase != "completed" {
+			return ExportTask{}, fault.New(409, "preview_receipt_invalid", "预览观察范围无效")
+		}
+	}
+	if len(o.Segments) > 0 {
+		var request exporting.Request
+		if h.taskKind() != "segment_export" || json.Unmarshal(h.frozen, &request) != nil || len(request.Segments) != len(o.Segments) {
+			return ExportTask{}, fault.New(409, "segment_receipt_invalid", "分段观察范围无效")
+		}
+		if request.Destination != nil {
+			if o.Handoff == nil {
+				return ExportTask{}, segmentUnknown()
+			}
+			var receipt string
+			if err = s.db.QueryRowContext(ctx, `SELECT receipt FROM video_go_segment_handoffs_v1 WHERE task_id=? AND owner_user_id=?`, h.task, h.owner).Scan(&receipt); err != nil {
+				return ExportTask{}, err
+			}
+			actual, _ := json.Marshal(o.Handoff)
+			if receipt != string(actual) {
+				return ExportTask{}, segmentUnknown()
+			}
+		} else if o.Handoff != nil {
+			return ExportTask{}, segmentUnknown()
+		}
+		repo, ok := publications.(exporting.SegmentPublicationReceipts)
+		if !ok {
+			return ExportTask{}, fault.New(503, "segment_publication_unavailable", "分段回执未连接")
+		}
+		var outputs struct {
+			Segments []exporting.SegmentOutput `json:"segments"`
+		}
+		if json.Unmarshal(o.Output.Probe, &outputs) != nil {
+			return ExportTask{}, fault.New(409, "segment_receipt_invalid", "分段描述无效")
+		}
+		previous, err := repo.PriorSegments(ctx, h.owner, h.project, h.task, outputs.Segments)
+		if err != nil {
+			return ExportTask{}, err
+		}
+		a, _ := json.Marshal(previous)
+		b, _ := json.Marshal(o.Segments)
+		if previous == nil || string(a) != string(b) {
+			return ExportTask{}, fault.New(409, "segment_publication_unconfirmed", "分段原件发布回执未确认")
+		}
+	}
+	if o.Phase == "completed" && !o.Cache && len(o.Segments) == 0 {
 		if publications == nil {
 			return ExportTask{}, fault.New(503, "video_output_publication_unavailable", "成片发布回执未连接")
 		}
@@ -110,6 +156,13 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 		if json.Unmarshal(task.Detail, &detail) != nil {
 			return fault.New(409, "render_receipt_invalid", "原任务结果无效")
 		}
+		if h.taskKind() == "asset_bake" && o.Published != nil {
+			var payload map[string]json.RawMessage
+			if json.Unmarshal(h.payload, &payload) != nil {
+				return fault.New(409, "bake_receipt_invalid", "烘焙回执参数无效")
+			}
+			detail["effects"] = payload["effects"]
+		}
 		detail["nativeOutput"], err = json.Marshal(o.Output)
 		if err != nil {
 			return err
@@ -127,12 +180,30 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 		}
 		var output, errorText any
 		progress := task.Progress
+		if len(o.Segments) > 0 {
+			progress = 100
+			if err = settleNativeSegments(ctx, tx, h, o, detail); err != nil {
+				return err
+			}
+			body, err = json.Marshal(detail)
+			if err != nil {
+				return err
+			}
+		}
+		if o.Cache {
+			progress = 100
+		}
 		if o.Published != nil {
 			output = o.Published.ID
 			progress = 100
 		}
 		if o.Problem != "" {
 			errorText = o.Problem
+		}
+		if o.Phase == "cancelled" {
+			if err = settleSegmentCancellation(ctx, tx, h); err != nil {
+				return err
+			}
 		}
 		now := stamp()
 		if err = recordVideoExportMetadata(ctx, tx, h, o, now); err != nil {

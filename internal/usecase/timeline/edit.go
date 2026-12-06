@@ -17,7 +17,11 @@ type Repository interface {
 type Media interface {
 	TimelineFacts(context.Context, string, string, []string) (map[string]document.AssetFact, error)
 }
+type Merges interface {
+	MergeContexts(context.Context, string, string, document.Batch) (map[string]map[string]any, error)
+}
 type Service struct {
+	Merges     Merges
 	Repository Repository
 	Media      Media
 }
@@ -39,7 +43,14 @@ func (s Service) Execute(ctx context.Context, owner, id string, batch document.B
 	if err != nil {
 		return project.Timeline{}, err
 	}
-	candidate, err := source.Apply(batch)
+	contexts := map[string]map[string]any{}
+	if s.Merges != nil {
+		contexts, err = s.Merges.MergeContexts(ctx, owner, id, batch)
+		if err != nil {
+			return project.Timeline{}, err
+		}
+	}
+	candidate, err := source.ApplyWithMerges(batch, contexts)
 	if err != nil {
 		return project.Timeline{}, err
 	}

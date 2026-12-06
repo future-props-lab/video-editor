@@ -255,7 +255,8 @@ func guardTracks(value, op map[string]any) error {
 	return nil
 }
 
-func (d Document) Apply(batch Batch) (Document, error) {
+func (d Document) Apply(batch Batch) (Document, error) { return d.ApplyWithMerges(batch, nil) }
+func (d Document) ApplyWithMerges(batch Batch, contexts map[string]map[string]any) (Document, error) {
 	raw, err := contracts.NonNull("VideoEditorTimelineDocument", d.Value)
 	if err != nil {
 		return Document{}, err
@@ -274,6 +275,10 @@ func (d Document) Apply(batch Batch) (Document, error) {
 		}
 		kind := text(op["type"])
 		switch kind {
+		case "applyClipMerge", "undoClipMerge":
+			if err := applyMerge(value, op, contexts[text(op["taskId"])]); err != nil {
+				return Document{}, err
+			}
 		case "updateSettings":
 			copyAllowed(object(value["settings"]), object(op["patch"]), []string{"fps", "backgroundColor", "videoFitPolicyVersion"})
 		case "setAssetOrganization":

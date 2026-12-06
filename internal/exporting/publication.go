@@ -29,10 +29,16 @@ type StageRequest struct {
 }
 
 func (s StageRequest) Validate() error {
-	if !idPattern.MatchString(s.Owner) || !idPattern.MatchString(s.Project) || !publicationRequest.MatchString(s.RequestID) || !digestPattern.MatchString(s.SHA256) || s.ByteSize <= 0 || s.MIME != "video/mp4" {
+	if !idPattern.MatchString(s.Owner) || !idPattern.MatchString(s.Project) || !publicationRequest.MatchString(s.RequestID) || !digestPattern.MatchString(s.SHA256) || s.ByteSize <= 0 || (s.MIME != "video/mp4" && s.MIME != "video/quicktime" && s.MIME != "image/png") {
 		return invalid("成片发布范围无效")
 	}
-	request := Request{Document: json.RawMessage(`{}`), StartUS: 0, EndUS: 1, Filename: s.Filename, Files: []Input{}}
+	request := Request{Document: json.RawMessage(`{}`), StartUS: 0, EndUS: 1, Filename: s.Filename, Transparent: s.MIME == "video/quicktime", Files: []Input{}}
+	if s.MIME == "image/png" {
+		if !strings.HasSuffix(s.Filename, ".png") {
+			return invalid("图片文件名无效")
+		}
+		request.Filename = strings.TrimSuffix(s.Filename, ".png") + ".mp4"
+	}
 	return request.Validate()
 }
 
@@ -65,7 +71,7 @@ func ValidatePublicationRecord(scope StageRequest, record assets.Asset) error {
 		return fault.New(409, "video_output_scope_conflict", "成片存储标识无效")
 	}
 
-	if !idPattern.MatchString(record.ID) || record.OwnerID != scope.Owner || !record.VideoProjectID.Valid || record.VideoProjectID.String != scope.Project || record.ProjectID.Valid || record.GalgameProjectID.Valid || record.MotionProjectID.Valid || record.FolderID.Valid || record.OriginalFilename != scope.Filename || record.MIMEType != scope.MIME || record.Kind != "video" || record.ByteSize != scope.ByteSize || record.Revision != 0 || record.StorageVersion < 2 || record.StorageKey == "" || record.CreatedAt == "" || record.UpdatedAt == "" {
+	if !idPattern.MatchString(record.ID) || record.OwnerID != scope.Owner || !record.VideoProjectID.Valid || record.VideoProjectID.String != scope.Project || record.ProjectID.Valid || record.GalgameProjectID.Valid || record.MotionProjectID.Valid || record.FolderID.Valid || record.OriginalFilename != scope.Filename || record.MIMEType != scope.MIME || record.Kind != scope.Kind() || record.ByteSize != scope.ByteSize || record.Revision != 0 || record.StorageVersion < 2 || record.StorageKey == "" || record.CreatedAt == "" || record.UpdatedAt == "" {
 		return fault.New(409, "video_output_scope_conflict", "成片准备记录与发布范围不符")
 	}
 	return nil

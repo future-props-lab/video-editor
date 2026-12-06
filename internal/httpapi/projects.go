@@ -1,15 +1,23 @@
 package httpapi
 
 import (
+	"context"
 	"github.com/future-props-lab/fpl-core/apphost"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/jsonio"
 	"github.com/future-props-lab/video-editor/internal/project"
 	"github.com/google/uuid"
 	"net/http"
+	"strconv"
 )
 
-type Projects struct{ Service project.Service }
+type ProjectRemover interface {
+	RemoveProject(context.Context, string, string, int64, func(context.Context) error) error
+}
+type Projects struct {
+	Service project.Service
+	Remover ProjectRemover
+}
 
 func endpoint(next func(http.ResponseWriter, *http.Request) error) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -20,6 +28,24 @@ func endpoint(next func(http.ResponseWriter, *http.Request) error) http.HandlerF
 }
 func (p Projects) Install(mux *http.ServeMux) {
 	const base = "/v1/video-editor/projects"
+	mux.HandleFunc("DELETE "+base+"/{project}", endpoint(func(w http.ResponseWriter, r *http.Request) error {
+		actor, err := apphost.Current(r.Context())
+		if err != nil {
+			return err
+		}
+		expected, err := strconv.ParseInt(r.URL.Query().Get("expected_revision"), 10, 64)
+		if err != nil || expected < 0 {
+			return fault.New(422, "validation_error", "需要项目版本")
+		}
+		if p.Remover == nil {
+			return fault.New(503, "project_removal_unavailable", "项目删除暂不可用")
+		}
+		if err = p.Remover.RemoveProject(r.Context(), actor.OwnerID, r.PathValue("project"), expected, actor.Refresh); err != nil {
+			return err
+		}
+		jsonio.Write(w, 200, map[string]bool{"deleted": true})
+		return nil
+	}))
 	mux.HandleFunc("GET "+base, endpoint(func(w http.ResponseWriter, r *http.Request) error {
 		actor, err := apphost.Current(r.Context())
 		if err != nil {

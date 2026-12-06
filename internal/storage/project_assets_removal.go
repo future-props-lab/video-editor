@@ -54,6 +54,9 @@ func assetRemovalGuard(ctx context.Context, q mediaActivityQuery, owner, project
 	return err
 }
 func (s ProjectAssetChanges) RemoveAsset(ctx context.Context, owner, projectID, asset string, fresh func(context.Context) error) error {
+	return s.removeAsset(ctx, owner, projectID, asset, nil, 0, fresh)
+}
+func (s ProjectAssetChanges) removeAsset(ctx context.Context, owner, projectID, asset string, renderID *string, expected int64, fresh func(context.Context) error) error {
 	if err := assetFresh(ctx, fresh); err != nil {
 		return err
 	}
@@ -70,7 +73,7 @@ func (s ProjectAssetChanges) RemoveAsset(ctx context.Context, owner, projectID, 
 	if err = assetRemovalGuard(ctx, s.Projects.db, owner, projectID, asset); err != nil {
 		return err
 	}
-	change, err := project.FileMutationChange(uuid.NewString(), asset, revision, project.FileMutation{Project: projectID})
+	change, err := project.FileMutationChange(uuid.NewString(), asset, revision, project.FileMutation{Project: projectID, RenderID: renderID})
 	if err != nil {
 		return err
 	}
@@ -83,6 +86,15 @@ func (s ProjectAssetChanges) RemoveAsset(ctx context.Context, owner, projectID, 
 		return err
 	}
 	err = sqlite.Transaction(ctx, s.Projects.db, func(tx *sql.Tx) error {
+		if renderID != nil {
+			task, e := checkRenderRemoval(ctx, tx, owner, projectID, *renderID, expected)
+			if e != nil {
+				return e
+			}
+			if task.OutputAssetID == nil || *task.OutputAssetID != asset {
+				return fault.New(409, "revision_conflict", "成片原件已变化")
+			}
+		}
 		if _, err := load(ctx, tx, owner, projectID); err != nil {
 			return err
 		}
@@ -133,6 +145,11 @@ func (s ProjectAssetChanges) RemoveAsset(ctx context.Context, owner, projectID, 
 		}
 		if err = projectAssetWriteOne(ctx, tx, `DELETE FROM video_editor_asset_metadata WHERE asset_id=? AND project_id=? AND revision=?`, asset, projectID, revision); err != nil {
 			return err
+		}
+		if renderID != nil {
+			if err = removeRenderTask(ctx, tx, owner, projectID, *renderID, expected, &asset); err != nil {
+				return err
+			}
 		}
 		return s.Projects.References.Record(ctx, tx, prepared, revision+1, true)
 	})

@@ -5,7 +5,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from fpl_video_compositor.contracts.video_editor.timeline_document import VideoEditorTimelineDocument
+from fpl_video_compositor.contracts.video_editor.timeline_document import VideoEditorTimelineDocument, VideoEditorClip
+from fpl_video_compositor.rendering.local.text_layer import text_layer_png
+from fpl_video_compositor.rendering.local.audio_matching import match_audio, AudioMatchError
 from fpl_video_compositor.rendering.local.frame_renderer import render_plan_frame
 from fpl_video_compositor.rendering.local.inputs import RenderPlan
 from fpl_video_compositor.rendering.local.timeline_ranges import frame_asset_ids, timeline_duration_us
@@ -21,8 +23,25 @@ def local_file(value):
     return path
 
 def render(body):
-    if body.get("schema_version")!=1 or body.get("operation")!="frame":
+    if body.get("schema_version")!=1:
         raise ValueError("unsupported protocol")
+    operation=body.get("operation")
+    if operation=="text":
+        clip=VideoEditorClip.model_validate(body["clip"])
+        files=body.get("assets",{})
+        if clip.kind!="text" or set(files)!=({clip.font_asset_id} if clip.font_asset_id else set()):
+            raise ValueError("text source mismatch")
+        content=text_layer_png(clip,local_file(files[clip.font_asset_id]) if clip.font_asset_id else None)
+        if len(content)>12*1024*1024: raise ValueError("text output limit")
+        return {"content":base64.b64encode(content).decode("ascii")}
+    if operation=="audio-seams":
+        identity=body["asset_id"]
+        if set(body["assets"])!={identity}: raise ValueError("audio source mismatch")
+        result=match_audio(local_file(body["assets"][identity]),asset_id=identity,
+            duration_us=body["duration_us"],reference_end_us=body["reference_end_us"],
+            search_end_us=body["search_end_us"],rate=body["rate"])
+        return {"result":result.model_dump(mode="json",by_alias=True)}
+    if operation!="frame": raise ValueError("unsupported operation")
     document=VideoEditorTimelineDocument.model_validate(body["document"])
     time_us,width=body["time_us"],body["width"]
     if type(time_us) is not int or time_us<0 or time_us>timeline_duration_us(document) or type(width) is not int or not 320<=width<=1920:
@@ -45,6 +64,8 @@ try:
         raise ValueError("input limit")
     result=render(json.loads(raw))
     result["schema_version"]=1
+except AudioMatchError as exc:
+    result={"schema_version":1,"error":{"code":exc.code}}
 except (ValueError,KeyError,TypeError):
     result={"schema_version":1,"error":{"code":"frame_rejected"}}
 except Exception:

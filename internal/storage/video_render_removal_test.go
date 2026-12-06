@@ -1,0 +1,67 @@
+package storage
+
+import (
+	"context"
+	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"strings"
+	"testing"
+)
+
+func TestRealMP4RenderRemovalIsAtomicAndKeepsUnknownTasks(t *testing.T) {
+	s, c, _, _, project, input := controllerFixture(t, true)
+	ctx := context.Background()
+	fresh := func(context.Context) error { return nil }
+	task, err := c.CreateExport(ctx, "owner", project, input, fresh)
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitVideoExportIdle(t, c)
+	task, err = s.ExportTask(ctx, "owner", project, task.ID)
+	if err != nil || task.Status != "completed" || task.OutputAssetID == nil {
+		t.Fatal(task, err)
+	}
+	changes := ProjectAssetChanges{Projects: s.Projects, Originals: s.originals.(*assets.Store)}
+	if err = changes.RemoveRender(ctx, "foreign", project, task.ID, task.Revision, fresh); err == nil {
+		t.Fatal("foreign owner deleted render")
+	}
+	if err = changes.RemoveRender(ctx, "owner", project, task.ID, task.Revision-1, fresh); err == nil {
+		t.Fatal("stale revision deleted render")
+	}
+	if _, err = s.db.Exec(`CREATE TRIGGER ignore_render_delete BEFORE DELETE ON video_editor_tasks BEGIN SELECT RAISE(IGNORE); END`); err != nil {
+		t.Fatal(err)
+	}
+	if err = changes.RemoveRender(ctx, "owner", project, task.ID, task.Revision, fresh); err == nil {
+		t.Fatal("ignored task deletion committed")
+	}
+	if _, err = s.originals.(*assets.Store).Describe(ctx, "owner", *task.OutputAssetID); err != nil {
+		t.Fatal("rollback removed original", err)
+	}
+	if _, err = s.ExportTask(ctx, "owner", project, task.ID); err != nil {
+		t.Fatal("rollback removed task", err)
+	}
+	s.db.Exec(`DROP TRIGGER ignore_render_delete`)
+	// A terminal task with unsettled native evidence may not be cleared.
+	s.db.Exec(`UPDATE video_go_export_attempts_v1 SET phase='publishing' WHERE task_id=?`, task.ID)
+	if err = changes.RemoveRender(ctx, "owner", project, task.ID, task.Revision, fresh); err == nil {
+		t.Fatal("unknown result removed")
+	}
+	s.db.Exec(`UPDATE video_go_export_attempts_v1 SET phase='settled' WHERE task_id=?`, task.ID)
+	if err = changes.RemoveRender(ctx, "owner", project, task.ID, task.Revision, fresh); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.ExportTask(ctx, "owner", project, task.ID); err == nil {
+		t.Fatal("task still present")
+	}
+	if _, err = s.originals.(*assets.Store).Describe(ctx, "owner", *task.OutputAssetID); err == nil {
+		t.Fatal("original still visible")
+	}
+	if err = c.RecoverObserved(ctx); err != nil {
+		t.Fatal("deleted task blocks startup recovery", err)
+	}
+	// Immutable publication evidence survives source removal, including tombstones.
+	var receipt string
+	files := c.Publisher.Repository.(*VideoPublicationRepository)
+	if err = files.db.QueryRow(`SELECT result FROM asset_video_file_write_receipts WHERE owner_user_id=? AND request_id=?`, "owner", strings.ReplaceAll(task.ID, "-", "")).Scan(&receipt); err != nil || !strings.Contains(receipt, *task.OutputAssetID) {
+		t.Fatal("publication receipt lost", err)
+	}
+}
