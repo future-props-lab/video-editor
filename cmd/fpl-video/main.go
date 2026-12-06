@@ -8,6 +8,7 @@ import (
 	"github.com/future-props-lab/fpl-core/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/apphost/assets"
 	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/fpl-core/embedded"
 	"github.com/future-props-lab/fpl-core/protocol"
 	"github.com/future-props-lab/video-editor/internal/compositor"
 	"github.com/future-props-lab/video-editor/internal/exporting"
@@ -27,7 +28,7 @@ import (
 )
 
 func definition() apphost.Definition {
-	return apphost.Definition{ApplicationID: "dsh-video-editor", Version: "0.6.0-dev", Port: 9362, Editors: true, Upgrade: schema.Upgrade, Initialize: schema.Initialize, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
+	return apphost.Definition{DisplayName: "视频剪辑工坊", HomePath: "/apps/video-editor", Embedded: embedded.Provider{}, ApplicationID: "dsh-video-editor", Version: "0.6.0-dev", Port: 9362, Editors: true, Upgrade: schema.Upgrade, Initialize: schema.Initialize, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
 		db, err := schema.Open(ctx, runtime.Root, "video")
 		if err != nil {
 			return nil, nil, err

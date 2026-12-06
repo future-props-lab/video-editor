@@ -1,0 +1,18 @@
+# 剪辑工坊的单进程源码入口
+
+业务入口在公开 `apphost.Definition` 中装配 `embedded.Provider{}`。账号、模型配置与公共任务保存在本应用数据根的 `core/` 内；业务、文件和媒体任务仍由本提供方自己的存储与退出协议管理。公共实现及模型交换格式见 [Core 提供方说明](../../fpl-core/docs/embedded-go.md)。
+
+本机已有品牌资源时，先构建 Go 入口与本地前端，再运行：
+
+```sh
+node scripts/local-source.mjs start
+node scripts/local-source.mjs open
+node scripts/local-source.mjs status
+node scripts/local-source.mjs stop
+```
+
+默认读取仅本人可访问的 `.runtime/local-source.json`；也可显式传入 `--runtime /absolute/private/runtime.json`。单进程配置使用 `version: 2`、`mode: "embedded"`、`application: "dsh-video-editor"`，以及 `application_binary`、`application_root`、`application_port`、`web_root`、`environment`。路径必须明确且绝对。配置不接受 `core_binary`、`core_root`、`core_port`；启动器只调用本应用公开 CLI，窗口关闭先完成保存协议，再正常停止本应用，不控制别的工坊。
+
+新工作空间可通过 `fpl-video init --data-root <明确的新目录> --port <本应用端口>` 显式初始化。已有工作空间不能用 init 覆盖；缺失库、原身份或历史回执不可用时拒绝，不创建空白替代。旧 `version: 1` 配置仅作为已迁入来源根的外部 Core 兼容入口保留，启动器也不会替它拉起共享 Core。原账号范围向嵌入模式的交接必须使用公共迁入契约。
+
+2026-12-06 的三工坊隔离验收采用真实 Go 二进制、Chrome 和现有 Electron 外壳，运行 `2026-12-06T05-52-25-547Z-33439743` 已通过：三个工坊并行、本地进入、各进程仅一个应用监听端口、模型配置独立和显式互导、普通导出无明文 Key、一个退出/重启不改变其他进程与会话、原生窗口保存后只停止自己的后端，零供应商调用。[只读报告](../../../.testwithproof/exports/2026-12-06T05-52-25-547Z-33439743/index.html) 的截图仍待实际审阅者确认。该运行使用独立的新测试根，不代表原账号数据已完成单进程交接，也不代表正式桌面安装包已验收。
