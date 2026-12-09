@@ -256,6 +256,8 @@ func definition() apphost.Definition {
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store, Merges: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
 		(assetapi.Content{Store: files}).Install(mux)
+		frameExtractor := projectassets.NewFrameExtractor(os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY"), mediaRuntime.Temporary, files)
+		(httpapi.AssetFrames{Extractor: frameExtractor}).Install(mux)
 		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {
 			return nil, nil, errors.Join(err, closeApp())
 		}

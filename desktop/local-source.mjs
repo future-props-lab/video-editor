@@ -16,7 +16,7 @@ if(!runtimeStat.isFile()||runtimeStat.isSymbolicLink()||(runtimeStat.mode&0o077)
 const runtime=JSON.parse(await readFile(runtimePath,'utf8'));
 if(runtime.application!=='dsh-video-editor'||!isAbsolute(runtime.application_root)||!isAbsolute(runtime.application_binary)||target.origin!==`http://127.0.0.1:${runtime.application_port}`)throw Error('窗口与本工坊后端归属不符');
 const execute=promisify(execFile);
-async function service(action){const {stdout}=await execute(runtime.application_binary,[action,'--data-root',runtime.application_root],{env:{...process.env,...runtime.environment},timeout:240000,maxBuffer:1<<20});return JSON.parse(stdout)}
+async function service(action,...extra){const {stdout}=await execute(runtime.application_binary,[action,'--data-root',runtime.application_root,...extra],{env:{...process.env,...runtime.environment},timeout:240000,maxBuffer:1<<20});return JSON.parse(stdout)}
 mkdirSync(state,{recursive:true,mode:0o700});
 app.setName('视频剪辑工坊');app.setPath('userData',state);
 if(!app.requestSingleInstanceLock())app.quit();
@@ -35,22 +35,37 @@ else{
   window.webContents.setWindowOpenHandler(({url})=>{
    const u=new URL(url);if(u.origin===target.origin)void window.loadURL(url);else if(u.protocol==='https:')void shell.openExternal(url);return{action:'deny'};
   });
-  window.on('close',event=>{
-   if(allowed)return;
-   event.preventDefault();if(closing)return;closing=true;
-   void window.webContents.executeJavaScript(`(async()=>{
+  const unsaved=/editor_not_saved|editor_save_failed/;
+  const saveEditors=()=>window.webContents.executeJavaScript(`(async()=>{
     if(location.pathname.startsWith('/__desktop/'))return;
     const response=await fetch('/v1/auth/me');if(response.status===401)return;if(!response.ok)throw Error('无法核对当前账号');
     const me=await response.json(),request={scope:JSON.stringify(['dsh-video-editor',me.user.id]),pending:[]};
     window.dispatchEvent(new CustomEvent('fpl:close-editor-session',{detail:request}));
     const resumes=await Promise.all(request.pending);
     window.__fplNativeResumeEditorSession=async()=>{for(const resume of resumes)await resume()};
-   })()`).then(async()=>{const stopped=await service('stop');if(stopped.running)throw Error('本工坊后端尚未停止');allowed=true;window.close()}).catch(async error=>{
-    try{await service('resume');await window.webContents.executeJavaScript('window.__fplNativeResumeEditorSession?.()')}catch{}
-
-    console.error('保存与公开停机尚未确认:',error.message);
-    closing=false;void dialog.showMessageBox(window,{type:'error',message:'保存尚未确认，窗口继续保留',detail:String(error.message),buttons:['继续编辑']});
-   });
+   })()`);
+  const restore=async()=>{try{await service('resume');await window.webContents.executeJavaScript('window.__fplNativeResumeEditorSession?.()')}catch{}};
+  const closeNow=async discard=>{
+   if(closing)return;closing=true;
+   try{
+    if(!discard)await saveEditors();
+    const stopped=await service('stop',...(discard?['--discard']:[]));if(stopped.running)throw Error('本工坊后端尚未停止');
+    allowed=true;window.close();
+   }catch(error){
+    const discardable=unsaved.test(String(error.message));
+    const choice=await dialog.showMessageBox(window,discardable
+     ?{type:'warning',message:'还有未确认保存的编辑内容',detail:'关闭前的保存没有完成。可以重试保存后关闭，或明确放弃这些未保存内容。',buttons:['重试保存并关闭','放弃未保存内容并关闭','继续编辑'],defaultId:0,cancelId:2,noLink:true}
+     :{type:'error',message:'保存尚未确认，窗口继续保留',detail:String(error.message),buttons:['重试关闭','继续编辑'],defaultId:0,cancelId:1,noLink:true});
+    if(choice.response===0){closing=false;return closeNow(false)}
+    if(choice.response===1&&discardable){closing=false;return closeNow(true)}
+    await restore();closing=false;
+   }
+  };
+  window.on('close',event=>{
+   if(allowed)return;
+   event.preventDefault();
+   if(closing)return;
+   void closeNow(false);
   });
   await window.loadURL(target.href);
  }).catch(error=>{console.error(error.message);app.exit(1)});
