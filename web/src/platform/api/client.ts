@@ -1,3 +1,4 @@
+import { withEditorRequest } from "@fpl/core-ui/lifecycle";
 import {
   addApplicationBuild,
   observeApplicationBuild,
@@ -25,6 +26,8 @@ export { ApiError, type ProblemDetail } from "@platform/api/errors";
 export const api = createClient<paths>({
   baseUrl: import.meta.env.VITE_API_BASE || "",
   credentials: "include",
+  fetch: (request) =>
+    withEditorRequest("dsh-video-editor", request, (active) => fetch(active)),
 });
 
 function apiUrl(path: string): string {
@@ -53,16 +56,20 @@ export async function requestApi(
       new Request(apiUrl(path), { ...requestInit, credentials: "include" }),
     ),
   );
-  const response =
-    requestInit.body instanceof FormData && onProgress
-      ? await uploadRequest(
-          new Request(request, { signal }),
-          requestInit.body,
-          onProgress,
-        )
-      : signal
-        ? await fetch(request, { signal })
-        : await fetch(request);
+  const response = await withEditorRequest(
+    "dsh-video-editor",
+    request,
+    async (active) =>
+      requestInit.body instanceof FormData && onProgress
+        ? await uploadRequest(
+            new Request(active, { signal }),
+            requestInit.body,
+            onProgress,
+          )
+        : signal
+          ? await fetch(active, { signal })
+          : await fetch(active),
+  );
   observeApplicationBuild(response);
   if (response.status === 401) notifyAuthRequired();
   if (!response.ok) {
