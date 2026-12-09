@@ -85,21 +85,36 @@ export function VideoEditorTasksPage({
   const [deleteTarget, setDeleteTarget] = useState<VideoEditorTask | null>(
     null,
   );
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [batchTargets, setBatchTargets] = useState<VideoEditorTask[] | null>(
+    null,
+  );
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [batchMessage, setBatchMessage] = useState("");
+  const [batchError, setBatchError] = useState("");
   const canWrite = useAccountPermission("content.write");
   const queryClient = useQueryClient();
+  const invalidateRemovals = async (projectIds: string[]) => {
+    const keys = [
+      videoEditorQueryKeys.allTasks,
+      videoEditorQueryKeys.importSources,
+      ...[...new Set(projectIds)].flatMap((projectId) => [
+        videoEditorQueryKeys.renders(projectId),
+        videoEditorQueryKeys.assets(projectId),
+        videoEditorQueryKeys.timeline(projectId),
+      ]),
+    ];
+    await Promise.all(
+      keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    );
+  };
   const remove = useMutation({
     mutationFn: deleteVideoEditorRender,
     onSuccess: async (_result, task) => {
       setDeleteTarget(null);
-      await Promise.all(
-        [
-          videoEditorQueryKeys.allTasks,
-          videoEditorQueryKeys.renders(task.projectId),
-          videoEditorQueryKeys.assets(task.projectId),
-          videoEditorQueryKeys.timeline(task.projectId),
-          videoEditorQueryKeys.importSources,
-        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-      );
+      setSelectedIds((current) => current.filter((id) => id !== task.id));
+      await invalidateRemovals([task.projectId]);
     },
   });
   const cancelMerge = useMutation({
@@ -158,6 +173,58 @@ export function VideoEditorTasksPage({
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
+  const deletable = (task: VideoEditorTask) =>
+    canWrite && task.kind === "render" && !isActive(task);
+  const selectable = visible.filter(deletable);
+  const selectedSet = new Set(selectedIds);
+  const selectedTasks = all.filter(
+    (task) => selectedSet.has(task.id) && deletable(task),
+  );
+  const allSelectableSelected =
+    selectable.length > 0 && selectable.every((task) => selectedSet.has(task.id));
+  const toggleSelected = (id: string) =>
+    setSelectedIds((current) =>
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id],
+    );
+  const resetSelection = () => {
+    setSelecting(false);
+    setSelectedIds([]);
+    setBatchMessage("");
+    setBatchError("");
+  };
+  const deleteSelected = async () => {
+    const targets = batchTargets ?? [];
+    if (!targets.length) return;
+    setBatchBusy(true);
+    setBatchMessage("");
+    setBatchError("");
+    const failed: string[] = [];
+    const remaining: string[] = [];
+    let deleted = 0;
+    for (const task of targets) {
+      try {
+        await deleteVideoEditorRender(task);
+        deleted += 1;
+      } catch (error) {
+        remaining.push(task.id);
+        failed.push(
+          `${taskTitle(task)}：${error instanceof Error ? error.message : "删除失败"}`,
+        );
+      }
+    }
+    setSelectedIds(remaining);
+    setBatchTargets(null);
+    setBatchBusy(false);
+    setBatchMessage(
+      failed.length
+        ? `已删除 ${deleted} 个，${failed.length} 个未删除`
+        : `已删除 ${deleted} 个导出视频`,
+    );
+    if (failed.length) setBatchError(failed.join("；"));
+    await invalidateRemovals(targets.map((task) => task.projectId));
+  };
   const pending = projects.isLoading || tasks.isLoading;
   const error = projects.error ?? tasks.error;
   const refresh = async () => {
@@ -221,16 +288,75 @@ export function VideoEditorTasksPage({
             </button>
           ))}
         </div>
-        <label className="ve-tasks-search">
-          <Search aria-hidden />
-          <input
-            aria-label="搜索渲染任务"
-            placeholder="搜索文件或项目名称"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </label>
+        <div className="ve-tasks-tools">
+          <label className="ve-tasks-search">
+            <Search aria-hidden />
+            <input
+              aria-label="搜索渲染任务"
+              placeholder="搜索文件或项目名称"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+          {canWrite ? (
+            <button
+              className="ve-task-button"
+              aria-pressed={selecting}
+              onClick={() => {
+                if (selecting) {
+                  resetSelection();
+                } else {
+                  setSelecting(true);
+                  setBatchMessage("");
+                  setBatchError("");
+                }
+              }}
+            >
+              {selecting ? "退出批量删除" : "批量删除"}
+            </button>
+          ) : null}
+        </div>
       </div>
+      {selecting ? (
+        <div
+          className="ve-tasks-selection"
+          role="region"
+          aria-label="批量删除导出视频"
+        >
+          <span>已选择 {selectedTasks.length} 项</span>
+          <button
+            type="button"
+            className="ve-task-button"
+            disabled={!selectable.length}
+            onClick={() =>
+              setSelectedIds(
+                allSelectableSelected ? [] : selectable.map((task) => task.id),
+              )
+            }
+          >
+            {allSelectableSelected ? "取消全选" : "全选当前列表"}
+          </button>
+          <button
+            type="button"
+            className="ve-task-button danger"
+            disabled={!selectedTasks.length || batchBusy}
+            onClick={() => {
+              setBatchMessage("");
+              setBatchError("");
+              setBatchTargets(selectedTasks);
+            }}
+          >
+            <Trash2 aria-hidden />
+            删除选中
+          </button>
+          {batchMessage ? <span role="status">{batchMessage}</span> : null}
+          {batchError ? (
+            <span role="alert" className="ve-tasks-selection-error">
+              {batchError}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <QueryFeedback
         error={error}
         pending={pending}
@@ -246,10 +372,22 @@ export function VideoEditorTasksPage({
           return (
             <article
               key={task.id}
-              className={`ve-task-card ${task.status}`}
+              className={`ve-task-card ${task.status}${
+                selectedSet.has(task.id) ? " selected" : ""
+              }`}
               aria-label={title}
             >
               <div className="ve-task-main">
+                {selecting && deletable(task) ? (
+                  <label className="ve-task-check">
+                    <input
+                      type="checkbox"
+                      checked={selectedSet.has(task.id)}
+                      aria-label={`选择“${title}”`}
+                      onChange={() => toggleSelected(task.id)}
+                    />
+                  </label>
+                ) : null}
                 <div className="ve-task-icon">
                   <Icon aria-hidden />
                 </div>
@@ -392,6 +530,19 @@ export function VideoEditorTasksPage({
         onConfirm={() => {
           if (deleteTarget && canWrite) remove.mutate(deleteTarget);
         }}
+      />
+      <ConfirmDialog
+        open={Boolean(batchTargets)}
+        title={`删除选中的 ${batchTargets?.length ?? 0} 个导出视频？`}
+        description={
+          <>
+            将删除这些任务记录和导出文件，此操作不可恢复。剪辑工程和源素材会保留。
+          </>
+        }
+        confirmLabel="确认删除"
+        pending={batchBusy}
+        onCancel={() => setBatchTargets(null)}
+        onConfirm={() => void deleteSelected()}
       />
     </section>
   );

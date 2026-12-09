@@ -18,7 +18,7 @@ if(runtime.application!=='dsh-video-editor'||!isAbsolute(runtime.application_roo
 const execute=promisify(execFile);
 async function service(action){const {stdout}=await execute(runtime.application_binary,[action,'--data-root',runtime.application_root],{env:{...process.env,...runtime.environment},timeout:240000,maxBuffer:1<<20});return JSON.parse(stdout)}
 mkdirSync(state,{recursive:true,mode:0o700});
-app.setName('剪辑工坊');app.setPath('userData',state);
+app.setName('视频剪辑工坊');app.setPath('userData',state);
 if(!app.requestSingleInstanceLock())app.quit();
 else{
  let window,closing=false,allowed=false;
@@ -48,6 +48,7 @@ else{
    })()`).then(async()=>{const stopped=await service('stop');if(stopped.running)throw Error('本工坊后端尚未停止');allowed=true;window.close()}).catch(async error=>{
     try{await service('resume');await window.webContents.executeJavaScript('window.__fplNativeResumeEditorSession?.()')}catch{}
 
+    console.error('保存与公开停机尚未确认:',error.message);
     closing=false;void dialog.showMessageBox(window,{type:'error',message:'保存尚未确认，窗口继续保留',detail:String(error.message),buttons:['继续编辑']});
    });
   });

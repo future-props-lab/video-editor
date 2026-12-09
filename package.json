@@ -16,10 +16,10 @@
     "build:web": "node scripts/build-web.mjs",
     "build": "node scripts/build-web.mjs",
     "test": "node --test tests/*.test.mjs",
-    "start": "node scripts/application.mjs start",
-    "stop": "node scripts/application.mjs stop",
-    "status": "node scripts/application.mjs status",
-    "open": "node scripts/application.mjs open",
+    "start": "node scripts/local-source.mjs start",
+    "stop": "node scripts/local-source.mjs stop",
+    "status": "node scripts/local-source.mjs status",
+    "open": "node scripts/local-source.mjs open",
     "setup": "python3 scripts/setup.py",
     "pack:plugin": "node scripts/pack-plugin.mjs",
     "release:service": "python3 scripts/release-service.py",
@@ -44,7 +44,7 @@
     "@deepseek-ai/schemastery": "~3.18.5"
   },
   "icon": "./src/icon.svg",
-  "description": "\u89c6\u9891\u526a\u8f91\u5de5\u574a\u72ec\u7acb\u5e94\u7528\u4e0e DSH \u8fde\u63a5\u63d2\u4ef6",
+  "description": "视频剪辑工坊独立应用与 DSH 连接插件",
   "os": [
     "darwin"
   ],

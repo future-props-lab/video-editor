@@ -14,7 +14,7 @@
 | 工程包 | 原 portable ZIP 格式，逐原件 SHA／长度、路径和 Unicode casefold 冲突检查；新项目及全新素材身份，重映射时间线和素材组织 |
 | 成片／工程删除 | 当前版本与活动／unknown 保护；实际文件进入公共删除流程；保留私有审计和恢复凭证，公开读取立即隐藏 |
 | 打开项目目录 | 只接受本机当前会话和本账号注册项目；目录由公共资产组件决定，不能传任意路径；未实际打开 Finder 验收 |
-| 分段导入视觉画布 | 已接独立账号范围连接、远端目标列表、目标 CAS 与 prepare／commit／status／abort；真实两账号 UI、原件 SHA、响应丢失及撤销通过，见[使用与合同](visual-segment-connection.md) |
+| 分段导入视觉画布 | 已接独立账号范围连接、远端目标列表、目标 CAS 与 prepare／commit／status／abort；真实两账号 UI、原件 SHA、响应丢失及撤销通过，见[使用与合同](../../../docs/visual-segment-connection.md) |
 
 公开旧版 `/v1/video-editor/` 路由清单有完整安装对照测试；路由存在不替代实际业务验收。
 
@@ -26,7 +26,7 @@
 
 工程包导入使用现有 `video_import_batches` 加原生所有权标记：先隐形暂存并 seal、再提交来源决定、再结算 Core 原件与新项目。未知历史批次不能被新请求收养。后台导入有界，服务停止时纳入 drain。原工程、原任务与未知状态保持。
 
-工程删除采用私有 tombstone，以避免级联删除原任务后导致私有媒体／导出恢复凭证失去依据。公开项目、文件浏览器、编辑与助手读取都隐藏删除工程；公共项目／时间线引用已删除后才进入资产删除队列。详见[决定](../.agent-workbench/notes/implemented/architecture/2026-12-06-video-native-remaining.md)。
+工程删除采用私有 tombstone，以避免级联删除原任务后导致私有媒体／导出恢复凭证失去依据。公开项目、文件浏览器、编辑与助手读取都隐藏删除工程；公共项目／时间线引用已删除后才进入资产删除队列。详见[决定](../../notes/implemented/architecture/2026-12-06-video-native-remaining.md)。
 
 本轮清单针对现有公开剪辑能力和视觉分段交接。历史 Motion／Galgame 私有推送协议继续属于显式旧版兼容；未据此声称已验证其他提供方的新独立账号协议。工程包保留既有 Galgame 来源、修订和编译器字段。
 
@@ -37,15 +37,15 @@
 - TestWithProof `2026-12-06T13-55-25-925Z-4cad594b` 的真实 Chrome 全流程通过：全新隔离本地账号，UI 新建并上传视频／音频／图片／字体、文字 PNG、音频候选、UI 合并和撤销、缓存实际播放、烘焙、分段 ZIP、工程包、成片及工程删除、公开停止和同根重启。二进制 SHA256 `f60da8862537120b9d2903e4138c6eda52deec5314240e4ac7f5658daf365977`，0 模型调用。该轮包含项目页真实明暗切换及宽窄布局；编辑器沿用原固定深色界面。
 - 首轮 `.ttf` 扩展名与实际 OTF 内容不符，旧版同样拒绝；使用同一字体字节的正确 `.otf` 名后通过。其余重跑修正了测试多选键、请求字段、界面就绪等待和重复关闭会话；保留全部父运行链。
 
-最终联合运行 `2026-12-06T14-28-06-274Z-f0006de9` 全部通过，证据完整：[可复核报告](../.testwithproof/exports/2026-12-06T14-28-06-274Z-f0006de9/index.html)。基线二进制 `dfff5f1c…` 在同根已有账号／项目／四类素材上正常 stop → upgrade → start；新二进制 `06d91f0d…`，视觉 `cd4ce36e…`，Core `36fe809`，视觉提交 `45e2f6d`。两独立账号首次 UI 导入和显式新画布均成功，完整原件 SHA 相同并用 ffmpeg 实际解码。真实丢失 commit 响应后仅 status 核对：files=2、prepare=1、commit=1、status=2；画布只追加一组节点。撤销后目标列表及新建任务准入均 403，未增加任务。Source 同根重启和两端公共 stop 通过，0 pageerror、0 模型调用。
+最终联合运行 `2026-12-06T14-28-06-274Z-f0006de9` 全部通过，证据完整：[可复核报告](../../../.testwithproof/exports/2026-12-06T14-28-06-274Z-f0006de9/index.html)。基线二进制 `dfff5f1c…` 在同根已有账号／项目／四类素材上正常 stop → upgrade → start；新二进制 `06d91f0d…`，视觉 `cd4ce36e…`，Core `36fe809`，视觉提交 `45e2f6d`。两独立账号首次 UI 导入和显式新画布均成功，完整原件 SHA 相同并用 ffmpeg 实际解码。真实丢失 commit 响应后仅 status 核对：files=2、prepare=1、commit=1、status=2；画布只追加一组节点。撤销后目标列表及新建任务准入均 403，未增加任务。Source 同根重启和两端公共 stop 通过，0 pageerror、0 模型调用。
 
 真实联调修复了 Core 带 webRoot 时将 `/_internal/v1/` 错送 SPA 的问题，以及 Source 新建目标在准入前漏查连接撤销的问题，均留有失败父运行链和回归。发送端全仓 race、连接 HTTP race、取消前 abort／未知 commit 只读恢复、类型检查、本机品牌前端构建与插件启停通过。
 
 截图人审仍由用户完成；未冒充批准。测试使用隔离合成媒体，不代表生产容量或正式桌面载荷。原账号源码版本采用另留验证记录。
 
 
-固定提交快照复验 `2026-12-06T14-38-58-856Z-a13dad31` 全链 passed，证据完整：[最终候选报告](../.testwithproof/exports/2026-12-06T14-38-58-856Z-a13dad31/index.html)。Source 二进制 SHA256 `bd56d0fe9500c2d0eb3f0d52bc0701185375e4d80d7f423a05661c34ca79495b`；视觉 `a7d95bd82f6a7f38c2db6a210b5751d55d6200bd03e45c4a24f6f66795be5df5`。完整工作树 race 已通过；固定源码快照首次漏带测试 oracle 的原 Python／脚本，补同一提交文件后相关两包 race 通过，其余包首次已通过。固定候选首次在末尾发现测试关闭后仍复用同一浏览器窗口的封存会话；改为真实新窗口承接后零非预期 HTTP 错误，保留失败父链。
+固定提交快照复验 `2026-12-06T14-38-58-856Z-a13dad31` 全链 passed，证据完整：[最终候选报告](../../../.testwithproof/exports/2026-12-06T14-38-58-856Z-a13dad31/index.html)。Source 二进制 SHA256 `bd56d0fe9500c2d0eb3f0d52bc0701185375e4d80d7f423a05661c34ca79495b`；视觉 `a7d95bd82f6a7f38c2db6a210b5751d55d6200bd03e45c4a24f6f66795be5df5`。完整工作树 race 已通过；固定源码快照首次漏带测试 oracle 的原 Python／脚本，补同一提交文件后相关两包 race 通过，其余包首次已通过。固定候选首次在末尾发现测试关闭后仍复用同一浏览器窗口的封存会话；改为真实新窗口承接后零非预期 HTTP 错误，保留失败父链。
 
 用户随后明确授权原账号升级，已通过公开 stop → 自动备份／upgrade → start 采用固定源码候选并 ready。实际采用为 Source `a61bb55` 的同一业务代码，加 Core `7aa16a6` 的重复编辑屏障升级兼容修复（最终依赖锁含此修复及文档）。原升级的 map 重编码改变 owner 字段顺序，旧交接按字节拒绝；公开 upgrade 在完整原交接与精确旧编码回执核验后恢复原 owner 字节，未清除／改写历史交接。
 
-原账号只读真实 Chrome `2026-12-06T14-49-42-879Z-068a79dc` passed：[原账号报告](../.testwithproof/exports/2026-12-06T14-49-42-879Z-068a79dc/index.html)。原账号、项目、原件完整读取、原生 PNG 停帧与本次窗口公开关闭通过，0 模型／页面异常。停机升级及浏览器后复核：59 张原业务表和 12 份账号／交接元数据全文摘要全部相同，原 SQL 前缀不变；4 新表均空、自动备份 complete，未重放旧任务。采用二进制 SHA256 `dc3d003b9e9085d60b07ae6bc12a99c3bb56ce6c60c154f008da2d55a1cf7543`，正式运行目录 `.runtime/native-remaining/a61bb55-core-7aa16a6289cc/`，保留旧配置与备份。Core 完整 apphost race 通过。未推送或正式安装，截图人审 pending。
+原账号只读真实 Chrome `2026-12-06T14-49-42-879Z-068a79dc` passed：[原账号报告](../../../.testwithproof/exports/2026-12-06T14-49-42-879Z-068a79dc/index.html)。原账号、项目、原件完整读取、原生 PNG 停帧与本次窗口公开关闭通过，0 模型／页面异常。停机升级及浏览器后复核：59 张原业务表和 12 份账号／交接元数据全文摘要全部相同，原 SQL 前缀不变；4 新表均空、自动备份 complete，未重放旧任务。采用二进制 SHA256 `dc3d003b9e9085d60b07ae6bc12a99c3bb56ce6c60c154f008da2d55a1cf7543`，正式运行目录 `.runtime/native-remaining/a61bb55-core-7aa16a6289cc/`，保留旧配置与备份。Core 完整 apphost race 通过。未推送或正式安装，截图人审 pending。

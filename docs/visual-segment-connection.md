@@ -30,4 +30,4 @@ commit 响应丢失只查询同一 task／scope 的 status。没有 published �
 
 先在联合工作区用明确的 Go toolchain 构建本应用到 `.local/remaining-migration/fpl-video-next`，构建视觉提供方到同目录 `fpl-visual-next`，并运行本应用 `pnpm build:local`。将迁移前已发布二进制保存为 `.local/remaining-migration/fpl-video-before`（或设置 `FPL_VIDEO_BASELINE_BINARY`），用于真实停机升级兼容验收。测试使用已安装的隔离媒体 Python、ffmpeg 和两个全新根，不读取真实账号业务。
 
-`twp --project "$PWD" --json run --criterion native-migration.remaining` 运行完整浏览器链，包含连接粘贴、目标导出、原件字节比对、目标视频解码、受控丢失 commit 响应、只读核对和授权撤销。实际运行与报告链接见[迁移验收](go-remaining-migration.md)。
+`twp --project "$PWD" --json run --criterion native-migration.remaining` 运行完整浏览器链，包含连接粘贴、目标导出、原件字节比对、目标视频解码、受控丢失 commit 响应、只读核对和授权撤销。实际运行与报告链接见[迁移验收](../.agent-workbench/requirements/%E8%BF%9B%E8%A1%8C%E4%B8%AD/go-remaining-migration.md)。

@@ -22,4 +22,4 @@ Go 保持原业务 SQL、编辑 CAS、任务及发布回执；冻结请求扩展
 
 ## Verification
 
-全仓 Go race、Core 资产 race、4 项插件启停及真实 Chrome `4cad594b` 及两账号联合运行 `f0006de9` 通过，覆盖真实媒体与正常同根重启；SQL IGNORE、外部范围、来源版本变化和未知结果负例通过。当前固定深色编辑器与真实项目页主题证据分别记录；人审未代签。详见[迁移验收](../../../../docs/go-remaining-migration.md)。
+全仓 Go race、Core 资产 race、4 项插件启停及真实 Chrome `4cad594b` 及两账号联合运行 `f0006de9` 通过，覆盖真实媒体与正常同根重启；SQL IGNORE、外部范围、来源版本变化和未知结果负例通过。当前固定深色编辑器与真实项目页主题证据分别记录；人审未代签。详见[迁移验收](../../../requirements/%E8%BF%9B%E8%A1%8C%E4%B8%AD/go-remaining-migration.md)。

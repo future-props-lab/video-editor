@@ -1,6 +1,6 @@
 # Go 本地剪辑导出迁移
 
-> 2026-12-06 当前状态见[剩余迁移与验收](go-remaining-migration.md)。本文保留早期普通导出组件与阶段性装配记录。
+> 2026-12-06 当前状态见[剩余迁移与验收](../.agent-workbench/requirements/%E8%BF%9B%E8%A1%8C%E4%B8%AD/go-remaining-migration.md)。本文保留早期普通导出组件与阶段性装配记录。
 
 本应用新增 `internal/exporting`：导出预检、不可变请求合同和独立本地执行端口。它复用同一份已迁移的 timeline DTO、画面 evaluator、音频接缝/速度规则与字体，不导入旧 HTTP 服务、身份或 SQL，也不调用模型。
 

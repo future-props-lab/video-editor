@@ -122,4 +122,8 @@ func TestVideoFileMutationUsesProjectProjectionAndOriginalReceiptNotAssetRevisio
 			t.Fatal(raw)
 		}
 	}
+	facts.receiptErr = sql.ErrNoRows
+	if err = policy.ValidateFileMutation(ctx, facts, change, original); err != nil {
+		t.Fatal("historical export without a publication receipt cannot be removed", err)
+	}
 }

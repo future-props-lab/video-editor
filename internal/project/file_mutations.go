@@ -176,7 +176,10 @@ func (p ReferencePolicy) ValidateFileMutation(ctx context.Context, facts assets.
 	if scope.RenderID != nil {
 		receipt, err := facts.WriteReceipt(ctx, assets.VideoProject, strings.ReplaceAll(*scope.RenderID, "-", ""))
 		if err == sql.ErrNoRows {
-			return fault.New(404, "not_found", "成片原件回执不存在")
+			// Historical exports may predate the publication receipt ledger.
+			// Absence must not prevent an explicit removal of this owned project
+			// asset; the task adapter checks its output binding and revision.
+			return nil
 		}
 		if err != nil {
 			return err

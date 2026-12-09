@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"github.com/future-props-lab/fpl-kit/fault"
 	"github.com/future-props-lab/fpl-kit/sqlite"
 )
@@ -73,7 +74,19 @@ func (s ProjectAssetChanges) RemoveRender(ctx context.Context, owner, project, i
 		return err
 	}
 	if task.OutputAssetID != nil {
-		return s.removeAsset(ctx, owner, project, *task.OutputAssetID, &id, expected, fresh)
+		if s.Originals == nil {
+			return fault.New(503, "asset_changes_unavailable", "素材变更端口未连接")
+		}
+		_, err = s.Originals.Describe(ctx, owner, *task.OutputAssetID)
+		if err == nil {
+			return s.removeAsset(ctx, owner, project, *task.OutputAssetID, &id, expected, fresh)
+		}
+		var problem *fault.Error
+		if !errors.As(err, &problem) || problem.Status != 404 || problem.Code != "not_found" {
+			return err
+		}
+		// The task can outlive its deleted output. Remove only the stale task,
+		// preserving project edits, source assets and publication evidence.
 	}
 	if err = assetFresh(ctx, fresh); err != nil {
 		return err
@@ -83,9 +96,19 @@ func (s ProjectAssetChanges) RemoveRender(ctx context.Context, owner, project, i
 		if err != nil {
 			return err
 		}
-		if current.OutputAssetID != nil {
+		if (current.OutputAssetID == nil) != (task.OutputAssetID == nil) || current.OutputAssetID != nil && *current.OutputAssetID != *task.OutputAssetID {
 			return fault.New(409, "revision_conflict", "成片原件已变化")
 		}
-		return removeRenderTask(ctx, tx, owner, project, id, expected, nil)
+		if current.OutputAssetID != nil {
+			if _, err := s.Originals.Describe(ctx, owner, *current.OutputAssetID); err == nil {
+				return fault.New(409, "revision_conflict", "成片原件已变化")
+			} else {
+				var problem *fault.Error
+				if !errors.As(err, &problem) || problem.Status != 404 || problem.Code != "not_found" {
+					return err
+				}
+			}
+		}
+		return removeRenderTask(ctx, tx, owner, project, id, expected, current.OutputAssetID)
 	})
 }

@@ -10,8 +10,8 @@ export const inject = ["dshCore"];
 export const name = "dsh-video-editor";
 export const Config = Schema.object({
   manageService: Schema.boolean()
-    .default(true)
-    .description("需要连接时启动服务；停用插件保持应用运行"),
+    .default(false)
+    .description("连接已启动的应用；高级启停须明确选择本应用的运行程序和数据"),
   goExecutable: Schema.string().description('高级：明确选择已安装 Go 应用可执行文件'),
   goDataRoot: Schema.string().description('对应的既有 Go 数据根；启动不初始化或迁移'),
   goWebRoot: Schema.string().description('可选的 Go 页面构建目录'),
@@ -19,14 +19,14 @@ export const Config = Schema.object({
     "独立服务安装目录；留空使用本机安装包登记",
   ),
   endpoint: Schema.string()
-    .default("http://127.0.0.1:9361")
+    .default("http://127.0.0.1:9362")
     .description("独立工坊服务地址"),
   credentialFile: Schema.string().description(
     "应用初始化生成的 plugin.json 路径",
   ),
 });
 export const apply = (ctx, config = {}) => {
-  const endpoint = new URL(config.endpoint || "http://127.0.0.1:9361");
+  const endpoint = new URL(config.endpoint || "http://127.0.0.1:9362");
   if (
     endpoint.protocol !== "http:" ||
     endpoint.hostname !== "127.0.0.1" ||
@@ -53,9 +53,9 @@ export const apply = (ctx, config = {}) => {
             keepRunningOnDispose: true,
             manifest: new URL("./runtime/service.json", import.meta.url),
           });
-    if (config.manageService !== false && !service)
+    if (config.manageService === true && !service)
       throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
-    if (config.manageService !== false && (config.goExecutable || config.goDataRoot || config.goWebRoot) && typeof service?.nativeStatus !== 'function') {
+    if (config.manageService === true && (config.goExecutable || config.goDataRoot || config.goWebRoot) && typeof service?.nativeStatus !== 'function') {
       await service?.dispose?.();
       throw new Error('当前 Core 连接器未提供 Go 原生启停合同，请更新 Core 插件。');
     }
