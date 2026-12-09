@@ -1,3 +1,4 @@
+import { usePlaybackClock } from "./usePlaybackClock";
 import {useEditorSave} from '@fpl/core-ui/lifecycle';
 import type { TransformDraft } from "./transformModel";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
@@ -216,30 +217,7 @@ export function useVideoEditor(projectId: string) {
     },
     [durationUs, playing],
   );
-  useEffect(() => {
-    if (!playing || mediaClockActive) return;
-    clock.current = {
-      startedAt: performance.now(),
-      startedUs: playheadRef.current,
-    };
-    let frame = 0;
-    const tick = () => {
-      const next =
-        clock.current.startedUs +
-        (performance.now() - clock.current.startedAt) * 1000;
-      if (next >= durationUs) {
-        playheadRef.current = durationUs;
-        setPlayheadState(durationUs);
-        setPlaying(false);
-        return;
-      }
-      playheadRef.current = next;
-      setPlayheadState(next);
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [durationUs, playing, mediaClockActive]);
+  usePlaybackClock({playing, mediaClockActive, durationUs, clock, playheadRef, setPlayheadState, setPlaying});
   const reportPlaybackTime = useCallback(
     (timeUs: number) => {
       const next = Math.max(0, Math.min(durationUs, timeUs));
