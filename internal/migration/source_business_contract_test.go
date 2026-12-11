@@ -17,7 +17,7 @@ import (
 // No Source package/server/import is started. It checks timeline remapping and
 // actual segment settlement shapes, not all Pydantic/HTTP inputs.
 func TestSourceBusinessPinnedPureSourceOracle(t *testing.T) {
-	root, e := filepath.Abs("../../python/fpl_video")
+	root, e := filepath.Abs("../../maintenance/reference-python/python/fpl_video")
 	if e != nil {
 		t.Fatal(e)
 	}

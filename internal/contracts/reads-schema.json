@@ -1,10 +1,10 @@
 {
   "x-fpl-source-sha256": {
-    "python/fpl_video/contracts/video_editor/timeline_document.py": "0d31ebdcf21cbc2f5b3ff4b61fa000b4f852c16c6ad2c5d1a694bd3dcca8f6fb",
-    "python/fpl_video/editor/schemas/base.py": "1674cbc89bbd341c607775fb1ac8d31db38cbb84ac2ccc7351d8dcc904d9d8b6",
-    "python/fpl_video/editor/schemas/clip_merge.py": "018f31c117b134e80b47ded13994dec44654cc506bbf4a722119bd2c28d9487d",
-    "python/fpl_video/editor/schemas/preview_render.py": "1a10478fc90aeddf6560da239eb9f26c749e1680892b158cecae1ac9ec450b99",
-    "python/fpl_video/editor/schemas/timeline.py": "8fc78e2e121c55668c847b9ded2f27db0eb9b499fc0767d2930369679188f94f"
+    "maintenance/reference-python/python/fpl_video/contracts/video_editor/timeline_document.py": "0d31ebdcf21cbc2f5b3ff4b61fa000b4f852c16c6ad2c5d1a694bd3dcca8f6fb",
+    "maintenance/reference-python/python/fpl_video/editor/schemas/base.py": "1674cbc89bbd341c607775fb1ac8d31db38cbb84ac2ccc7351d8dcc904d9d8b6",
+    "maintenance/reference-python/python/fpl_video/editor/schemas/clip_merge.py": "018f31c117b134e80b47ded13994dec44654cc506bbf4a722119bd2c28d9487d",
+    "maintenance/reference-python/python/fpl_video/editor/schemas/preview_render.py": "1a10478fc90aeddf6560da239eb9f26c749e1680892b158cecae1ac9ec450b99",
+    "maintenance/reference-python/python/fpl_video/editor/schemas/timeline.py": "8fc78e2e121c55668c847b9ded2f27db0eb9b499fc0767d2930369679188f94f"
   },
   "x-fpl-generator-sha256": "752d35fbb1c4fb8b5063e871e1e9503527b2a93e64c812086970f4de385c8ce1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",

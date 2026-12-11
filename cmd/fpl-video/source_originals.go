@@ -5,9 +5,9 @@ import (
 	"database/sql"
 	"path/filepath"
 
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/apphost/assets"
-	"github.com/future-props-lab/fpl-core/apphost/sourceassets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
 )
 
 const sourceOriginalMaxBytes int64 = 64 << 30

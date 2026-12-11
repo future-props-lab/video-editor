@@ -1,6 +1,6 @@
 # 剪辑 Go 来源迁入核验
 
-本阶段已具备提供方独立的离线命令 `fpl-migrate-video`。命令通过 Core 公开 [sourcebusiness.Reader](../../../../fpl-core/apphost/sourcebusiness/README.md) 复制并核对显式冻结数据库，仅解释本应用自己的历史表、账号归属及引用槽位。源服务不启动，原数据库不由 SQLite 打开。
+本阶段已具备提供方独立的离线命令 `fpl-migrate-video`。命令通过 Core 公开 [sourcebusiness.Reader](../../../../fpl-core/packages/go/apphost/sourcebusiness/README.md) 复制并核对显式冻结数据库，仅解释本应用自己的历史表、账号归属及引用槽位。源服务不启动，原数据库不由 SQLite 打开。
 
 ```sh
 go run ./cmd/fpl-migrate-video inspect --request /absolute/private/requests/inspect.json

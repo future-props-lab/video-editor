@@ -14,10 +14,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 	"github.com/future-props-lab/fpl-core/maintenance/originals"
 	"github.com/future-props-lab/fpl-core/maintenance/publication"
-	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 )
 
 func TestPreservedSourceMediaRetainsBytesAndRejectsScopeDriftAndCorruption(t *testing.T) {

@@ -16,8 +16,8 @@ local_tools.input_format = input_format
 namespace = dict(__name__="project_media_source_oracle", hashlib=hashlib, json=json,
                  Path=Path, subprocess=subprocess)
 for source, wanted in (
-    (root / "python/fpl_video/runtime/files/digests.py", {"sha256_file"}),
-    (root / "python/fpl_video/rendering/local/video_derivatives.py", {"probe_media", "_run", "prepare_media"}),
+    (root / "maintenance/reference-python/python/fpl_video/runtime/files/digests.py", {"sha256_file"}),
+    (root / "maintenance/reference-python/python/fpl_video/rendering/local/video_derivatives.py", {"probe_media", "_run", "prepare_media"}),
 ):
     nodes = [node for node in ast.parse(source.read_text()).body if isinstance(node, ast.FunctionDef) and node.name in wanted]
     if len(nodes) != len(wanted):

@@ -11,7 +11,7 @@ import sys
 import types
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "python/fpl_video/runtime/files/signed_payloads.py"
+SOURCE = ROOT / "maintenance/reference-python/python/fpl_video/runtime/files/signed_payloads.py"
 
 def export():
     module = types.ModuleType("asset_description_source_contract")

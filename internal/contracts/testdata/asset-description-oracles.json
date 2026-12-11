@@ -1,5 +1,5 @@
 {
-  "source": "python/fpl_video/runtime/files/signed_payloads.py",
+  "source": "maintenance/reference-python/python/fpl_video/runtime/files/signed_payloads.py",
   "source_sha256": "fdd14f197f4a4d4d9fb3bdf1f3aff603467f26d3b993598e2a08a62accdb55b6",
   "generator_sha256": "819e50c3ca4a37b552ce511e27e85e37cb9d1d101a4628d47ffe2314f996d472",
   "cases": [

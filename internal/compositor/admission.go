@@ -2,7 +2,7 @@ package compositor
 
 import (
 	"context"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 // Editing can replace the preview before its old Python process has finished

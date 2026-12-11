@@ -3,9 +3,9 @@ from pathlib import Path
 import hashlib,json
 ROOT=Path(__file__).resolve().parents[1]
 FILES={
-'python/fpl_video/rendering/local/audio_matching.py':'engines/video/fpl_video_compositor/rendering/local/audio_matching.py',
-'python/fpl_video/contracts/video_editor/audio_seam_results.py':'engines/video/fpl_video_compositor/contracts/video_editor/audio_seam_results.py',
-'python/fpl_video/rendering/local/video_segment_encode.py':'engines/video/fpl_video_compositor/exporting/segment_encode.py',
+'maintenance/reference-python/python/fpl_video/rendering/local/audio_matching.py':'engines/video/fpl_video_compositor/rendering/local/audio_matching.py',
+'maintenance/reference-python/python/fpl_video/contracts/video_editor/audio_seam_results.py':'engines/video/fpl_video_compositor/contracts/video_editor/audio_seam_results.py',
+'maintenance/reference-python/python/fpl_video/rendering/local/video_segment_encode.py':'engines/video/fpl_video_compositor/exporting/segment_encode.py',
 }
 def export():
     manifest={'source':{},'target':{},'transform':'namespace imports and bounded local subprocess adapter only','generator_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}

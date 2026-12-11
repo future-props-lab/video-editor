@@ -11,11 +11,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/future-props-lab/fpl-core/apphost/sourceassets"
-	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 	"github.com/future-props-lab/fpl-core/maintenance/publication"
-	"github.com/future-props-lab/fpl-kit/lifecycle"
-	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/lifecycle"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/video-editor/internal/projectassets"
 	"github.com/future-props-lab/video-editor/internal/schema"
 )

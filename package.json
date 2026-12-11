@@ -22,11 +22,11 @@
     "open": "node scripts/local-source.mjs open",
     "setup": "python3 scripts/setup.py",
     "pack:plugin": "node scripts/pack-plugin.mjs",
-    "release:service": "python3 scripts/release-service.py",
-    "test:python": "UV_PROJECT_ENVIRONMENT=.runtime/venv UV_CACHE_DIR=.runtime/uv-cache uv run --locked pytest",
     "prepack": "node scripts/prepack.mjs",
     "tools:generate": "python3 scripts/generate-native-tools.py",
-    "build:local": "node scripts/build-web.mjs --local"
+    "build:local": "node scripts/build-web.mjs --local",
+    "test:go": "go test ./...",
+    "release:service": "python3 scripts/release-native.py"
   },
   "peerDependencies": {
     "@dsh-plugin-fpl/dsh-core": "^0.5.0"

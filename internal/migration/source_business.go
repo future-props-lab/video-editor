@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 )
 
 const SourceBusinessRevision = "ef9839797833729c62b7e01eadba1ae323ec03dd"

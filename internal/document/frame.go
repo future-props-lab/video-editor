@@ -3,7 +3,7 @@ package document
 import (
 	"bytes"
 	"encoding/hex"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"image"
 	"image/color"
 	"image/draw"

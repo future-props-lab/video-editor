@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/future-props-lab/fpl-kit/process"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/process"
 )
 
 func (e *MediaEngine) localOutput(ctx context.Context, directory, executable string, args []string, input []byte, limit int64) (body []byte, err error) {

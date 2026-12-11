@@ -2,7 +2,7 @@
 // Original service migrations and public task facts remain with their owners.
 package ledger
 
-import "github.com/future-props-lab/fpl-kit/sqlite"
+import "github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 
 const Version = "go-video-export-attempts-v1"
 const statement = `CREATE TABLE video_go_export_attempts_v1 (

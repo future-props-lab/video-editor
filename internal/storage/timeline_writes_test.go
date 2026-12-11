@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/video-editor/internal/document"
 	"github.com/future-props-lab/video-editor/internal/project"
 	timelinecase "github.com/future-props-lab/video-editor/internal/usecase/timeline"

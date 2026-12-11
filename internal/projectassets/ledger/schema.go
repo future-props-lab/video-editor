@@ -2,7 +2,7 @@
 // observation state. It never creates tables during normal open/read/serve.
 package ledger
 
-import "github.com/future-props-lab/fpl-kit/sqlite"
+import "github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 
 const Version = "go-video-project-assets-v1"
 const statement = `CREATE TABLE video_go_asset_intakes_v1 (

@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 func cropEffects(clip map[string]any, offset, duration int64) []any {

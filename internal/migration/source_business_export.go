@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
-	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 )
 
 // SelectionReceipt contains no owner IDs, document bodies or original locators.

@@ -76,24 +76,6 @@ export const fileBrowser = createFileBrowserAdapter({
     async upload(projectId, file, signal) {
       const body = new FormData();
       body.set("upload", file);
-      if (!/^(image|video|audio)\//.test(file.type)) {
-        const stored = await browserJson<Row>(requestApi, "/v1/files", {
-          method: "POST",
-          body,
-          signal,
-        });
-        signal.throwIfAborted();
-        return write(
-          "/v1/app/project-files",
-          "POST",
-          {
-            project_id: projectId,
-            source: "application",
-            source_id: stored.id,
-          },
-          signal,
-        );
-      }
       return browserJson(
         requestApi,
         `/v1/video-editor/projects/${encodeURIComponent(projectId)}/assets`,

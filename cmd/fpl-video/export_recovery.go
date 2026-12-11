@@ -1,6 +1,6 @@
 package main
 
-import "github.com/future-props-lab/fpl-kit/fault"
+import "github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 
 // Unknown results remain available for inspection and keep the stop blocker.
 // A corrupt journal/schema/I/O error alongside an unknown result must still

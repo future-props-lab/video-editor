@@ -26,7 +26,7 @@ def main():
         "2.50.5",
     ):
         raise RuntimeError("Source Python/Pydantic lock required")
-    source = ROOT / "python/fpl_video/contracts/asset_library/references.py"
+    source = ROOT / "maintenance/reference-python/python/fpl_video/contracts/asset_library/references.py"
     raw = source.read_bytes()
     tree = ast.parse(raw)
     ns = {
@@ -48,7 +48,7 @@ def main():
         "PrepareReferenceChange",
     ):
         ns[name].model_rebuild(_types_namespace=ns, force=True)
-    digest_source = ROOT / "python/fpl_video/contracts/asset_library/retention_authority.py"
+    digest_source = ROOT / "maintenance/reference-python/python/fpl_video/contracts/asset_library/retention_authority.py"
     digest_raw = digest_source.read_bytes()
     functions = [
         node
@@ -217,10 +217,10 @@ def main():
         )
 
     selected(
-        "python/fpl_video/contracts/video_editor/timeline_document.py", {"VideoEditorChromaKey"}
+        "maintenance/reference-python/python/fpl_video/contracts/video_editor/timeline_document.py", {"VideoEditorChromaKey"}
     )
     selected(
-        "python/fpl_video/editor/schemas/base.py",
+        "maintenance/reference-python/python/fpl_video/editor/schemas/base.py",
         {"VideoEditorDefaultEffects", "VideoEditorAssetPatchIn"},
     )
     for name in ["VideoEditorChromaKey", "VideoEditorDefaultEffects", "VideoEditorAssetPatchIn"]:
@@ -306,7 +306,7 @@ def main():
             self.code = code
 
     ns.update(deepcopy=deepcopy, VideoEditorValidationError=RemovalError)
-    selected("python/fpl_video/editor/timeline_file_removal.py", {"uses_file", "without_file"})
+    selected("maintenance/reference-python/python/fpl_video/editor/timeline_file_removal.py", {"uses_file", "without_file"})
     removals = []
     for name, document in [
         ("empty", {}),

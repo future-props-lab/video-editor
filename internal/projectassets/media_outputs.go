@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"reflect"
 
-	"github.com/future-props-lab/fpl-kit/mediafile"
-	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/mediafile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 )
 
 func sameMediaJSON(a, b any) bool { return reflect.DeepEqual(a, b) }

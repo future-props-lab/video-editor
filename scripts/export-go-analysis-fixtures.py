@@ -15,5 +15,5 @@ clip=VideoEditorClip.model_validate(dict(id='text',trackId='visual',kind='text',
 with Image.open(io.BytesIO(text_layer_png(clip,None))) as im:
     text=dict(clip=clip.model_dump(mode='json',by_alias=True),width=im.width,height=im.height,rgba_sha256=hashlib.sha256(im.convert('RGBA').tobytes()).hexdigest())
 result=match_audio(wav,asset_id='audio',duration_us=10_000_000,reference_end_us=3_000_000,search_end_us=9_000_000,rate=1)
-manifest=dict(text=text,audio=result.model_dump(mode='json',by_alias=True),sources={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [root/'python/fpl_video/rendering/local/text_layer.py',root/'python/fpl_video/rendering/local/audio_matching.py']})
+manifest=dict(text=text,audio=result.model_dump(mode='json',by_alias=True),sources={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [root/'maintenance/reference-python/python/fpl_video/rendering/local/text_layer.py',root/'maintenance/reference-python/python/fpl_video/rendering/local/audio_matching.py']})
 (out/'python-analysis.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')

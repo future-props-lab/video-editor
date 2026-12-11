@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 	"github.com/future-props-lab/video-editor/internal/project"
 	"github.com/future-props-lab/video-editor/internal/schema"
 	"io"
@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/video-editor/internal/exporting"
 )
 

@@ -2,7 +2,7 @@ package exporting
 
 import (
 	"context"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 // ReconcileTask is explicit, owned and read-only at the remote destination.

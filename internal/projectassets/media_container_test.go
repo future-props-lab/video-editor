@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/mediafile"
-	"github.com/future-props-lab/fpl-kit/process"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/mediafile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/process"
 )
 
 func TestMediaFormatComesFromVerifiedContainerNotFilename(t *testing.T) {

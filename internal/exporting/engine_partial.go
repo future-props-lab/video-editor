@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/future-props-lab/fpl-kit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 )
 
 // Interrupted native output is an opaque retained artifact, never a playable

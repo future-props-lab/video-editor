@@ -3,7 +3,7 @@ package storage
 import (
 	"context"
 	"encoding/json"
-	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/video-editor/internal/document"
 	"github.com/future-props-lab/video-editor/internal/exporting"
 	timelinecase "github.com/future-props-lab/video-editor/internal/usecase/timeline"

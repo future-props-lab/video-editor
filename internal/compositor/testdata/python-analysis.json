@@ -342,7 +342,7 @@
     ]
   },
   "sources": {
-    "python/fpl_video/rendering/local/text_layer.py": "adbf4b35d34dc8eafb960ce88959836fac10562b752a7626f4a86114d6e78261",
-    "python/fpl_video/rendering/local/audio_matching.py": "8ea936891dbd2a890fbdc2e582bd034a98b4fe8acdc1cd1ab1c219c107642c0c"
+    "maintenance/reference-python/python/fpl_video/rendering/local/text_layer.py": "adbf4b35d34dc8eafb960ce88959836fac10562b752a7626f4a86114d6e78261",
+    "maintenance/reference-python/python/fpl_video/rendering/local/audio_matching.py": "8ea936891dbd2a890fbdc2e582bd034a98b4fe8acdc1cd1ab1c219c107642c0c"
   }
 }

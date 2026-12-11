@@ -149,7 +149,7 @@ export function VideoEditorInspector({
           <label className="ve-stacked-field">
             <span>名称</span>
             <input
-              key={`${clip.id}-name-${clip.name}`}
+              key={`${clip.id}-name`}
               defaultValue={clip.name}
               onBlur={(event) =>
                 event.target.value !== clip.name &&
@@ -161,7 +161,7 @@ export function VideoEditorInspector({
             <label className="ve-stacked-field">
               <span>颜色</span>
               <input
-                key={`${clip.id}-color-${clip.color}`}
+                key={`${clip.id}-color`}
                 defaultValue={clip.color ?? "#000000"}
                 onBlur={(event) =>
                   event.target.value !== clip.color &&

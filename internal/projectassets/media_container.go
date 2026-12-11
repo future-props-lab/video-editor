@@ -6,7 +6,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/future-props-lab/fpl-kit/mediafile"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/mediafile"
 )
 
 // validatedMediaFormat uses the already checked header/MIME and the actual FD

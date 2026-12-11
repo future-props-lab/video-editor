@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/apphost/sourcebusiness"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 )
 
 func TestSourceBusinessSettledDispatchTombstones(t *testing.T) {

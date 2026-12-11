@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "python/fpl_video/rendering/local/video_derivatives.py"
-DIGEST = ROOT / "python/fpl_video/runtime/files/digests.py"
+SOURCE = ROOT / "maintenance/reference-python/python/fpl_video/rendering/local/video_derivatives.py"
+DIGEST = ROOT / "maintenance/reference-python/python/fpl_video/runtime/files/digests.py"
 TARGET = ROOT / "engines/video/fpl_video_compositor/media"
 
 def export():

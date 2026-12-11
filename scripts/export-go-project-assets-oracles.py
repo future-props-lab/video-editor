@@ -9,11 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
-    "queries": ROOT / "python/fpl_video/contracts/asset_library/descriptions.py",
-    "video": ROOT / "python/fpl_video/contracts/video_editor/video_assets.py",
-    "public": ROOT / "python/fpl_video/editor/schemas/base.py",
-    "types": ROOT / "python/fpl_video/contracts/asset_library/file_types.py",
-    "sources": ROOT / "python/fpl_video/media/video/video_files.py",
+    "queries": ROOT / "maintenance/reference-python/python/fpl_video/contracts/asset_library/descriptions.py",
+    "video": ROOT / "maintenance/reference-python/python/fpl_video/contracts/video_editor/video_assets.py",
+    "public": ROOT / "maintenance/reference-python/python/fpl_video/editor/schemas/base.py",
+    "types": ROOT / "maintenance/reference-python/python/fpl_video/contracts/asset_library/file_types.py",
+    "sources": ROOT / "maintenance/reference-python/python/fpl_video/media/video/video_files.py",
 }
 
 def load():

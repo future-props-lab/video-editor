@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 // RejectUnpublished is used only after this live controller has confirmed no

@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/video-editor/internal/contracts"
 )
 

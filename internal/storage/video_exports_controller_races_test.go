@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/future-props-lab/fpl-kit/sqlite"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/exporting"
 )
 

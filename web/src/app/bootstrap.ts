@@ -1,5 +1,10 @@
 import { startBootLoading } from "./bootLoading";
 
+if (import.meta.env.VITE_FPL_LOCAL_BRAND === "1") {
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (icon) icon.href = "/brand/video-editor-mark.png";
+}
+
 // Native local login returns to the application origin. Resolve that root to
 // this provider's own library before the router mounts.
 if (location.pathname === "/") {
