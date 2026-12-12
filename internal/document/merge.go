@@ -242,21 +242,26 @@ func applyMerge(value, op, context map[string]any) error {
 				return editError("duplicate_clip_id", "原片段 ID 已存在")
 			}
 		}
-		clips := []any{}
-		for _, c := range list(track["clips"]) {
-			if object(c)["id"] != id {
-				clips = append(clips, c)
-			}
-		}
-		track["clips"] = append(clips, list(source["clips"])...)
-		kept := []any{}
-		for _, t := range list(value["transitions"]) {
-			edge := object(t)
-			if edge["fromClipId"] != id && edge["toClipId"] != id {
-				kept = append(kept, edge)
-			}
-		}
-		value["transitions"] = append(kept, list(source["transitions"])...)
+		return restoreMergeSource(value, track, source, id)
 	}
+	return nil
+}
+
+// Restored objects become editable. Never hand the following operations
+// aliases into the task receipt used for a later merge or a retry.
+func restoreMergeSource(value, track, source map[string]any, id string) error {
+	restored, err := cloneObject(map[string]any{"clips": source["clips"], "transitions": source["transitions"]})
+	if err != nil {
+		return err
+	}
+	clips := []any{}
+	for _, c := range list(track["clips"]) {
+		if object(c)["id"] != id {
+			clips = append(clips, c)
+		}
+	}
+	track["clips"] = append(clips, list(restored["clips"])...)
+	kept := withoutClipTransitions(list(value["transitions"]), id)
+	value["transitions"] = append(kept, list(restored["transitions"])...)
 	return nil
 }

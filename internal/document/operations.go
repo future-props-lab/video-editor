@@ -143,15 +143,24 @@ func DecodeBatch(raw json.RawMessage) (Batch, error) {
 	return batch, nil
 }
 func (b Batch) OperationsJSON() (json.RawMessage, error) { return json.Marshal(b.Operations) }
-func findTrack(value map[string]any, id string) (map[string]any, error) {
-	for _, item := range list(value["tracks"]) {
-		track := object(item)
-		if text(track["id"]) == id {
-			return track, nil
+func trackIndex(tracks []any, id string) (int, error) {
+	for i, item := range tracks {
+		if text(object(item)["id"]) == id {
+			return i, nil
 		}
 	}
-	return nil, editError("track_not_found", "找不到指定轨道")
+	return -1, editError("track_not_found", "找不到指定轨道")
 }
+
+func findTrack(value map[string]any, id string) (map[string]any, error) {
+	tracks := list(value["tracks"])
+	i, err := trackIndex(tracks, id)
+	if err != nil {
+		return nil, err
+	}
+	return object(tracks[i]), nil
+}
+
 func findClip(value map[string]any, id string) (map[string]any, map[string]any, error) {
 	for _, item := range list(value["tracks"]) {
 		track := object(item)
@@ -256,6 +265,9 @@ func guardTracks(value, op map[string]any) error {
 }
 
 func (d Document) Apply(batch Batch) (Document, error) { return d.ApplyWithMerges(batch, nil) }
+
+// ApplyWithMerges owns the working copy. Check locks against each preceding
+// edit, but reconcile seams and validate the candidate only after the batch.
 func (d Document) ApplyWithMerges(batch Batch, contexts map[string]map[string]any) (Document, error) {
 	raw, err := contracts.NonNull("VideoEditorTimelineDocument", d.Value)
 	if err != nil {
@@ -265,6 +277,7 @@ func (d Document) ApplyWithMerges(batch Batch, contexts map[string]map[string]an
 	if err != nil {
 		return Document{}, err
 	}
+	reconcile := false
 	for _, originalOp := range batch.Operations {
 		op, err := cloneObject(originalOp)
 		if err != nil {
@@ -273,148 +286,60 @@ func (d Document) ApplyWithMerges(batch Batch, contexts map[string]map[string]an
 		if err := guardTracks(value, op); err != nil {
 			return Document{}, err
 		}
-		kind := text(op["type"])
-		switch kind {
-		case "applyClipMerge", "undoClipMerge":
-			if err := applyMerge(value, op, contexts[text(op["taskId"])]); err != nil {
-				return Document{}, err
-			}
-		case "updateSettings":
-			copyAllowed(object(value["settings"]), object(op["patch"]), []string{"fps", "backgroundColor", "videoFitPolicyVersion"})
-		case "setAssetOrganization":
-			value["assetOrganization"] = op["organization"]
-		case "addTrack":
-			value["tracks"] = append(list(value["tracks"]), op["track"])
-		case "updateTrack", "removeTrack", "reorderTrack":
-			track, err := findTrack(value, text(op["trackId"]))
-			if err != nil {
-				return Document{}, err
-			}
-			if kind == "updateTrack" {
-				copyAllowed(track, object(op["patch"]), []string{"name", "locked", "hidden", "muted"})
-			} else if kind == "reorderTrack" {
-				track["order"] = op["order"]
-			} else {
-				tracks := list(value["tracks"])
-				for i, item := range tracks {
-					if text(object(item)["id"]) == text(track["id"]) {
-						value["tracks"] = slices.Delete(tracks, i, i+1)
-						break
-					}
-				}
-			}
-		case "addClip":
-			clip := object(op["clip"])
-			track, err := findTrack(value, text(clip["trackId"]))
-			if err != nil {
-				return Document{}, err
-			}
-			if err := checkTrackKind(track, clip); err != nil {
-				return Document{}, err
-			}
-			track["clips"] = append(list(track["clips"]), clip)
-		case "updateClip":
-			_, clip, err := findClip(value, text(op["clipId"]))
-			if err != nil {
-				return Document{}, err
-			}
-			copyAllowed(clip, object(op["patch"]), []string{"name", "text", "color", "fontAssetId", "fontSize", "textColor", "textMaxWidth", "textStyle", "volume", "muted", "fitMode", "heightPercent", "transform", "chromaKey", "timedEffects"})
-		case "moveClip":
-			old, clip, err := removeClip(value, text(op["clipId"]))
-			if err != nil {
-				return Document{}, err
-			}
-			target, err := findTrack(value, text(op["trackId"]))
-			if err != nil {
-				return Document{}, err
-			}
-			if text(old["kind"]) == "mixed" && text(target["kind"]) != "mixed" && text(clip["kind"]) == "video" {
-				return Document{}, editError("invalid_track_kind", "Clip 类型与轨道不匹配")
-			}
-			if err := checkTrackKind(target, clip); err != nil {
-				return Document{}, err
-			}
-			clip["trackId"], clip["timelineStartUs"] = op["trackId"], op["timelineStartUs"]
-			target["clips"] = append(list(target["clips"]), clip)
-		case "removeClip", "rippleDelete":
-			track, removed, err := removeClip(value, text(op["clipId"]))
-			if err != nil {
-				return Document{}, err
-			}
-			id := text(removed["id"])
-			kept := []any{}
-			for _, item := range list(value["transitions"]) {
-				t := object(item)
-				if t["fromClipId"] != id && t["toClipId"] != id {
-					kept = append(kept, t)
-				}
-			}
-			value["transitions"] = kept
-			if kind == "rippleDelete" {
-				end := number(removed["timelineStartUs"]) + number(removed["durationUs"])
-				for _, item := range list(track["clips"]) {
-					clip := object(item)
-					if number(clip["timelineStartUs"]) >= end {
-						clip["timelineStartUs"] = integer(number(clip["timelineStartUs"]) - number(removed["durationUs"]))
-					}
-				}
-			}
-		case "duplicateClip":
-			track, clip, err := findClip(value, text(op["clipId"]))
-			if err != nil {
-				return Document{}, err
-			}
-			duplicate, err := cloneObject(clip)
-			if err != nil {
-				return Document{}, err
-			}
-			id := text(op["newClipId"])
-			if id == "" {
-				id = text(clip["id"]) + "-copy"
-			}
-			duplicate["id"] = id
-			duplicate["timelineStartUs"] = integer(number(clip["timelineStartUs"]) + number(clip["durationUs"]))
-			track["clips"] = append(list(track["clips"]), duplicate)
-		case "linkClips":
-			for _, id := range list(op["clipIds"]) {
-				_, clip, err := findClip(value, text(id))
-				if err != nil {
-					return Document{}, err
-				}
-				clip["linkGroupId"] = op["linkGroupId"]
-			}
-		case "unlinkClips":
-			_, clip, err := findClip(value, text(op["clipId"]))
-			if err != nil {
-				return Document{}, err
-			}
-			group := text(clip["linkGroupId"])
-			delete(clip, "linkGroupId")
-			if group != "" {
-				for _, track := range list(value["tracks"]) {
-					for _, item := range list(object(track)["clips"]) {
-						c := object(item)
-						if text(c["linkGroupId"]) == group {
-							delete(c, "linkGroupId")
-						}
-					}
-				}
-			}
-		default:
-			if err := applyClipOperation(value, op); err != nil {
-				return Document{}, err
-			}
+		if err := applyOperation(value, op, contexts); err != nil {
+			return Document{}, err
+		}
+		switch text(op["type"]) {
+		case "moveClip", "trimClip", "restoreClipStates":
+			reconcile = true
 		}
 	}
-	for _, op := range batch.Operations {
-		if slices.Contains([]string{"moveClip", "trimClip", "restoreClipStates"}, text(op["type"])) {
-			reconcileAudioCrossfades(value)
-			break
-		}
+	if reconcile {
+		reconcileAudioCrossfades(value)
 	}
 	raw, err = json.Marshal(value)
 	if err != nil {
 		return Document{}, err
 	}
 	return ValidateWrite(raw)
+}
+
+func applyOperation(value, op map[string]any, contexts map[string]map[string]any) error {
+	switch text(op["type"]) {
+	case "applyClipMerge", "undoClipMerge":
+		return applyMerge(value, op, contexts[text(op["taskId"])])
+	case "updateSettings":
+		copyAllowed(object(value["settings"]), object(op["patch"]), []string{"fps", "backgroundColor", "videoFitPolicyVersion"})
+	case "setAssetOrganization":
+		value["assetOrganization"] = op["organization"]
+	case "addTrack":
+		value["tracks"] = append(list(value["tracks"]), op["track"])
+	case "updateTrack", "reorderTrack", "removeTrack":
+		return editTrack(value, op)
+	case "linkClips":
+		return linkClips(value, op)
+	case "unlinkClips":
+		return unlinkClips(value, text(op["clipId"]))
+	default:
+		return applyClipOperation(value, op)
+	}
+	return nil
+}
+
+func editTrack(value, op map[string]any) error {
+	tracks := list(value["tracks"])
+	index, err := trackIndex(tracks, text(op["trackId"]))
+	if err != nil {
+		return err
+	}
+	track := object(tracks[index])
+	switch text(op["type"]) {
+	case "updateTrack":
+		copyAllowed(track, object(op["patch"]), []string{"name", "locked", "hidden", "muted"})
+	case "reorderTrack":
+		track["order"] = op["order"]
+	case "removeTrack":
+		value["tracks"] = slices.Delete(tracks, index, index+1)
+	}
+	return nil
 }

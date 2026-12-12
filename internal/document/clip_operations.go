@@ -3,8 +3,6 @@ package document
 import (
 	"math"
 	"slices"
-
-	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 func cropEffects(clip map[string]any, offset, duration int64) []any {
@@ -62,6 +60,26 @@ func scaleEffects(clip map[string]any, ratio float64, duration int64) []any {
 func applyClipOperation(value, op map[string]any) error {
 	kind, id := text(op["type"]), text(op["clipId"])
 	switch kind {
+	case "addClip":
+		return placeClip(value, nil, object(op["clip"]))
+	case "updateClip":
+		_, clip, err := findClip(value, id)
+		if err != nil {
+			return err
+		}
+		copyAllowed(clip, object(op["patch"]), []string{"name", "text", "color", "fontAssetId", "fontSize", "textColor", "textMaxWidth", "textStyle", "volume", "muted", "fitMode", "heightPercent", "transform", "chromaKey", "timedEffects"})
+		return nil
+	case "moveClip":
+		old, clip, err := removeClip(value, id)
+		if err != nil {
+			return err
+		}
+		clip["trackId"], clip["timelineStartUs"] = op["trackId"], op["timelineStartUs"]
+		return placeClip(value, old, clip)
+	case "removeClip", "rippleDelete":
+		return deleteClip(value, id, kind == "rippleDelete")
+	case "duplicateClip":
+		return duplicateClip(value, id, text(op["newClipId"]))
 	case "trimClip":
 		_, clip, err := findClip(value, id)
 		if err != nil {
@@ -184,8 +202,6 @@ func applyClipOperation(value, op map[string]any) error {
 		return editError("transition_not_found", "找不到指定转场")
 	case "alignAudioSeam", "setAudioTransition":
 		return applyAudioOperation(value, op)
-	case "applyClipMerge", "undoClipMerge":
-		return fault.New(503, "timeline_operation_unavailable", "此专业操作的上下文验证仍待接入；原时间轴未改动")
 	}
 	return invalid("未知时间线操作")
 }

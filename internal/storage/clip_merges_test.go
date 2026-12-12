@@ -1,9 +1,12 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/video-editor/internal/document"
 	"github.com/future-props-lab/video-editor/internal/exporting"
 	timelinecase "github.com/future-props-lab/video-editor/internal/usecase/timeline"
@@ -43,6 +46,27 @@ func TestRealTransparentMergeApplyUndoAndSourceChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Operations on one task share its source receipt for the whole batch.
+	// An edit after undo must not silently become part of that receipt.
+	stale, err := document.DecodeBatch(json.RawMessage(`{"expectedRevision":2,"requestId":"reject-stale-merge","operations":[
+		{"type":"undoClipMerge","taskId":"` + task.ID + `","newClipId":"merged"},
+		{"type":"updateClip","clipId":"a","patch":{"name":"edited"}},
+		{"type":"applyClipMerge","taskId":"` + task.ID + `","newClipId":"merged"}
+	]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var problem *fault.Error
+	if _, err := service.Execute(ctx, "owner", project, stale, fresh); !errors.As(err, &problem) || problem.Status != 422 || problem.Code != "merge_source_changed" {
+		t.Fatalf("stale merge should not replace the edit: %v", err)
+	}
+	if seen, err := s.Projects.ReplayTimeline(ctx, "owner", project, stale); err != nil || seen {
+		t.Fatal("unexpected receipt for rejected merge", seen, err)
+	}
+	current, err := s.Projects.Timeline(ctx, "owner", project)
+	if err != nil || current.Revision != applied.Revision || !bytes.Equal(current.Document, applied.Document) {
+		t.Fatal("rejected batch changed the timeline", err)
+	}
 	undo, err := document.DecodeBatch(json.RawMessage(`{"expectedRevision":2,"requestId":"undo-merge-once","operations":[{"type":"undoClipMerge","taskId":"` + task.ID + `","newClipId":"merged"}]}`))
 	if err != nil {
 		t.Fatal(err)
@@ -62,7 +86,6 @@ func TestRealTransparentMergeApplyUndoAndSourceChange(t *testing.T) {
 	if string(x) != string(y) {
 		t.Fatal("undo changed source")
 	}
-	_ = applied
 	s.db.Exec(`UPDATE video_editor_asset_metadata SET revision=revision+1 WHERE asset_id=?`, published.ID)
 	batch.Expected = restored.Revision
 	batch.Request = "changed-merge-once"
