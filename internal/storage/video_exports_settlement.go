@@ -227,7 +227,7 @@ func (s *VideoExportStore) SettleObservedExport(ctx context.Context, raw []byte,
 	if err != nil {
 		var unknown *sqlite.CommitError
 		if !errors.As(err, &unknown) {
-			s.abort(prepared)
+			s.References.AbortUnused(prepared)
 		}
 		return ExportTask{}, err
 	}
@@ -309,28 +309,5 @@ func (s *VideoExportStore) deliverSettledExport(ctx context.Context, h *OwnedVid
 	if s.References == nil {
 		return fault.New(503, "video_export_retention_unavailable", "原件保留回执未连接")
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT request_id FROM video_reference_mutations WHERE owner_user_id=? AND resource_revision=1 AND deleted=1 AND state='commit' AND json_extract("change",'$.kind')='export' AND json_extract("change",'$.resource_id')=?`, h.owner, h.task)
-	if err != nil {
-		return err
-	}
-	requests := []string{}
-	for rows.Next() {
-		var id string
-		if err = rows.Scan(&id); err != nil {
-			rows.Close()
-			return err
-		}
-		requests = append(requests, id)
-	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return err
-	}
-	for _, request := range requests {
-		if err = s.References.Deliver(ctx, h.owner, request); err != nil {
-			return err
-		}
-	}
-	return nil
+	return s.References.DeliverRemoval(ctx, h.owner, "export", h.task, 1)
 }

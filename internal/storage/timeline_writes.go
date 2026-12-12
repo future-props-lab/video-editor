@@ -48,7 +48,7 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 		return project.Timeline{}, err
 	}
 	ids := candidate.ReferenceIDs()
-	prepared, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "timeline", ResourceID: id, Expected: batch.Expected, Assets: ids})
+	prepared, err := s.References.PrepareNew(ctx, owner, assets.ReferenceChange{Kind: "timeline", ResourceID: id, Expected: batch.Expected, Assets: ids})
 	if err != nil {
 		latest, readErr := s.Timeline(ctx, owner, id)
 		if replay, replayErr := s.ReplayTimeline(ctx, owner, id, batch); replay || replayErr != nil {
@@ -63,7 +63,7 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 		return project.Timeline{}, err
 	}
 	if err := fresh(ctx); err != nil {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return project.Timeline{}, err
 	}
 	wrote := false
@@ -135,12 +135,12 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 	if err != nil {
 		var unknown *sqlite.CommitError
 		if !errors.As(err, &unknown) {
-			s.abort(prepared)
+			s.References.AbortUnused(prepared)
 		}
 		return project.Timeline{}, err
 	}
 	if !wrote {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return s.Timeline(ctx, owner, id)
 	}
 	if err := s.References.Deliver(ctx, owner, prepared.RequestID); err != nil {

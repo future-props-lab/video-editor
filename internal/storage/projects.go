@@ -2,11 +2,8 @@ package storage
 
 import (
 	"context"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
@@ -20,9 +17,10 @@ import (
 )
 
 type Projects struct {
-	db         *sql.DB
-	References *retention.Source
-	Files      ProjectMedia
+	createWrites operations.ProjectWrites
+	db           *sql.DB
+	References   *retention.Source
+	Files        ProjectMedia
 }
 
 type ProjectMedia interface {
@@ -121,66 +119,51 @@ func timelineSnapshot(ctx context.Context, q query, owner, id string) (project.T
 	out.Updated = timestamp(out.Updated)
 	return out, nil
 }
-func replay(ctx context.Context, q operations.Query, scope operations.Scope) (project.Project, bool, error) {
-	raw, found, err := operations.Lookup(ctx, q, scope)
-	var out project.Project
-	if err != nil || !found {
-		return out, found, err
-	}
-	// Versions before creation receipt cleanup left a result behind on removal.
-	removed, err := projectRemoved(ctx, q, scope.Owner, scope.Resource)
-	if err != nil {
-		return project.Project{}, true, err
-	}
-	if removed {
-		return project.Project{}, true, fault.New(410, "project_deleted", "此创建操作对应的项目已删除")
-	}
-	if json.Unmarshal(raw, &out) != nil || out.ID != scope.Resource {
-		return project.Project{}, true, errors.New("项目创建回执身份无效")
-	}
-	return out, true, nil
-}
-func (s *Projects) abort(prepared retention.Prepared) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if s.References.AbortAfterRollback(ctx, prepared) == nil {
-		_ = s.References.Deliver(ctx, prepared.Owner, prepared.RequestID)
-	}
-}
+
 func (s *Projects) Create(ctx context.Context, owner, request string, input project.CreateInput, fresh func(context.Context) error) (project.Project, error) {
 	if fresh == nil {
 		return project.Project{}, fault.New(503, "project_authorization_unavailable", "项目创建授权不可用")
 	}
-	raw, err := jsonio.PythonJSONCompact(input)
+	fingerprint, err := jsonio.PythonFingerprint(input)
 	if err != nil {
 		return project.Project{}, err
 	}
-	sum := sha256.Sum256(raw)
 	id := uuid.NewSHA1(uuid.NameSpaceURL, []byte("video-project\x00"+owner+"\x00"+request)).String()
-	scope := operations.Scope{Owner: owner, Kind: "video-project-create", Resource: id, Request: request, Fingerprint: hex.EncodeToString(sum[:])}
-	receipt := operations.AuthorizedReplay(ctx, scope, fresh, replay)
+	// A pending receipt reserves the input, not the reference preparations.
+	unlock, err := s.createWrites.Lock(ctx, owner, id)
+	if err != nil {
+		return project.Project{}, err
+	}
+	defer unlock()
+	scope := operations.Scope{Owner: owner, Kind: "video-project-create", Resource: id, Request: request, Fingerprint: fingerprint}
+	receipt := operations.ProjectCreationReplay(ctx, scope, fresh, projectRemoved,
+		func(q operations.Query) error {
+			return s.References.CheckInitialDelivery(ctx, q, owner, id, "project", "timeline")
+		},
+		func(p project.Project) string { return p.ID },
+	)
 	if saved, found, err := receipt(s.db); found || err != nil {
 		return saved, err
 	}
 	if err := operations.Reserve(ctx, s.db, scope); err != nil {
 		return project.Project{}, err
 	}
-	prepared, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "project", ResourceID: id, Expected: -1, Assets: []string{}})
+	prepared, err := s.References.PrepareNew(ctx, owner, assets.ReferenceChange{Kind: "project", ResourceID: id, Expected: -1, Assets: []string{}})
 	if err != nil {
 		if saved, found, replayErr := receipt(s.db); found || replayErr != nil {
 			return saved, replayErr
 		}
 		return project.Project{}, err
 	}
-	timelinePins, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "timeline", ResourceID: id, Expected: -1, Assets: []string{}})
+	timelinePins, err := s.References.PrepareNew(ctx, owner, assets.ReferenceChange{Kind: "timeline", ResourceID: id, Expected: -1, Assets: []string{}})
 	if err != nil {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		if saved, found, replayErr := receipt(s.db); found || replayErr != nil {
 			return saved, replayErr
 		}
 		return project.Project{}, err
 	}
-	abortCreation := func() { s.abort(prepared); s.abort(timelinePins) }
+	abortCreation := func() { s.References.AbortUnused(prepared, timelinePins) }
 	if err := fresh(ctx); err != nil {
 		abortCreation()
 		return project.Project{}, err

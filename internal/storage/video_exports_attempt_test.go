@@ -72,6 +72,15 @@ func TestVideoOwnedAttemptHashesSecretAndRejectsForgedObservations(t *testing.T)
 	}
 }
 func TestVideoObservedCancellationSettlesOriginalTaskDispatchAndPinsAtomically(t *testing.T) {
+	testCancelledDispatch(t, false)
+}
+
+func TestVideoSettlementReplayDeliversOnlyThePendingRelease(t *testing.T) {
+	testCancelledDispatch(t, true)
+}
+
+func testCancelledDispatch(t *testing.T, loseRelease bool) {
+	t.Helper()
 	s, assetsDB, _ := videoExportFixtureWithAssets(t)
 	p, input := exportProject(t, s.Projects)
 	ctx := context.Background()
@@ -89,6 +98,22 @@ func TestVideoObservedCancellationSettlesOriginalTaskDispatchAndPinsAtomically(t
 	raw, err := h.Receipt(exporting.Observation{Phase: "cancelled", Problem: "用户取消导出"})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if loseRelease {
+		// The task has settled, but the Assets transaction cannot acknowledge
+		// the release. Replaying the same observation must finish that step.
+		if _, err := assetsDB.Exec(`CREATE TRIGGER skip_release BEFORE UPDATE OF resource_revision ON asset_reference_sets
+            WHEN OLD.resource_kind='export' AND NEW.deleted=1 BEGIN SELECT RAISE(IGNORE); END`); err != nil {
+			t.Fatal(err)
+		}
+		for range 2 {
+			if _, err := s.SettleObservedExport(ctx, raw, nil); err == nil {
+				t.Error("reported settlement while release was still pending")
+			}
+		}
+		if _, err := assetsDB.Exec("DROP TRIGGER skip_release"); err != nil {
+			t.Fatal(err)
+		}
 	}
 	result, err := s.SettleObservedExport(ctx, raw, nil)
 	if err != nil || result.Status != "cancelled" || result.OutputAssetID != nil {

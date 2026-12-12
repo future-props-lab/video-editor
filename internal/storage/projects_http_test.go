@@ -15,6 +15,7 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/core-client"
 	"github.com/future-props-lab/video-editor/internal/httpapi"
 	"github.com/future-props-lab/video-editor/internal/project"
+	timelinecase "github.com/future-props-lab/video-editor/internal/usecase/timeline"
 )
 
 type projectWriteAuthority struct {
@@ -65,9 +66,11 @@ func TestProjectHTTPWrite(t *testing.T) {
 		if w.Code != want {
 			t.Fatalf("%s status %d, want %d", method, w.Code, want)
 		}
-		if want == 409 {
+		if want == 409 || want == 503 {
 			expected := "revision_conflict"
-			if method == http.MethodPost {
+			if want == 503 {
+				expected = "retention_unconfirmed"
+			} else if method == http.MethodPost {
 				expected = "idempotency_conflict"
 			}
 			var problem struct {
@@ -162,4 +165,50 @@ func TestProjectHTTPWrite(t *testing.T) {
 		t.Fatal("missing patch")
 	}
 	call(t, "PATCH", path, "", patch, 409)
+
+	t.Run("replay waits only for this project's initial references", func(t *testing.T) {
+		ctx := t.Context()
+		const key = "pending-delivery"
+		if _, err := store.db.Exec(`CREATE TRIGGER hold_delivery BEFORE UPDATE OF state ON video_reference_mutations
+			WHEN OLD.state='commit' AND NEW.state='delivered' AND json_extract(OLD."change",'$.resource_kind')='timeline'
+			BEGIN SELECT RAISE(IGNORE); END`); err != nil {
+			t.Fatal(err)
+		}
+		defer store.db.Exec("DROP TRIGGER IF EXISTS hold_delivery")
+		call(t, "POST", base, key, input, 503)
+		var savedID string
+		if err := store.db.QueryRow(`SELECT json_extract("change",'$.resource_id')
+			FROM video_reference_mutations WHERE state='commit' AND resource_revision=0 AND json_extract("change",'$.resource_kind')='timeline'`).Scan(&savedID); err != nil {
+			t.Fatal(err)
+		}
+
+		// A later edit on a different project must not block its own creation receipt.
+		timeline := timelinecase.Service{Repository: store, Media: store}
+		if _, err := timeline.Execute(ctx, "owner", first.ID, timelineCommand(t, addColorCommand), context.Context.Err); err == nil {
+			t.Fatal("expected a pending edit")
+		}
+		if current, err := store.Timeline(ctx, "owner", first.ID); err != nil || current.Revision != 1 {
+			t.Fatal("missing edit", err)
+		}
+		if got := call(t, "POST", base, "same", input, 200); got.ID != first.ID {
+			t.Fatal("lost the completed creation")
+		}
+		t.Run("revoked while pending", func(t *testing.T) {
+			auth.revokeAt = 2
+			t.Cleanup(func() { auth.revokeAt = 0 })
+			call(t, "POST", base, key, input, 401)
+		})
+		call(t, "POST", base, key, strings.Replace(input, "First", "Changed", 1), 409)
+		call(t, "POST", base, key, input, 503)
+
+		if _, err := store.db.Exec("DROP TRIGGER hold_delivery"); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.References.ResumePending(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if got := call(t, "POST", base, key, input, 200); got.ID != savedID {
+			t.Fatal("recovery changed the project identity")
+		}
+	})
 }

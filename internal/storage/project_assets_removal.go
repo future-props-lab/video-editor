@@ -82,7 +82,7 @@ func (s ProjectAssetChanges) removeAsset(ctx context.Context, owner, projectID, 
 		return err
 	}
 	if err = assetFresh(ctx, fresh); err != nil {
-		s.Projects.abort(prepared)
+		s.Projects.References.AbortUnused(prepared)
 		return err
 	}
 	err = sqlite.Transaction(ctx, s.Projects.db, func(tx *sql.Tx) error {
@@ -156,7 +156,7 @@ func (s ProjectAssetChanges) removeAsset(ctx context.Context, owner, projectID, 
 	if err != nil {
 		var uncertain *sqlite.CommitError
 		if !errors.As(err, &uncertain) {
-			s.Projects.abort(prepared)
+			s.Projects.References.AbortUnused(prepared)
 		}
 		return assetChangeResult(err)
 	}

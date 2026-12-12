@@ -70,7 +70,7 @@ func assetFresh(ctx context.Context, fresh func(context.Context) error) error {
 func (s ProjectAssetChanges) prepare(ctx context.Context, owner string, c assets.ReferenceChange) (retention.Prepared, error) {
 	p, err := s.Projects.References.Prepare(ctx, owner, c)
 	if err != nil && p.Owner != "" {
-		s.Projects.abort(p)
+		s.Projects.References.AbortUnused(p)
 	} // This unique request has not entered business SQL.
 	return p, err
 }
@@ -124,7 +124,7 @@ func (s ProjectAssetChanges) PatchAsset(ctx context.Context, owner, projectID, a
 	}
 	abort := func() {
 		if prepared != nil {
-			s.Projects.abort(*prepared)
+			s.Projects.References.AbortUnused(*prepared)
 		}
 	}
 	if err = assetFresh(ctx, fresh); err != nil {

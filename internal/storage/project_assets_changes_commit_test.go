@@ -92,10 +92,7 @@ func TestProjectAssetSourceUnknownCommitRecoversOnlyDurableMarker(t *testing.T) 
 			if err != nil {
 				t.Fatal(err)
 			}
-			copy := *s.Projects
-			copy.db = wrapped
-			copy.References = refs
-			s.Projects = &copy
+			s.Projects = NewProjects(wrapped, refs, s.Projects.Files)
 			calls := 0
 			fresh := func(context.Context) error {
 				calls++

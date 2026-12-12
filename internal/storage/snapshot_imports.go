@@ -196,7 +196,7 @@ func (s Snapshots) deliverSnapshot(ctx context.Context, owner string, key assets
 	if err != nil {
 		return result, err
 	}
-	prepared, err := s.Projects.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "timeline", ResourceID: result.Project.ID, Expected: -1, Assets: doc.ReferenceIDs()})
+	prepared, err := s.Projects.References.PrepareNew(ctx, owner, assets.ReferenceChange{Kind: "timeline", ResourceID: result.Project.ID, Expected: -1, Assets: doc.ReferenceIDs()})
 	if err != nil {
 		return result, err
 	}
@@ -236,12 +236,12 @@ func (s Snapshots) deliverSnapshot(ctx context.Context, owner string, key assets
 	if err != nil {
 		var unknown *sqlite.CommitError
 		if !errors.As(err, &unknown) {
-			s.Projects.abort(prepared)
+			s.Projects.References.AbortUnused(prepared)
 		}
 		return result, err
 	}
 	if !wrote {
-		s.Projects.abort(prepared)
+		s.Projects.References.AbortUnused(prepared)
 		return result, nil
 	}
 	if err = s.Projects.References.Deliver(ctx, owner, prepared.RequestID); err != nil {

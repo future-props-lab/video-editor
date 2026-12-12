@@ -9,11 +9,11 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/project"
-	"github.com/google/uuid"
 	"math"
 )
 
-func projectRemoved(ctx context.Context, q query, owner, id string) (bool, error) {
+// Older creation receipts can outlive project removal.
+func projectRemoved(ctx context.Context, q operations.Query, owner, id string) (bool, error) {
 	var removed bool
 	err := q.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM video_go_project_removals_v1 WHERE owner_user_id=? AND project_id=?)`, owner, id).Scan(&removed)
 	return removed, err
@@ -82,16 +82,16 @@ func (s ProjectRemovals) RemoveProject(ctx context.Context, owner, id string, ex
 	if timeline.Revision == math.MaxInt64 {
 		return fault.New(422, "validation_error", "时间线修订超出范围")
 	}
-	primary, err := s.Projects.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "project", ResourceID: id, Expected: expected, Assets: []string{}})
+	primary, err := s.Projects.References.PrepareNew(ctx, owner, assets.ReferenceChange{Kind: "project", ResourceID: id, Expected: expected, Assets: []string{}})
 	if err != nil {
 		return err
 	}
-	pins, err := s.Projects.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "timeline", ResourceID: id, Expected: timeline.Revision, Assets: []string{}})
+	pins, err := s.Projects.References.PrepareNew(ctx, owner, assets.ReferenceChange{Kind: "timeline", ResourceID: id, Expected: timeline.Revision, Assets: []string{}})
 	if err != nil {
-		s.Projects.abort(primary)
+		s.Projects.References.AbortUnused(primary)
 		return err
 	}
-	abort := func() { s.Projects.abort(primary); s.Projects.abort(pins) }
+	abort := func() { s.Projects.References.AbortUnused(primary, pins) }
 	if err = assetFresh(ctx, fresh); err != nil {
 		abort()
 		return err

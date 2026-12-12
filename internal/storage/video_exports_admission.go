@@ -165,6 +165,7 @@ func (s *VideoExportStore) admitPlanned(ctx context.Context, owner, projectID, r
 		ids = append(ids, file.ID)
 		fileHashes[file.ID] = file.SHA256
 	}
+	// Bind the same request identity to the frozen file set and its receipt.
 	change := assets.ReferenceChange{RequestID: uuid.NewString(), Kind: "export", ResourceID: identity, Expected: -1, Assets: ids}
 	release, err := s.scopes.Bind(owner, projectID, change, fileHashes)
 	if err != nil {
@@ -173,17 +174,18 @@ func (s *VideoExportStore) admitPlanned(ctx context.Context, owner, projectID, r
 	defer release()
 	prepared, err := s.References.Prepare(ctx, owner, change)
 	if err != nil {
+		s.References.AbortOnError(err, prepared)
 		return ExportTask{}, nil, err
 	}
 	if err = fresh(ctx); err != nil {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return ExportTask{}, nil, err
 	}
 	payload, detail := plan.payload, plan.detail
 	handle := &OwnedVideoExport{store: s.Projects, scopes: s.scopes, owner: owner, project: projectID, task: identity, frozen: append([]byte{}, frozen...), snapshot: append([]byte{}, plan.snapshot...), kind: plan.kind, payload: append([]byte{}, payload...), pins: prepared, nonce: nonce}
 	binding, err := handle.binding()
 	if err != nil {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return ExportTask{}, nil, err
 	}
 	var result ExportTask
@@ -242,12 +244,12 @@ func (s *VideoExportStore) admitPlanned(ctx context.Context, owner, projectID, r
 	if err != nil {
 		var unknown *sqlite.CommitError
 		if !errors.As(err, &unknown) {
-			s.abort(prepared)
+			s.References.AbortUnused(prepared)
 		}
 		return ExportTask{}, nil, err
 	}
 	if !created {
-		s.abort(prepared)
+		s.References.AbortUnused(prepared)
 		return result, nil, nil
 	}
 	if err = s.References.Deliver(ctx, owner, prepared.RequestID); err != nil {
