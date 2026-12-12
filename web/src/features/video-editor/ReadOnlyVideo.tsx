@@ -12,6 +12,7 @@ import { useVideoEditor } from "./useVideoEditor";
 import { VideoEditorPreview } from "./VideoEditorPreview";
 import "./video-editor.css";
 import "./video-editor-workspace.css";
+import "./read-only-video.css";
 export function ReadOnlyVideo({
   utilities,
   libraryActions,
