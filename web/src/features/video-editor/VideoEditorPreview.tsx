@@ -293,6 +293,7 @@ export function VideoEditorPreview({
   const canWrite = useAccountPermission("content.write");
   const cached = playing ? previewCache?.active : undefined;
   const [frameExport, setFrameExport] = useState<{
+    projectId: string;
     revision: number;
     timeUs: number;
     durationUs: number;
@@ -300,6 +301,11 @@ export function VideoEditorPreview({
     width: number;
     height: number;
   }>();
+  const exportIsCurrent = frameExport?.projectId === projectId &&
+    frameExport.revision === timeline.revision && canWrite;
+  useEffect(() => {
+    if (frameExport && !exportIsCurrent) setFrameExport(undefined);
+  }, [frameExport, exportIsCurrent]);
   const [draggingText, setDraggingText] = useState(false);
   const [showCanvasGuides, setShowCanvasGuides] = useState(true);
   const [compareEnabled, setCompareEnabled] = useState(false);
@@ -561,6 +567,7 @@ export function VideoEditorPreview({
               setPlaying(false);
               const stepUs = frameUs(fps);
               setFrameExport({
+                projectId,
                 revision: timeline.revision,
                 timeUs: playheadUs,
                 durationUs: timelineDuration(timeline),
@@ -857,8 +864,9 @@ export function VideoEditorPreview({
         <strong>{formatTime(playheadUs)}</strong>
         <span>{fps} FPS · Space 播放 · ← → 逐帧 · Home/End 跳转</span>
       </footer>
-      {frameExport ? (
+      {frameExport && exportIsCurrent ? (
         <FrameExportDialog
+          key={JSON.stringify([projectId, frameExport.revision])}
           baseName={`${projectTitle}-frame`}
           destination="下载到本机，并加入当前剪辑的素材区"
           initialTime={frameExport.timeUs / 1_000_000}
