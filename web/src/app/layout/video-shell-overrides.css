@@ -1,0 +1,7 @@
+.workshop-dialog-actions {
+  flex-wrap: wrap;
+}
+
+.workshop-header-actions {
+  gap: 9px;
+}

@@ -1,4 +1,4 @@
-import { WorkshopUtilities } from "@app/layout/StudioGlobalHeader";
+import { WorkshopUtilities } from "@fpl/theme/workshop-utilities";
 import { lazy } from "react";
 import { useStudioSession } from "@app/StudioAuthGate";
 import { WorkshopShell } from "@app/layout/WorkshopShell";
