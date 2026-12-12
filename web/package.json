@@ -12,8 +12,6 @@
     "@fpl/loading": "file:../.runtime/core-source/packages/js/design/loading",
     "@fpl/responsive-image": "file:../.runtime/core-source/packages/js/design/responsive-image",
     "@fpl/project-library": "file:../.runtime/core-source/packages/js/design/project-library",
-    "@fpl/account-client": "file:../.runtime/core-source/packages/js/sdk/account-client",
-    "@fpl/account-ui": "file:../.runtime/core-source/packages/js/design/account-ui",
     "@fpl/assistant-runtime": "file:../.runtime/core-source/packages/js/design/assistant-runtime",
     "@fpl/controls": "file:../.runtime/core-source/packages/js/design/controls",
     "@fpl/live2d-pose": "file:../.runtime/core-source/packages/js/design/live2d-pose",

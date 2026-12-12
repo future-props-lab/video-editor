@@ -1,10 +1,8 @@
 {
   "schema": 1,
   "repository": "https://github.com/future-props-lab/fpl-core.git",
-  "revision": "cbb2361e0da9d3f2f5b917fa1efcdf6393ffe3b7",
+  "revision": "064dd8195e29a3534cd9d9f82cac98c669d825d1",
   "packages": {
-    "account-client": "0.1.0",
-    "account-ui": "0.1.0",
     "assistant-runtime": "0.1.0",
     "controls": "0.1.0",
     "core-ui": "0.1.0",
@@ -22,8 +20,6 @@
     "transfer": "0.1.0"
   },
   "package_paths": {
-    "account-client": "packages/js/sdk/account-client",
-    "account-ui": "packages/js/design/account-ui",
     "assistant-runtime": "packages/js/design/assistant-runtime",
     "controls": "packages/js/design/controls",
     "core-ui": "packages/js/core-ui",

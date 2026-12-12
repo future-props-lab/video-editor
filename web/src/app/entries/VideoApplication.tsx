@@ -1,17 +1,15 @@
 import { WorkshopUtilities } from "@app/layout/StudioGlobalHeader";
 import { lazy } from "react";
-import { useStudioSession } from "@app/StudioSession";
+import { useStudioSession } from "@app/StudioAuthGate";
 import { WorkshopShell } from "@app/layout/WorkshopShell";
-import { RuntimeAccessProvider } from "@features/accounts";
 import {
   AmadeusPageProvider,
   AmadeusWorkspace,
 } from "@features/amadeus/PageProvider";
 import { VIDEO_EDITOR_MODULE as video } from "@features/video-editor/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { NavigationProtection, useNavigationGuardRegistration } from "@fpl/navigation";
+import { useWorkshopNavigation, NavigationProtection, useNavigationGuardRegistration } from "@fpl/navigation";
 import { ApplicationUpdate } from "./ApplicationUpdate";
-import { useWorkshopNavigation } from "@app/routing/useWorkshopNavigation";
 import { ApplicationPage } from "@app/layout/ApplicationPage";
 
 const Editor = lazy(video.pages.editor);
@@ -26,7 +24,7 @@ const ReadOnlyVideo = lazy(() =>
 function VideoWorkspace() {
   const writable = useAccountPermission("content.write");
   const registerNavigationGuard = useNavigationGuardRegistration();
-  const { route, navigate } = useWorkshopNavigation(video);
+  const { route, navigate, go } = useWorkshopNavigation(video, "/v1/app/core?target=home");
   const utilities = <WorkshopUtilities />;
   const openProject = (id: string) => navigate("video-editor-editor", id);
   const back = () => navigate("video-editor-projects");
@@ -49,7 +47,7 @@ function VideoWorkspace() {
       module={video}
       page={page}
       navigate={navigate}
-      onBack={() => window.location.assign("/core/")}
+      onBack={() => go("/core/")}
     >
       {page === "video-editor-tasks" ? (
         <Tasks utilities={utilities} onOpenProject={openProject} />
@@ -72,23 +70,21 @@ export default function VideoApplication() {
   const session = useStudioSession();
   const assistantOnly = location.pathname.replace(/\/+$/, "") === "/amadeus";
   return (
-    <RuntimeAccessProvider>
-      <AmadeusPageProvider
-        key={session.me.user.id}
-        session={session}
-        workspaceOnly={assistantOnly}
-      >
-        <NavigationProtection>
-          <ApplicationUpdate />
-          {assistantOnly ? (
-            <AmadeusWorkspace session={session} />
-          ) : (
-            <ApplicationPage>
-              <VideoWorkspace />
-            </ApplicationPage>
-          )}
-        </NavigationProtection>
-      </AmadeusPageProvider>
-    </RuntimeAccessProvider>
+    <AmadeusPageProvider
+      key={session.me.user.id}
+      session={session}
+      workspaceOnly={assistantOnly}
+    >
+      <NavigationProtection>
+        <ApplicationUpdate />
+        {assistantOnly ? (
+          <AmadeusWorkspace session={session} />
+        ) : (
+          <ApplicationPage>
+            <VideoWorkspace />
+          </ApplicationPage>
+        )}
+      </NavigationProtection>
+    </AmadeusPageProvider>
   );
 }

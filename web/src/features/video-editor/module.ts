@@ -1,6 +1,9 @@
-import { VIDEO_EDITOR_DEFINITION } from "@features/applications";
+import {
+  VIDEO_EDITOR_DEFINITION,
+  type ApplicationDefinition,
+} from "@features/applications";
 import { Box, ListVideo } from "lucide-react";
-import { defineApplicationModule } from "@features/applications";
+import type { WorkshopModule } from "@fpl/navigation";
 
 const moduleDefinition = {
   definition: VIDEO_EDITOR_DEFINITION,
@@ -64,4 +67,5 @@ const moduleDefinition = {
   },
 } as const;
 
-export const VIDEO_EDITOR_MODULE = defineApplicationModule(moduleDefinition);
+export const VIDEO_EDITOR_MODULE =
+  moduleDefinition satisfies WorkshopModule<ApplicationDefinition>;

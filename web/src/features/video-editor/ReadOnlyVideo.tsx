@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ReadOnlyAssetList } from "@shared/ui/ReadOnlyAssetList";
+import { ReadOnlyAssetList } from "@shared/ui/ReadOnlyMedia";
 import { useQuery } from "@tanstack/react-query";
 import {
   ReadOnlyCollection,

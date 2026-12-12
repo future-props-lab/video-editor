@@ -1,7 +1,4 @@
-import {
-  LibraryBrowser,
-  readLibraryFile,
-} from "@shared/ui/LibraryAttachmentPicker";
+import { LibraryBrowser } from "@shared/ui/LibraryAttachmentPicker";
 import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { CustomSelect, ConfirmDialog } from "@fpl/controls";
@@ -923,7 +920,7 @@ export function VideoEditorAssetPanel({
                 setShowImport(false);
                 importFolderId.current = undefined;
               }}
-              onSelect={async (items, signal) => {
+              onSelect={async (items, signal, readFile) => {
                 const importedIds: string[] = [];
                 for (const item of items) {
                   signal.throwIfAborted();
@@ -935,7 +932,8 @@ export function VideoEditorAssetPanel({
                     continue;
                   }
                   if (item.source === "core") {
-                    const file = await readLibraryFile(item, signal);
+                    const file = await readFile(item);
+                    signal.throwIfAborted();
                     const asset = await uploadVideoEditorAsset(
                       projectId,
                       file,
@@ -948,6 +946,7 @@ export function VideoEditorAssetPanel({
                     ]);
                     importedIds.push(...result.items.map((asset) => asset.id));
                   }
+                  signal.throwIfAborted();
                   refresh();
                 }
                 signal.throwIfAborted();
