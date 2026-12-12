@@ -1,10 +1,9 @@
 import {
   assistantElementSource,
   useAssistantElements,
-} from "@platform/assistantElements";
+} from "@fpl/assistant-runtime/elements";
 import { AmadeusButton } from "@platform/AmadeusButton";
 import { LoadingState } from "@shared/ui/LoadingState";
-import { subscribeAmadeusMutation } from "@platform/assistant";
 import { VideoEditorProjectTitle } from "./VideoEditorProjectTitle";
 import { VideoEditorClipMergeDialog } from "./VideoEditorClipMergeDialog";
 import { VideoEditorGapPanel } from "./VideoEditorGapPanel";
@@ -141,6 +140,11 @@ export function VideoEditorPage({
             projectId,
             application: "视频剪辑工坊",
             unsaved: editorSaving,
+            refresh: async () => {
+              if (editorSaving) return "dirty";
+              await timelineRefetch({ throwOnError: true });
+              return "updated";
+            },
             locate: ({ element_id }) => {
               const clip = referenceClips.find(
                 (item) => item.id === element_id,
@@ -205,15 +209,6 @@ export function VideoEditorPage({
       }),
     );
   }, [projectId, timelineData, editorSelectedClipIds, editorSaving]);
-  useEffect(
-    () =>
-      subscribeAmadeusMutation({ resource: "video", projectId }, async () => {
-        if (editorSaving) return "dirty";
-        await timelineRefetch({ throwOnError: true });
-        return "updated";
-      }),
-    [projectId, editorSaving, timelineRefetch],
-  );
   const audioSeamQuery = useQuery({
     queryKey: videoEditorQueryKeys.audioSeam(
       projectId,

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Archive, ChevronDown, Download } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { fetchApiDownload } from "@platform/api/client";
-import { downloadProjectSnapshot } from "@shared/ui/project-library/downloadProjectSnapshot";
+import { downloadProjectSnapshot } from "@fpl/project-library/collection";
 import { downloadVideoEditorSegments } from "./api";
 import type { VideoEditorTask } from "./types";
 import "./video-editor-segments.css";

@@ -7,11 +7,13 @@ import { Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { ApiError } from "@platform/api/client";
 import {
   ProjectEditorDialog,
-  ProjectLibraryCard,
   ProjectSnapshotCardActions,
   ProjectSnapshotImportButton,
   useProjectLibraryController,
-} from "@shared/ui/project-library";
+} from "@fpl/project-library/management";
+import { ProjectLibraryCard } from "@shared/ui/project-library/cards";
+import { LoadingScene } from "@shared/ui/LoadingScene";
+import { useAccountId } from "@platform/auth/AccountAccess";
 import {
   WorkshopAppChrome,
   WorkshopSearch,
@@ -46,26 +48,27 @@ export function VideoEditorProjectsPage({
   const { run: runTransfer, progress: activeTransferProgress } =
     useTransferProgress();
 
+  const owner = useAccountId();
   const [query, setQuery] = useState("");
   const {
     projectsQuery: projects,
-    editor,
+    editorProps,
     setEditor,
     notice,
     setNotice,
     createMutation: create,
-    patchMutation: rename,
-    deleteMutation: remove,
     importMutation: importSnapshot,
     exportMutation: exportSnapshot,
     openFolderMutation: openFolder,
-    pending,
   } = useProjectLibraryController<VideoEditorProject>({
+    owner,
+    isConflict: (error) =>
+      error instanceof ApiError && error.problem.code === "revision_conflict",
     queryKey: videoEditorQueryKeys.projects,
     listProjects: listVideoEditorProjects,
     createProject: () => createVideoEditorProject(),
-    patchProject: ({ project, changes }) =>
-      patchVideoEditorProject(project, changes),
+    renameProject: (project, title) =>
+      patchVideoEditorProject(project, { title }),
     deleteProject: deleteVideoEditorProject,
     importSnapshot: importVideoEditorProjectSnapshot,
     exportSnapshot: (project) =>
@@ -98,6 +101,7 @@ export function VideoEditorProjectsPage({
             />
 
             <ProjectSnapshotImportButton
+              loading={<LoadingScene />}
               pending={importSnapshot.isPending}
               onImport={(file) => importSnapshot.mutate(file)}
             />
@@ -151,17 +155,10 @@ export function VideoEditorProjectsPage({
               </div>
               <div className="workshop-project-secondary-actions">
                 <ProjectSnapshotCardActions
-                  title={project.title}
-                  exporting={
-                    exportSnapshot.isPending &&
-                    exportSnapshot.variables?.id === project.id
-                  }
-                  opening={
-                    openFolder.isPending &&
-                    openFolder.variables?.id === project.id
-                  }
-                  onExport={() => exportSnapshot.mutate(project)}
-                  onOpenFolder={() => openFolder.mutate(project)}
+                  project={project}
+                  loading={<LoadingScene />}
+                  exportSnapshot={exportSnapshot}
+                  openFolder={openFolder}
                 />
                 <button
                   aria-label={`重命名“${project.title}”`}
@@ -207,24 +204,11 @@ export function VideoEditorProjectsPage({
           )}
         </div>
       )}
-      {editor ? (
+      {editorProps ? (
         <ProjectEditorDialog
-          editor={editor}
+          {...editorProps}
           noun="剪辑工程"
-          pending={pending}
           deleteDescription="项目素材快照、代理和历史输出都会被清理，此操作不可恢复。"
-          onTitleChange={(title) =>
-            editor.mode === "rename" && setEditor({ ...editor, title })
-          }
-          onCancel={() => setEditor(null)}
-          onRename={() =>
-            editor.mode === "rename" &&
-            rename.mutate({
-              project: editor.project,
-              changes: { title: editor.title },
-            })
-          }
-          onDelete={() => remove.mutate(editor.project)}
         />
       ) : null}
     </section>

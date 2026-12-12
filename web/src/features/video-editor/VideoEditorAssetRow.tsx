@@ -24,7 +24,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { fetchApiDownload } from "@platform/api/client";
 import { apiErrorMessage } from "@platform/api/errors";
-import { downloadProjectSnapshot } from "@shared/ui/project-library/downloadProjectSnapshot";
+import { downloadProjectSnapshot } from "@fpl/project-library/collection";
 import type { VideoEditorAsset, VideoEditorAssetOrganization } from "./types";
 import { VideoEditorAssetRenameDialog } from "./VideoEditorAssetRenameDialog";
 import {
