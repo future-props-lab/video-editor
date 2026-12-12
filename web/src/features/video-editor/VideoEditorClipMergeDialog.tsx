@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { apiErrorMessage } from "@platform/api/errors";
-import { useDrawerFocus } from "@shared/ui/useDrawerFocus";
+import { useDrawerFocus } from "@fpl/controls";
 import {
   cancelVideoEditorClipMerge,
   createVideoEditorClipMerge,

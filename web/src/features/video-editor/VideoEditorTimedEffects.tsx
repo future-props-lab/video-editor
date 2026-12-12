@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import { transitionLabel } from "./transitionCatalog";
 import type { TimelineEditBuilder } from "./timelineSaveQueue";
 import type {

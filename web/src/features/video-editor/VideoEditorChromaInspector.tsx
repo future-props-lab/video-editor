@@ -1,6 +1,6 @@
 import { Pipette } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
+import { CustomColorPicker } from "@fpl/controls";
 import type { VideoEditorClip, VideoEditorOperation } from "./types";
 import {
   CHROMA_COLOR_PRESETS,

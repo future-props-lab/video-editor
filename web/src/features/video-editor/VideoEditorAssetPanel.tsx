@@ -4,7 +4,7 @@ import {
 } from "@shared/ui/LibraryAttachmentPicker";
 import { useTransferProgress } from "@platform/api/useTransferProgress";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect, ConfirmDialog } from "@fpl/controls";
 import { textPresets, type TextPreset } from "./textModel";
 import { canEditAsset } from "./assetReadiness";
 import {
@@ -16,7 +16,6 @@ import {
 } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "@platform/api/errors";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
 import {
   ArrowDown,
   ArrowUp,

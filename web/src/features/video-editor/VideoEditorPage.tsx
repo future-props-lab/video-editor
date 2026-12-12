@@ -11,7 +11,7 @@ import { VideoEditorGapPanel } from "./VideoEditorGapPanel";
 import { VideoEditorFitActions } from "./VideoEditorFitActions";
 import { VideoEditorSaveGuard } from "./VideoEditorSaveGuard";
 import { textClipOperations, type TextPreset } from "./textModel";
-import { CompactPanelTabs } from "@shared/ui/CompactPanelTabs";
+import { CompactPanelTabs } from "@fpl/controls";
 import { useVideoEditorLayout } from "./useVideoEditorLayout";
 import { VideoEditorSeparator } from "./VideoEditorSeparator";
 import { useEffect, useRef, useState } from "react";

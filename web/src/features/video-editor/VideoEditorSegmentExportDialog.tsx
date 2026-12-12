@@ -19,8 +19,7 @@ import {
   createVideoEditorSegmentExport,
   getVideoEditorSegmentExport,
 } from "./api";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { useDrawerFocus } from "@shared/ui/useDrawerFocus";
+import { CustomSelect, useDrawerFocus } from "@fpl/controls";
 import { SegmentExportDownloads } from "./SegmentExportDownloads";
 import { formatTime } from "./editorModel";
 import { videoEditorQueryKeys } from "./queryKeys";

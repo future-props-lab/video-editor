@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
+import { CustomColorPicker } from "@fpl/controls";
 import {
   defaultTextStyle,
   textPosition,

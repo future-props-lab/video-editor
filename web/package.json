@@ -9,6 +9,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fpl/account-ui": "file:../.runtime/core-source/packages/js/design/account-ui",
+    "@fpl/assistant-runtime": "file:../.runtime/core-source/packages/js/design/assistant-runtime",
+    "@fpl/controls": "file:../.runtime/core-source/packages/js/design/controls",
     "@fpl/navigation": "file:../.runtime/core-source/packages/js/design/navigation",
     "@radix-ui/react-dialog": "^1.1.23",
     "@radix-ui/react-dropdown-menu": "^2.1.24",

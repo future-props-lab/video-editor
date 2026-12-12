@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
+import { CustomColorPicker } from "@fpl/controls";
 import {
   CHROMA_COLOR_PRESETS,
   type ChromaKey,

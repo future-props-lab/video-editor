@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
+import { CustomColorPicker } from "@fpl/controls";
 import type { VideoEditorClip } from "./types";
 import { volumeInputError } from "./volumeInput";
 import {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiErrorMessage } from "@platform/api/errors";
-import { TextInputDialog } from "@shared/ui/TextInputDialog";
+import { TextInputDialog } from "@fpl/controls";
 import { renameVideoEditorAsset } from "./api";
 import { videoEditorQueryKeys } from "./queryKeys";
 import type { VideoEditorAsset } from "./types";

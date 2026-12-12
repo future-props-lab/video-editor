@@ -1,6 +1,6 @@
 import { FilePlus2, Library, Upload } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
-import { useSelectPopover } from "@shared/ui/useSelectPopover";
+import { useSelectPopover } from "@fpl/controls";
 
 export function VideoEditorAssetAddMenu({
   open,

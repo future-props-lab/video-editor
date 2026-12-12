@@ -5,7 +5,7 @@ import { ProgressBar } from "@shared/ui/LoadingState";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { useState } from "react";
 import { QueryFeedback } from "@shared/ui/QueryFeedback";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import { WorkshopAppChrome } from "@shared/ui/WorkshopAppChrome";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

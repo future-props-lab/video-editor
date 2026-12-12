@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, RefreshCw, X } from "lucide-react";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { useDrawerFocus } from "@shared/ui/useDrawerFocus";
+import { CustomSelect, useDrawerFocus } from "@fpl/controls";
 import { planGapEdits, type GapProcessingMode } from "./gapEditPlan";
 import { prepareGapFreezes } from "./gapFreeze";
 import {
