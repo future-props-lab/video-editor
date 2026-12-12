@@ -13,6 +13,7 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/contracts"
 	"github.com/future-props-lab/video-editor/internal/exporting"
+	"github.com/future-props-lab/video-editor/internal/project"
 )
 
 // VideoPublicationRepository writes only the explicitly supplied application
@@ -108,27 +109,8 @@ func (r *VideoPublicationRepository) Prior(ctx context.Context, scope exporting.
 	}
 	return priorVideoPublication(ctx, r.db, scope)
 }
-func videoProjectWritable(ctx context.Context, tx *sql.Tx, owner, project string) error {
-	var id string
-	var deleted bool
-	err := tx.QueryRowContext(ctx, `SELECT id,deleted FROM asset_reference_sets WHERE owner_user_id=? AND service_id='video' AND resource_kind='project' AND resource_id=?`, owner, project).Scan(&id, &deleted)
-	if err == sql.ErrNoRows {
-		return fault.New(503, "video_project_unverified", "项目文件范围尚未核验")
-	}
-	if err != nil {
-		return err
-	}
-	if deleted {
-		return fault.New(404, "not_found", "剪辑项目已删除")
-	}
-	var pending bool
-	if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM asset_reference_intents WHERE owner_user_id=? AND reference_set_id=? AND state='prepared' AND expected_resource_revision>=0)`, owner, id).Scan(&pending); err != nil {
-		return err
-	}
-	if pending {
-		return fault.New(409, "video_project_deletion_pending", "剪辑项目正在删除")
-	}
-	return nil
+func videoProjectWritable(ctx context.Context, tx *sql.Tx, owner, projectID string) error {
+	return project.ValidateFileGuard(assets.ReadProjectFileGuard(ctx, tx, owner, projectID, assets.VideoProject))
 }
 func (r *VideoPublicationRepository) Publish(ctx context.Context, scope exporting.StageRequest, record assets.Asset) (result exporting.PublishedFile, created bool, err error) {
 	if err = scope.Validate(); err != nil {

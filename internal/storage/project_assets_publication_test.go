@@ -18,6 +18,7 @@ import (
 	"testing"
 
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/contracts"
 	"github.com/future-props-lab/video-editor/internal/projectassets"
@@ -116,7 +117,7 @@ func TestProjectAssetPublicationCommitsBatchAndOriginalSourceReceipt(t *testing.
 	}
 }
 func TestProjectAssetPublicationRejectsHalfWritesAndRetainsAmbiguousCommit(t *testing.T) {
-	for _, mode := range []string{"ignore-second", "ignore-receipt", "unknown-commit", "deletion-fence"} {
+	for _, mode := range []string{"ignore-second", "ignore-receipt", "unknown-commit", "deletion-fence", "legacy-pending", "missing-set"} {
 		t.Run(mode, func(t *testing.T) {
 			s, filesDB, _ := videoExportFixtureWithAssets(t)
 			project, _ := exportProject(t, s.Projects)
@@ -136,6 +137,13 @@ func TestProjectAssetPublicationRejectsHalfWritesAndRetainsAmbiguousCommit(t *te
 				_, err = filesDB.Exec(`CREATE TRIGGER ignore_receipt BEFORE INSERT ON asset_video_file_write_receipts BEGIN SELECT RAISE(IGNORE); END`)
 			case "unknown-commit":
 				_, err = filesDB.Exec(`CREATE TABLE synthetic_parent(id TEXT PRIMARY KEY);CREATE TABLE synthetic_child(id TEXT REFERENCES synthetic_parent(id) DEFERRABLE INITIALLY DEFERRED);CREATE TRIGGER ambiguous_batch AFTER INSERT ON asset_video_file_write_receipts BEGIN INSERT INTO synthetic_child(id) VALUES('missing'); END`)
+			case "legacy-pending":
+				_, err = filesDB.Exec(`INSERT INTO asset_reference_intents(id,owner_user_id,service_id,request_id,reference_set_id,
+ expected_resource_revision,payload_sha256,state,prepared_result,created_at,updated_at)
+ SELECT 'pending','owner','legacy','update',id,0,'digest','prepared','{}',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP
+ FROM asset_reference_sets WHERE owner_user_id='owner' AND service_id='video' AND resource_kind='project' AND resource_id=?`, project.ID)
+			case "missing-set":
+				_, err = filesDB.Exec(`UPDATE asset_reference_sets SET owner_user_id='other' WHERE service_id='video' AND resource_kind='project' AND resource_id=?`, project.ID)
 			case "deletion-fence":
 				_, err = filesDB.Exec(`UPDATE asset_reference_sets SET deleted=1 WHERE service_id='video' AND resource_kind='project' AND resource_id=?`, project.ID)
 			}
@@ -145,6 +153,12 @@ func TestProjectAssetPublicationRejectsHalfWritesAndRetainsAmbiguousCommit(t *te
 			_, created, err := repo.Publish(ctx, scope, []projectassets.Candidate{a, b})
 			if err == nil || created {
 				t.Fatal("unconfirmed batch acknowledged", created, err)
+			}
+			if code := map[string]string{"legacy-pending": "video_project_deletion_pending", "missing-set": "video_project_unverified", "deletion-fence": "not_found"}[mode]; code != "" {
+				var problem *fault.Error
+				if !errors.As(err, &problem) || problem.Code != code {
+					t.Fatalf("expected %s, got %v", code, err)
+				}
 			}
 			var rollback *projectassets.PublicationRollback
 			var commit *sqlite.CommitError

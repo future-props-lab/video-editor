@@ -3,10 +3,11 @@ import { LoadingState } from "@shared/ui/LoadingState";
 import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { useState } from "react";
-import { Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Maximize2, Plus, X } from "lucide-react";
 import { ApiError } from "@platform/api/client";
 import {
   ProjectCreateRecovery,
+  ProjectEditorActions,
   ProjectEditorDialog,
   ProjectSnapshotCardActions,
   ProjectSnapshotImportButton,
@@ -162,23 +163,7 @@ export function VideoEditorProjectsPage({
                   exportSnapshot={exportSnapshot}
                   openFolder={openFolder}
                 />
-                <button
-                  aria-label={`重命名“${project.title}”`}
-                  title="重命名"
-                  onClick={() =>
-                    setEditor({ mode: "rename", project, title: project.title })
-                  }
-                >
-                  <Pencil aria-hidden />
-                </button>
-                <button
-                  className="danger"
-                  aria-label={`删除“${project.title}”`}
-                  title="删除"
-                  onClick={() => setEditor({ mode: "delete", project })}
-                >
-                  <Trash2 aria-hidden />
-                </button>
+                <ProjectEditorActions project={project} onEdit={setEditor} />
               </div>
             </ProjectLibraryCard>
           ))}

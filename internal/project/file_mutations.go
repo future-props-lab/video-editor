@@ -152,6 +152,25 @@ func (p ReferencePolicy) FileMutation(c assets.ReferenceChange) (assets.FileMuta
 	}
 	return assets.FileMutationSpec{Operation: assets.RemoveFile}, nil
 }
+
+// ValidateFileGuard applies the same project visibility rules to
+// original publication and explicit file mutations.
+func ValidateFileGuard(guard assets.ProjectFileGuard, err error) error {
+	if err == sql.ErrNoRows {
+		return fault.New(503, "video_project_unverified", "项目文件范围尚未核验")
+	}
+	if err != nil {
+		return err
+	}
+	if guard.Deleted {
+		return fault.New(404, "not_found", "剪辑项目已删除")
+	}
+	if guard.Pending {
+		return fault.New(409, "video_project_deletion_pending", "剪辑项目正在删除")
+	}
+	return nil
+}
+
 func (p ReferencePolicy) ValidateFileMutation(ctx context.Context, facts assets.FileMutationFacts, c assets.ReferenceChange, a assets.Asset) error {
 	scope, err := ParseFileMutation(c)
 	if err != nil {
@@ -161,17 +180,9 @@ func (p ReferencePolicy) ValidateFileMutation(ctx context.Context, facts assets.
 		return fault.New(404, "not_found", "剪辑项目素材不存在")
 	}
 	projection, err := facts.Projection(ctx, "project", scope.Project)
-	if err == sql.ErrNoRows {
-		return fault.New(503, "video_project_unverified", "项目文件范围尚未核验")
-	}
-	if err != nil {
+	guard := assets.ProjectFileGuard{Deleted: projection.Deleted, Pending: projection.PendingExisting > 0}
+	if err := ValidateFileGuard(guard, err); err != nil {
 		return err
-	}
-	if projection.Deleted {
-		return fault.New(404, "not_found", "剪辑项目已删除")
-	}
-	if projection.PendingExisting > 0 {
-		return fault.New(409, "video_project_deletion_pending", "剪辑项目正在删除")
 	}
 	if scope.RenderID != nil {
 		receipt, err := facts.WriteReceipt(ctx, assets.VideoProject, strings.ReplaceAll(*scope.RenderID, "-", ""))
