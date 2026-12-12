@@ -1,36 +1,15 @@
 package migration
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"io"
-	"path/filepath"
 
-	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 	"github.com/future-props-lab/fpl-core/maintenance/application"
-	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 )
 
-type auditEvidence struct {
-	Path   string `json:"path"`
-	Bytes  int64  `json:"bytes"`
-	SHA256 string `json:"sha256"`
-}
-
-// SourceAuditRequest must live in a private local file. It describes an explicit
-// frozen source, its manifest and scratch directory; it grants no runtime access.
-type SourceAuditRequest struct {
-	SourceRevision string        `json:"source_revision"`
-	SnapshotRoot   string        `json:"snapshot_root"`
-	Manifest       auditEvidence `json:"manifest"`
-	Database       auditEvidence `json:"database"`
-	TempDir        string        `json:"temp_dir"`
-	OwnerID        string        `json:"owner_id"`
-	Output         string        `json:"output,omitempty"`
-}
 type SourceAuditReport struct {
 	MediaFiles      int                         `json:"media_files,omitempty"`
 	MediaTreeSHA256 string                      `json:"media_tree_sha256,omitempty"`
@@ -43,40 +22,10 @@ type SourceAuditReport struct {
 	Selection       *SelectionReceipt           `json:"selection,omitempty"`
 }
 
-func readSourceAuditRequest(path string) (SourceAuditRequest, error) {
-	var q SourceAuditRequest
-	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
-		return q, ErrSourceBusiness
-	}
-	parent := filepath.Dir(path)
-	if _, e := privatefile.CheckRoot(parent); e != nil {
-		return q, ErrSourceBusiness
-	}
-	d, e := privatefile.OpenDirectory(filepath.Dir(parent), filepath.Base(parent), false)
-	if e != nil {
-		return q, ErrSourceBusiness
-	}
-	defer d.Close()
-	f, e := d.Open(filepath.Base(path), 32<<10)
-	if e != nil {
-		return q, ErrSourceBusiness
-	}
-	defer f.Close()
-	st, e := f.Stat()
-	if e != nil || st.Mode().Perm()&0077 != 0 {
-		return q, ErrSourceBusiness
-	}
-	raw, e := io.ReadAll(io.LimitReader(f, (32<<10)+1))
-	if e != nil || len(raw) > 32<<10 {
-		return q, ErrSourceBusiness
-	}
-	if _, e = decodeSourceJSON(raw); e != nil {
-		return q, ErrSourceBusiness
-	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	if dec.Decode(&q) != nil || q.SourceRevision != SourceBusinessRevision || !sourceID(q.OwnerID) {
-		return SourceAuditRequest{}, ErrSourceBusiness
+func readSourceAuditRequest(path string) (sourcebusiness.AuditRequest, error) {
+	q, err := sourcebusiness.ReadAuditRequest(path, SourceBusinessRevision)
+	if err != nil {
+		return sourcebusiness.AuditRequest{}, ErrSourceBusiness
 	}
 	return q, nil
 }
@@ -130,7 +79,7 @@ func runSourceAudit(ctx context.Context, args []string) (SourceAuditReport, erro
 	if e != nil {
 		return out, e
 	}
-	source := sourcebusiness.Request{SnapshotRoot: q.SnapshotRoot, TempDir: q.TempDir, Manifest: sourcebusiness.FileEvidence(q.Manifest), Database: sourcebusiness.FileEvidence(q.Database)}
+	source := q.Request()
 	if args[0] == "export-selectors" {
 		r, e := ExportSourceBusinessSelection(ctx, source, q.OwnerID, q.Output)
 		if e != nil {

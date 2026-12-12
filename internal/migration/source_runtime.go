@@ -6,9 +6,9 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 	"github.com/future-props-lab/fpl-core/maintenance/application"
 	"github.com/future-props-lab/fpl-core/maintenance/originals"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/video-editor/internal/schema"
 	"io"
@@ -66,7 +66,7 @@ func runRuntimeAssembly(ctx context.Context, args []string) (SourceAuditReport, 
 	if e != nil {
 		return out, sourceFailure("runtime_audit_request")
 	}
-	source := sourcebusiness.Request{SnapshotRoot: audit.SnapshotRoot, TempDir: audit.TempDir, Manifest: sourcebusiness.FileEvidence(audit.Manifest), Database: sourcebusiness.FileEvidence(audit.Database)}
+	source := audit.Request()
 	refs := []application.Reference{}
 	collect := func(f SourceBusinessFact) error {
 		if f.Kind == "asset" {

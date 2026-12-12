@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
 )
 
 func TestSourceAuditExportsOnlyVerifiedPrivatePlan(t *testing.T) {
@@ -75,7 +77,7 @@ func TestSourceAuditCLIPrivateRequestAndPublicReport(t *testing.T) {
 		t.Fatal(e)
 	}
 	path := filepath.Join(dir, "request.json")
-	request := SourceAuditRequest{SourceRevision: SourceBusinessRevision, SnapshotRoot: q.SnapshotRoot, Manifest: auditEvidence(q.Manifest), Database: auditEvidence(q.Database), TempDir: q.TempDir, OwnerID: "owner-a"}
+	request := sourcebusiness.AuditRequest{SourceRevision: SourceBusinessRevision, SnapshotRoot: q.SnapshotRoot, Manifest: sourcebusiness.AuditEvidence(q.Manifest), Database: sourcebusiness.AuditEvidence(q.Database), TempDir: q.TempDir, OwnerID: "owner-a"}
 	raw, _ := json.Marshal(request)
 	if e := os.WriteFile(path, raw, 0600); e != nil {
 		t.Fatal(e)
@@ -97,8 +99,8 @@ func TestSourceAuditCLIPrivateRequestAndPublicReport(t *testing.T) {
 	}
 	for _, body := range []string{string(raw[:len(raw)-1]) + `,"owner_id":"owner-b"}`, `{"source_revision":"wrong","owner_id":"owner-a"}`, `{"unknown":true}`} {
 		os.WriteFile(path, []byte(body), 0600)
-		if _, e = RunSourceAudit(context.Background(), []string{"inspect", "--request", path}); e == nil {
-			t.Fatal("invalid request")
+		if failed, err := RunSourceAudit(context.Background(), []string{"inspect", "--request", path}); err != ErrSourceBusiness || failed.FailurePhase != "audit_request_or_output" || failed.State != "unconfirmed" || failed.OK {
+			t.Fatal("invalid request", err, failed.FailurePhase)
 		}
 	}
 	os.WriteFile(path, raw, 0600)

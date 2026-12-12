@@ -3,11 +3,11 @@ package migration
 import (
 	"context"
 	"encoding/json"
+	"github.com/future-props-lab/fpl-core/maintenance/application"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourcebusiness"
-	"github.com/future-props-lab/fpl-core/maintenance/application"
-	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/fpl-core/packages/go/protocol"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/video-editor/internal/schema"
 	"os"
 	"path/filepath"
@@ -96,7 +96,7 @@ func TestRuntimeRejectsAlteredExportCheckpointBeforeStaging(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	audit := SourceAuditRequest{SourceRevision: SourceBusinessRevision, SnapshotRoot: q.SnapshotRoot, Manifest: auditEvidence(q.Manifest), Database: auditEvidence(q.Database), TempDir: q.TempDir, OwnerID: "owner-a"}
+	audit := sourcebusiness.AuditRequest{SourceRevision: SourceBusinessRevision, SnapshotRoot: q.SnapshotRoot, Manifest: sourcebusiness.AuditEvidence(q.Manifest), Database: sourcebusiness.AuditEvidence(q.Database), TempDir: q.TempDir, OwnerID: "owner-a"}
 	auditPath := filepath.Join(requestDir, "audit.json")
 	privatefile.JSON(auditPath, audit)
 	root := pausedRuntime(t, base)
