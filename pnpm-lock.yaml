@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: false
   excludeLinksFromLockfile: false
 
+overrides:
+  '@dsh-plugin-fpl/dsh-core': link:.runtime/core-source
+
 importers:
 
   .:
@@ -11,6 +14,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: ~3.18.5
         version: 3.18.5
+      '@dsh-plugin-fpl/dsh-core':
+        specifier: link:.runtime/core-source
+        version: link:.runtime/core-source
 
 packages:
 

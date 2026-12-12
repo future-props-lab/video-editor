@@ -5,13 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/future-props-lab/fpl-core/maintenance/publication"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediarender"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
 	"github.com/future-props-lab/fpl-core/packages/go/embedded"
-	"github.com/future-props-lab/fpl-core/maintenance/publication"
 	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/privatefile"
 	"github.com/future-props-lab/video-editor/internal/compositor"
@@ -255,7 +256,7 @@ func definition() apphost.Definition {
 		(httpapi.ProjectAssets{Changes: storage.ProjectAssetChanges{Projects: store, Originals: files}, Sources: assetSources, Submitter: assetController, Retry: assetController, Records: store, UploadTemporaryRoot: mediaRuntime.Temporary, Variants: storage.ProjectAssetVariants{Legacy: legacy, SourceOriginals: sourceassets.SourceOriginalBindings{DB: filesDB, Application: "dsh-video-editor", Service: "video"}, Store: assetIntakes, Originals: files, Artifacts: mediaRuntime.Artifacts, Journal: mediaRuntime.Journal}}).Install(mux)
 		(httpapi.Timeline{Service: timelinecase.Service{Repository: store, Media: store, Merges: store}}).Install(mux)
 		(assetapi.Library{Store: files}).Install(mux)
-		(assetapi.Content{Store: files}).Install(mux)
+		(assetapi.Content{Store: files, Renderer: mediarender.FromEnvironment(os.Getenv)}).Install(mux)
 		frameExtractor := projectassets.NewFrameExtractor(os.Getenv("FPL_VIDEO_ENGINE_TOOL_DIRECTORY"), mediaRuntime.Temporary, files)
 		(httpapi.AssetFrames{Extractor: frameExtractor}).Install(mux)
 		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {

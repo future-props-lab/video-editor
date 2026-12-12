@@ -2,13 +2,11 @@ import { WorkshopUtilities } from "@fpl/theme/workshop-utilities";
 import { lazy } from "react";
 import { useStudioSession } from "@app/StudioAuthGate";
 import { WorkshopShell } from "@app/layout/WorkshopShell";
-import {
-  AmadeusPageProvider,
-  AmadeusWorkspace,
-} from "@features/amadeus/PageProvider";
+import { WorkshopAssistant } from "@fpl/assistant-runtime/workshop-entry";
+import * as assistantLayout from "@features/amadeus/PageProvider";
 import { VIDEO_EDITOR_MODULE as video } from "@features/video-editor/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { useWorkshopNavigation, NavigationProtection, useNavigationGuardRegistration } from "@fpl/navigation";
+import { useWorkshopNavigation, useNavigationGuardRegistration } from "@fpl/navigation";
 import { ApplicationUpdate } from "./ApplicationUpdate";
 import { ApplicationPage } from "@app/layout/ApplicationPage";
 
@@ -24,7 +22,7 @@ const ReadOnlyVideo = lazy(() =>
 function VideoWorkspace() {
   const writable = useAccountPermission("content.write");
   const registerNavigationGuard = useNavigationGuardRegistration();
-  const { route, navigate, go } = useWorkshopNavigation(video, "/v1/app/core?target=home");
+  const { route, navigate, go } = useWorkshopNavigation(video);
   const utilities = <WorkshopUtilities />;
   const openProject = (id: string) => navigate("video-editor-editor", id);
   const back = () => navigate("video-editor-projects");
@@ -68,23 +66,15 @@ function VideoWorkspace() {
 
 export default function VideoApplication() {
   const session = useStudioSession();
-  const assistantOnly = location.pathname.replace(/\/+$/, "") === "/amadeus";
   return (
-    <AmadeusPageProvider
-      key={session.me.user.id}
+    <WorkshopAssistant
+      layout={assistantLayout}
       session={session}
-      workspaceOnly={assistantOnly}
+      update={<ApplicationUpdate />}
     >
-      <NavigationProtection>
-        <ApplicationUpdate />
-        {assistantOnly ? (
-          <AmadeusWorkspace session={session} />
-        ) : (
-          <ApplicationPage>
-            <VideoWorkspace />
-          </ApplicationPage>
-        )}
-      </NavigationProtection>
-    </AmadeusPageProvider>
+      <ApplicationPage>
+        <VideoWorkspace />
+      </ApplicationPage>
+    </WorkshopAssistant>
   );
 }
