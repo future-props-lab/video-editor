@@ -1,3 +1,4 @@
+import { useVisualTargetRefresh } from "./useVisualTargetRefresh";
 import type { ReactNode } from "react";
 import { LoadingScene } from "@shared/ui/LoadingScene";
 import { ProgressBar } from "@shared/ui/LoadingState";
@@ -156,6 +157,7 @@ export function VideoEditorTasksPage({
     refetchInterval: 1500,
   });
   const all = tasks.data ?? [];
+  useVisualTargetRefresh(tasks.data);
   const projectNames = new Map(
     projects.data?.items.map((project) => [project.id, project.title]),
   );

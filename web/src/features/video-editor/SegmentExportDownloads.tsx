@@ -1,12 +1,11 @@
 import { useTransferProgress } from "@platform/api/useTransferProgress";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { LoadingState } from "@shared/ui/LoadingState";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Archive, ChevronDown, Download } from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { fetchApiDownload } from "@platform/api/client";
 import { downloadProjectSnapshot } from "@shared/ui/project-library/downloadProjectSnapshot";
-import { visualWorkshopQueryKeys } from "@features/visual-workshop";
 import { downloadVideoEditorSegments } from "./api";
 import type { VideoEditorTask } from "./types";
 import "./video-editor-segments.css";
@@ -15,23 +14,6 @@ export function SegmentExportDownloads({ task }: { task: VideoEditorTask }) {
   const { run: runTransfer, progress: activeTransferProgress } =
     useTransferProgress();
 
-  const client = useQueryClient();
-  const completedTarget =
-    task.status === "completed"
-      ? task.resultDetail?.targetProjectId
-      : undefined;
-  useEffect(() => {
-    if (typeof completedTarget !== "string") return;
-    void client.invalidateQueries({
-      queryKey: visualWorkshopQueryKeys.projects,
-    });
-    void client.invalidateQueries({
-      queryKey: visualWorkshopQueryKeys.project(completedTarget),
-    });
-    void client.invalidateQueries({
-      queryKey: visualWorkshopQueryKeys.canvas(completedTarget),
-    });
-  }, [client, completedTarget]);
   const [expanded, setExpanded] = useState(false);
   const segments = (task.resultDetail?.segments ?? []) as Array<{
     assetId?: string;
