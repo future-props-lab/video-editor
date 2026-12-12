@@ -1,11 +1,8 @@
 import {
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
 import { VideoEditorTimelineTools } from "./VideoEditorTimelineTools";
@@ -32,10 +29,9 @@ import {
   seamTransitions,
   transitionBelongsToTrack,
 } from "./timelineSeams";
-import {
-  VideoEditorTimelineContextMenu,
-  type TimelineContextMenuState,
-} from "./VideoEditorTimelineContextMenu";
+import { VideoEditorTimelineContextMenu } from "./VideoEditorTimelineContextMenu";
+import { useTimelineContextMenu } from "./useTimelineContextMenu";
+import { useTimelineMarquee } from "./useTimelineMarquee";
 import type {
   AudioSeamCandidate,
   VideoEditorAsset,
@@ -132,16 +128,10 @@ export function VideoEditorTimeline({
   const fallbackScroller = useRef<HTMLDivElement>(null);
   const scroller = scrollerRef ?? fallbackScroller;
   const canvas = useRef<HTMLDivElement>(null);
-  const [selectionBox, setSelectionBox] = useState<{
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-  }>();
-  const [contextMenu, setContextMenu] = useState<
-    TimelineContextMenuState | undefined
-  >();
-  const contextMenuRef = useRef<HTMLDivElement>(null);
+  const { selectionBox, startMarquee } = useTimelineMarquee(
+    timeline.projectId,
+    selectClip,
+  );
   useLayoutEffect(() => {
     const node = scroller.current;
     if (!node) return;
@@ -197,89 +187,11 @@ export function VideoEditorTimeline({
     return ((clientX - (rect?.left ?? 0)) / zoom) * 1_000_000;
   };
   const positionUs = (clientX: number) => snapUs(rawPositionUs(clientX), fps);
-  const startMarquee = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || (event.target as HTMLElement).closest(".ve-clip"))
-      return;
-    const origin = { x: event.clientX, y: event.clientY };
-    const update = (move: PointerEvent) => {
-      setSelectionBox({
-        x: Math.min(origin.x, move.clientX),
-        y: Math.min(origin.y, move.clientY),
-        w: Math.abs(move.clientX - origin.x),
-        h: Math.abs(move.clientY - origin.y),
-      });
-    };
-    const finish = (up: PointerEvent) => {
-      const left = Math.min(origin.x, up.clientX);
-      const right = Math.max(origin.x, up.clientX);
-      const top = Math.min(origin.y, up.clientY);
-      const bottom = Math.max(origin.y, up.clientY);
-      if (right - left > 4 || bottom - top > 4) {
-        const ids = [...document.querySelectorAll<HTMLElement>(".ve-clip")]
-          .filter((node) => {
-            const rect = node.getBoundingClientRect();
-            return (
-              rect.right > left &&
-              rect.left < right &&
-              rect.bottom > top &&
-              rect.top < bottom
-            );
-          })
-          .map((node) => node.dataset.clipId)
-          .filter((id): id is string => Boolean(id));
-        selectClip(ids[0], false);
-        for (const id of ids.slice(1)) selectClip(id, true);
-      }
-      setSelectionBox(undefined);
-      window.removeEventListener("pointermove", update);
-      window.removeEventListener("pointerup", finish);
-    };
-    window.addEventListener("pointermove", update);
-    window.addEventListener("pointerup", finish);
-  };
   const clipById = new Map(
     tracks.flatMap((track) =>
       (track.clips ?? []).map((clip) => [clip.id, clip] as const),
     ),
   );
-
-  useEffect(() => {
-    if (!contextMenu) return;
-    const close = () => setContextMenu(undefined);
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    window.addEventListener("pointerdown", close);
-    window.addEventListener("keydown", keydown);
-    return () => {
-      window.removeEventListener("pointerdown", close);
-      window.removeEventListener("keydown", keydown);
-    };
-  }, [contextMenu]);
-
-  // Keep the menu fully inside the viewport when the clip is near an edge.
-  // The menu dimensions are only known after it has been rendered, so clamp
-  // the coordinates in a layout effect to avoid it being clipped by the
-  // browser window.
-  useLayoutEffect(() => {
-    const menu = contextMenuRef.current;
-    if (!menu || !contextMenu) return;
-    const bounds = menu.getBoundingClientRect();
-    const padding = 8;
-    const left = Math.max(
-      padding,
-      Math.min(contextMenu.left, window.innerWidth - bounds.width - padding),
-    );
-    const top = Math.max(
-      padding,
-      Math.min(contextMenu.top, window.innerHeight - bounds.height - padding),
-    );
-    if (left !== contextMenu.left || top !== contextMenu.top) {
-      setContextMenu((current) =>
-        current ? { ...current, left, top } : current,
-      );
-    }
-  }, [contextMenu]);
 
   const { dragPreview, snapGuideUs, suppressClickRef, startClipDrag } =
     useTimelineClipDrag({
@@ -325,6 +237,23 @@ export function VideoEditorTimeline({
     .filter((clip): clip is VideoEditorClip => Boolean(clip));
   const hasSelection = selectedClips.length > 0;
   const transitions = seamTransitions(timeline.document.transitions);
+  const { contextMenu, contextMenuRef, closeMenu, menuTrigger } =
+    useTimelineContextMenu(
+      timeline.projectId,
+      clipById,
+      transitions,
+      (target) => {
+        if (target.kind === "clip") {
+          if (!selectedClipIds.includes(target.clipId))
+            selectClip(target.clipId);
+        } else {
+          selectTransition?.(target.transitionId, {
+            fromClipId: target.fromClipId,
+            toClipId: target.toClipId,
+          });
+        }
+      },
+    );
 
   const deleteSelected = (
     ripple = false,
@@ -473,7 +402,7 @@ export function VideoEditorTimeline({
         patch: { muted: item.muted ?? false },
       })),
     );
-    setContextMenu(undefined);
+    closeMenu();
   };
 
   const clipIsMuted = (clip: VideoEditorClip) => {
@@ -536,7 +465,7 @@ export function VideoEditorTimeline({
       undo.push({ type: "removeTrack", trackId });
     }
     void commit(redo, undo);
-    setContextMenu(undefined);
+    closeMenu();
     selectClip(candidates[0]!.id);
   };
 
@@ -630,15 +559,7 @@ export function VideoEditorTimeline({
                 onPointerDown={startMarquee}
               >
                 {selectionBox ? (
-                  <i
-                    className="ve-selection-box"
-                    style={{
-                      left: selectionBox.x,
-                      top: selectionBox.y,
-                      width: selectionBox.w,
-                      height: selectionBox.h,
-                    }}
-                  />
+                  <i className="ve-selection-box" style={selectionBox} />
                 ) : null}
                 <i
                   className="ve-playhead"
@@ -698,22 +619,12 @@ export function VideoEditorTimeline({
                               toClipId: transition.toClipId,
                             });
                           }}
-                          onContextMenu={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            selectTransition?.(transition.id, {
-                              fromClipId: transition.fromClipId,
-                              toClipId: transition.toClipId,
-                            });
-                            setContextMenu({
-                              kind: "seam",
-                              fromClipId: transition.fromClipId,
-                              toClipId: transition.toClipId,
-                              transitionId: transition.id,
-                              left: event.clientX,
-                              top: event.clientY,
-                            });
-                          }}
+                          {...menuTrigger({
+                            kind: "seam",
+                            fromClipId: transition.fromClipId,
+                            toClipId: transition.toClipId,
+                            transitionId: transition.id,
+                          })}
                         >
                           {transition.kind in audioTransitionLabels
                             ? audioTransitionLabels[
@@ -769,21 +680,11 @@ export function VideoEditorTimeline({
                               toClipId: to.id,
                             });
                           }}
-                          onContextMenu={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            selectTransition?.(undefined, {
-                              fromClipId: from.id,
-                              toClipId: to.id,
-                            });
-                            setContextMenu({
-                              kind: "seam",
-                              fromClipId: from.id,
-                              toClipId: to.id,
-                              left: event.clientX,
-                              top: event.clientY,
-                            });
-                          }}
+                          {...menuTrigger({
+                            kind: "seam",
+                            fromClipId: from.id,
+                            toClipId: to.id,
+                          })}
                         >
                           +
                         </button>
@@ -838,19 +739,7 @@ export function VideoEditorTimeline({
                           )
                             setPlayheadUs(clip.timelineStartUs);
                         }}
-                        onContextMenu={(event) => {
-                          event.preventDefault();
-                          event.stopPropagation();
-                          if (!selectedClipIds.includes(clip.id)) {
-                            selectClip(clip.id);
-                          }
-                          setContextMenu({
-                            kind: "clip",
-                            clip,
-                            left: event.clientX,
-                            top: event.clientY,
-                          });
-                        }}
+                        {...menuTrigger({ kind: "clip", clipId: clip.id })}
                       >
                         <button
                           type="button"
@@ -977,7 +866,7 @@ export function VideoEditorTimeline({
           transitions={transitions}
           tracks={tracks}
           hasClipboard={hasClipboard}
-          onClose={() => setContextMenu(undefined)}
+          onClose={closeMenu}
           selectTransition={selectTransition}
           openClipEdgeTransition={openClipEdgeTransition}
           commit={commit}

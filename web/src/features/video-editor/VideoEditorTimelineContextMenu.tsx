@@ -6,22 +6,7 @@ import type {
   VideoEditorTimelineTransition,
   VideoEditorTrack,
 } from "./types";
-
-export type TimelineContextMenuState =
-  | {
-      kind: "clip";
-      clip: VideoEditorClip;
-      left: number;
-      top: number;
-    }
-  | {
-      kind: "seam";
-      fromClipId: string;
-      toClipId: string;
-      transitionId?: string;
-      left: number;
-      top: number;
-    };
+import type { TimelineContextMenuState } from "./useTimelineContextMenu";
 
 export function VideoEditorTimelineContextMenu({
   contextMenu,
@@ -79,7 +64,6 @@ export function VideoEditorTimelineContextMenu({
       className="ve-clip-context-menu"
       role="menu"
       ref={contextMenuRef}
-      style={{ left: contextMenu.left, top: contextMenu.top }}
       onPointerDown={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}
     >
