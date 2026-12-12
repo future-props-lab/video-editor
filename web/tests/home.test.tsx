@@ -23,7 +23,7 @@ vi.mock("../src/features/video-editor/api", () => ({
   listVideoEditorProjects: mock.list,
   createVideoEditorProject: mock.create,
 }));
-vi.mock("../src/shared/ui/project-library/ProjectCoverPreview", () => ({
+vi.mock("../src/shared/ui/project-library/cards", () => ({
   ProjectCoverPreview: () => <span data-owner={useAccountId()} />,
 }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
