@@ -6,11 +6,13 @@ import { useState } from "react";
 import { Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { ApiError } from "@platform/api/client";
 import {
+  ProjectCreateRecovery,
   ProjectEditorDialog,
   ProjectSnapshotCardActions,
   ProjectSnapshotImportButton,
   useProjectLibraryController,
 } from "@fpl/project-library/management";
+import { videoProjectCreation } from "./projectCreation";
 import { ProjectLibraryCard } from "@shared/ui/project-library/cards";
 import { LoadingScene } from "@shared/ui/LoadingScene";
 import { useAccountId } from "@platform/auth/AccountAccess";
@@ -19,7 +21,6 @@ import {
   WorkshopSearch,
 } from "@shared/ui/WorkshopAppChrome";
 import {
-  createVideoEditorProject,
   deleteVideoEditorProject,
   exportVideoEditorProjectSnapshot,
   importVideoEditorProjectSnapshot,
@@ -66,7 +67,7 @@ export function VideoEditorProjectsPage({
       error instanceof ApiError && error.problem.code === "revision_conflict",
     queryKey: videoEditorQueryKeys.projects,
     listProjects: listVideoEditorProjects,
-    createProject: () => createVideoEditorProject(),
+    createProject: videoProjectCreation,
     renameProject: (project, title) =>
       patchVideoEditorProject(project, { title }),
     deleteProject: deleteVideoEditorProject,
@@ -107,7 +108,7 @@ export function VideoEditorProjectsPage({
             />
             <button
               className="workshop-primary"
-              disabled={create.isPending}
+              disabled={create.isPending || create.needsReview}
               onClick={() => create.mutate()}
             >
               <Plus aria-hidden /> {create.isPending ? "正在创建…" : "新建剪辑"}
@@ -115,6 +116,7 @@ export function VideoEditorProjectsPage({
           </>
         }
       />
+      <ProjectCreateRecovery create={create} />
       {notice ? (
         <div className="workshop-notice" role="status">
           {notice}
@@ -197,6 +199,7 @@ export function VideoEditorProjectsPage({
             <button
               type="button"
               className="workshop-primary"
+              disabled={create.isPending || create.needsReview}
               onClick={() => create.mutate()}
             >
               <Plus aria-hidden /> 新建剪辑

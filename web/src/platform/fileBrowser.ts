@@ -1,43 +1,16 @@
 import {
   browserFile,
-  browserJson,
   createFileBrowserAdapter,
-  referencedBrowserFiles,
-  type FileBrowserItem,
   type FileBrowserPage,
+  type FileBrowserItem,
 } from "@fpl/core-ui/files";
 import { requestApi } from "@platform/api/client";
+
 type Row = Record<string, unknown>;
-const read = <T>(path: string, signal?: AbortSignal) =>
-  browserJson<T>(requestApi, path, { signal });
-const write = (
-  path: string,
-  method: string,
-  body?: unknown,
-  signal?: AbortSignal,
-) =>
-  browserJson(requestApi, path, {
-    method,
-    signal,
-    ...(body
-      ? {
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {}),
-  });
-const projects = async (signal?: AbortSignal) =>
-  (
-    await read<{ items: Array<{ id: string; title?: string; name?: string }> }>(
-      "/v1/app/file-projects",
-      signal,
-    )
-  ).items.map((p) => ({ id: p.id, title: p.title || p.name || p.id }));
 export const fileBrowser = createFileBrowserAdapter({
   id: "video-editor",
   request: requestApi,
-  projects,
-  projectFiles: {
+  projectFiles: ({ read, write, upload }) => ({
     async browse(projectId, signal): Promise<FileBrowserPage> {
       const path = `/v1/video-editor/projects/${encodeURIComponent(projectId)}`;
       const [result, timeline] = await Promise.all([
@@ -73,15 +46,12 @@ export const fileBrowser = createFileBrowserAdapter({
       );
       return { items, breadcrumbs: [] };
     },
-    async upload(projectId, file, signal) {
-      const body = new FormData();
-      body.set("upload", file);
-      return browserJson(
-        requestApi,
+    upload: (projectId, file, signal) =>
+      upload(
         `/v1/video-editor/projects/${encodeURIComponent(projectId)}/assets`,
-        { method: "POST", body, signal },
-      );
-    },
+        file,
+        signal,
+      ),
     rename: (item, name) =>
       write(
         `/v1/video-editor/projects/${encodeURIComponent(item.projectId!)}/assets/${encodeURIComponent(item.id)}`,
@@ -93,5 +63,5 @@ export const fileBrowser = createFileBrowserAdapter({
         `/v1/video-editor/projects/${encodeURIComponent(item.projectId!)}/assets/${encodeURIComponent(item.id)}`,
         "DELETE",
       ),
-  },
+  }),
 });

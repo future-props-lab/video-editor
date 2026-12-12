@@ -8367,6 +8367,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/app/file-projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the active projects visible to the current account */
+        get: operations["list_file_projects_v1_app_file_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -24390,8 +24407,83 @@ export interface components {
             /** Width */
             width?: number | null;
         };
+        ProjectAccessProblem: {
+            code: string;
+            detail: string;
+            status?: number;
+        };
+        ProjectWriteProblem: {
+            code: string;
+            detail: string;
+            status: number;
+            expected_revision?: number;
+            current_revision?: number;
+            current?: unknown;
+        };
+        FileProjectSummary: {
+            id: string;
+            title: string;
+        };
+        FileProjectList: {
+            items: components["schemas"]["FileProjectSummary"][];
+        };
     };
-    responses: never;
+    responses: {
+        /** @description The current session is unavailable or expired. */
+        ProjectSessionRequired: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ProjectAccessProblem"];
+            };
+        };
+        /** @description This account cannot perform the requested operation. */
+        ProjectWriteForbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ProjectAccessProblem"];
+            };
+        };
+        /** @description The expected revision or operation input changed. Check the current state before retrying. */
+        ProjectWriteConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ProjectWriteProblem"];
+            };
+        };
+        /** @description The original result expired or its project was deleted. Check the current list before starting a new operation. */
+        ProjectReceiptGone: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ProjectWriteProblem"];
+            };
+        };
+        /** @description The write or its receipt could not be confirmed. Check the current state before retrying. */
+        ProjectWriteUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ProjectWriteProblem"];
+            };
+        };
+        /** @description The project or a required source is unavailable to this account. */
+        ProjectResourceNotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ProjectWriteProblem"];
+            };
+        };
+    };
     parameters: never;
     requestBodies: never;
     headers: never;
@@ -41097,7 +41189,10 @@ export interface operations {
     create_project_v1_video_editor_projects_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Supply one identifier per operation. After a lost response, reuse the original identifier and input. Read the latest state after a replay. */
+                "X-FPL-Operation-ID"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -41116,15 +41211,20 @@ export interface operations {
                     "application/json": components["schemas"]["VideoEditorProjectOut"];
                 };
             };
-            /** @description Validation Error */
+            401: components["responses"]["ProjectSessionRequired"];
+            403: components["responses"]["ProjectWriteForbidden"];
+            409: components["responses"]["ProjectWriteConflict"];
+            410: components["responses"]["ProjectReceiptGone"];
+            /** @description The request is invalid. */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["HTTPValidationError"] | components["schemas"]["ProjectWriteProblem"];
                 };
             };
+            503: components["responses"]["ProjectWriteUnavailable"];
         };
     };
     import_project_snapshot_v1_video_editor_projects_snapshot_imports_post: {
@@ -41215,15 +41315,20 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
+            401: components["responses"]["ProjectSessionRequired"];
+            403: components["responses"]["ProjectWriteForbidden"];
+            404: components["responses"]["ProjectResourceNotFound"];
+            409: components["responses"]["ProjectWriteConflict"];
+            /** @description The request is invalid. */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["HTTPValidationError"] | components["schemas"]["ProjectWriteProblem"];
                 };
             };
+            503: components["responses"]["ProjectWriteUnavailable"];
         };
     };
     patch_project_v1_video_editor_projects__project_id__patch: {
@@ -41250,15 +41355,20 @@ export interface operations {
                     "application/json": components["schemas"]["VideoEditorProjectOut"];
                 };
             };
-            /** @description Validation Error */
+            401: components["responses"]["ProjectSessionRequired"];
+            403: components["responses"]["ProjectWriteForbidden"];
+            404: components["responses"]["ProjectResourceNotFound"];
+            409: components["responses"]["ProjectWriteConflict"];
+            /** @description The request is invalid. */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["HTTPValidationError"] | components["schemas"]["ProjectWriteProblem"];
                 };
             };
+            503: components["responses"]["ProjectWriteUnavailable"];
         };
     };
     get_asset_bake_v1_video_editor_projects__project_id__asset_bakes__task_id__get: {
@@ -44330,6 +44440,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_file_projects_v1_app_file_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List the active projects visible to the current account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileProjectList"];
+                };
+            };
+            401: components["responses"]["ProjectSessionRequired"];
+            /** @description This account cannot read this collection. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectAccessProblem"];
+                };
+            };
+            /** @description The project directory or asset service is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectAccessProblem"];
                 };
             };
         };

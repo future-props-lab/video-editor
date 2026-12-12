@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/project"
@@ -12,9 +13,15 @@ import (
 	"math"
 )
 
-func availableProject(ctx context.Context, q query, owner, id string) (project.Project, error) {
+func projectRemoved(ctx context.Context, q query, owner, id string) (bool, error) {
 	var removed bool
-	if err := q.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM video_go_project_removals_v1 WHERE owner_user_id=? AND project_id=?)`, owner, id).Scan(&removed); err != nil {
+	err := q.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM video_go_project_removals_v1 WHERE owner_user_id=? AND project_id=?)`, owner, id).Scan(&removed)
+	return removed, err
+}
+
+func availableProject(ctx context.Context, q query, owner, id string) (project.Project, error) {
+	removed, err := projectRemoved(ctx, q, owner, id)
+	if err != nil {
 		return project.Project{}, err
 	}
 	if removed {
@@ -108,6 +115,9 @@ func (s ProjectRemovals) RemoveProject(ctx context.Context, owner, id string, ex
 			return err
 		}
 		if err = exportWriteOne(ctx, tx, `INSERT INTO video_go_project_removals_v1(owner_user_id,project_id,project_revision,timeline_revision,project_request,timeline_request,phase,removed_at) VALUES(?,?,?,?,?,?,'committed',?)`, owner, id, expected+1, timeline.Revision+1, primary.RequestID, pins.RequestID, stamp()); err != nil {
+			return err
+		}
+		if err = operations.EraseResource(ctx, tx, owner, "video-project-create", id, ""); err != nil {
 			return err
 		}
 		if err = s.Projects.References.Record(ctx, tx, primary, expected+1, true); err != nil {

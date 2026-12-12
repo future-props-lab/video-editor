@@ -5,7 +5,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Home from "../src/features/video-editor/home/VideoHome";
 import { useAccountId } from "../src/platform/auth/AccountAccess";
-const mock = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn() }));
+const mock = vi.hoisted(() => ({
+  list: vi.fn(),
+  create: vi.fn(),
+  detail: vi.fn(),
+}));
 vi.mock("@fpl/core-ui", () => ({
   WorkshopHomeFrame: (p: any) => (
     <section>
@@ -19,9 +23,15 @@ vi.mock("@fpl/core-ui", () => ({
     </section>
   ),
 }));
-vi.mock("../src/features/video-editor/api", () => ({
-  listVideoEditorProjects: mock.list,
-  createVideoEditorProject: mock.create,
+vi.mock("@platform/api/client", () => ({
+  api: {
+    POST: mock.create,
+    GET: (path: string, options: unknown) =>
+      path === "/v1/video-editor/projects"
+        ? mock.list(options)
+        : mock.detail(path, options),
+  },
+  unwrap: (value: unknown) => value,
 }));
 vi.mock("../src/shared/ui/project-library/cards", () => ({
   ProjectCoverPreview: () => <span data-owner={useAccountId()} />,
@@ -139,8 +149,53 @@ it("prevents duplicate creation and retains failure feedback", async () => {
   expect(mock.create).toHaveBeenCalledTimes(1);
   expect(buttons().some((e) => e.disabled)).toBe(true);
   await act(async () => {
-    fail(new Error("fixture create failure"));
+    fail(Object.assign(new Error("fixture create failure"), { status: 422 }));
   });
   await flush();
   expect(document.body.textContent).toContain("fixture create failure");
+});
+
+it("cancels the first list read, retries the same request and only reads after confirmation", async () => {
+  let signal!: AbortSignal;
+  mock.list
+    .mockImplementationOnce((options: { signal: AbortSignal }) => {
+      signal = options.signal;
+      return new Promise(() => {});
+    })
+    .mockResolvedValue({ items: [] });
+  mock.create
+    .mockRejectedValueOnce(new TypeError("lost response"))
+    .mockResolvedValueOnce({ id: "confirmed" });
+  mock.detail
+    .mockRejectedValueOnce(new TypeError("offline"))
+    .mockRejectedValueOnce(Object.assign(new Error("gone"), { status: 404 }));
+  await mount();
+  const click = async (name: string) => {
+    await act(async () =>
+      buttons()
+        .find((b) => b.textContent?.includes(name))!
+        .click(),
+    );
+    await flush();
+  };
+  await click("新建项目");
+  expect(signal.aborted).toBe(true);
+  expect(mock.create).toHaveBeenCalledTimes(1);
+  const [path, request] = mock.create.mock.calls[0];
+  expect(path).toBe("/v1/video-editor/projects");
+  expect(request.headers["X-FPL-Operation-ID"]).toBeTruthy();
+  expect(request.body).toEqual({ title: "未命名剪辑" });
+  await click("重试上次创建");
+  expect(mock.create.mock.calls[1]).toEqual([path, request]);
+  await click("重新读取项目");
+  expect(mock.detail).toHaveBeenCalledTimes(2);
+  expect(mock.detail).toHaveBeenCalledWith(
+    "/v1/video-editor/projects/{project_id}",
+    {
+      params: { path: { project_id: "confirmed" } },
+    },
+  );
+  expect(mock.create).toHaveBeenCalledTimes(2);
+  expect(host.textContent).toContain("已删除");
+  expect(host.textContent).not.toContain("放弃重试");
 });

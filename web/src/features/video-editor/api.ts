@@ -16,8 +16,9 @@ import type {
   VideoEditorTask,
 } from "./types";
 
-export const listVideoEditorProjects = async () =>
-  unwrap(await api.GET("/v1/video-editor/projects"));
+export const listVideoEditorProjects = async (
+  { signal }: { signal?: AbortSignal } = {},
+) => unwrap(await api.GET("/v1/video-editor/projects", { signal }));
 
 export const getVideoEditorProject = async (projectId: string) =>
   unwrap(
@@ -26,8 +27,16 @@ export const getVideoEditorProject = async (projectId: string) =>
     }),
   );
 
-export const createVideoEditorProject = async (title = "未命名剪辑") =>
-  unwrap(await api.POST("/v1/video-editor/projects", { body: { title } }));
+export const createVideoEditorProject = async (
+  title = "未命名剪辑",
+  operationId?: string,
+) =>
+  unwrap(
+    await api.POST("/v1/video-editor/projects", {
+      headers: operationId ? { "X-FPL-Operation-ID": operationId } : undefined,
+      body: { title },
+    }),
+  );
 
 export const patchVideoEditorProject = async (
   project: VideoEditorProject,

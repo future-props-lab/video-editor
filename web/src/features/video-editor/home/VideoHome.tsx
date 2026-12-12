@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  ProjectCreateRecovery,
+  useProjectHome,
+} from "@fpl/project-library/management";
+import { videoProjectCreation } from "../projectCreation";
 import { WorkshopHomeFrame, type CoreHomeProps } from "@fpl/core-ui";
 import { AccountAccessProvider } from "@platform/auth/AccountAccess";
 import {
@@ -9,33 +13,31 @@ import {
   Plus,
   Clapperboard,
 } from "lucide-react";
-import { listVideoEditorProjects, createVideoEditorProject } from "../api";
+import { listVideoEditorProjects } from "../api";
 import { videoEditorQueryKeys } from "../queryKeys";
 import { relativeTime } from "@shared/lib/date";
 import { ProjectCoverPreview } from "@shared/ui/project-library/cards";
 import hero from "./assets/hero.png";
 
-function HomeContent({ mascot, account }: CoreHomeProps) {
-  const writable = account.permissions.includes("content.write");
-  const client = useQueryClient();
+function HomeContent({
+  mascot,
+  account,
+  writable,
+}: CoreHomeProps & { writable: boolean }) {
   const [error, setError] = useState("");
-  const projects = useQuery({
+  const { projects, create } = useProjectHome({
+    owner: account.id,
+    enabled: writable,
     queryKey: videoEditorQueryKeys.projects,
-    queryFn: listVideoEditorProjects,
-    refetchOnMount: "always",
-  });
-  const create = useMutation({
-    mutationFn: () => createVideoEditorProject(),
-    onSuccess: (project) => {
-      void client.invalidateQueries({
-        queryKey: videoEditorQueryKeys.projects,
-      });
+    listProjects: (signal) => listVideoEditorProjects({ signal }),
+    ...videoProjectCreation,
+    onOpen: (id) =>
       window.location.assign(
-        `/apps/video-editor/projects/${encodeURIComponent(project.id)}/editor`,
-      );
-    },
+        `/apps/video-editor/projects/${encodeURIComponent(id)}/editor`,
+      ),
     onError: (error) =>
       setError(error instanceof Error ? error.message : "创建失败，请重试。"),
+    onUnconfirmed: () => setError(""),
   });
   const recent = [...(projects.data?.items ?? [])]
     .sort(
@@ -71,7 +73,7 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
                 setError("");
                 create.mutate();
               }}
-              disabled={create.isPending}
+              disabled={create.isPending || create.needsReview}
             >
               <Plus aria-hidden />
               {create.isPending ? "正在创建…" : "新建项目"}
@@ -90,6 +92,7 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
         illustration={{ src: hero, alt: "视频剪辑工坊的创作场景插画" }}
         mascot={mascot}
       >
+        <ProjectCreateRecovery create={create} />
         {error && (
           <p className="workshop-home-frame__notice" role="alert">
             {error}
@@ -188,12 +191,17 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
   );
 }
 export default function VideoHome(props: CoreHomeProps) {
+  const writable = props.account.permissions.includes("content.write");
   return (
     <AccountAccessProvider
       userId={props.account.id}
       permissions={props.account.permissions}
     >
-      <HomeContent {...props} />
+      <HomeContent
+        key={JSON.stringify([props.account.id, writable])}
+        {...props}
+        writable={writable}
+      />
     </AccountAccessProvider>
   );
 }

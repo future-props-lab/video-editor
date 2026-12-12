@@ -55,7 +55,7 @@ type Repository interface {
 	List(context.Context, string) ([]Project, error)
 	Get(context.Context, string, string) (Project, error)
 	Create(context.Context, string, string, CreateInput, func(context.Context) error) (Project, error)
-	Patch(context.Context, string, string, PatchInput) (Project, error)
+	Patch(context.Context, string, string, PatchInput, func(context.Context) error) (Project, error)
 	Timeline(context.Context, string, string) (Timeline, error)
 }
 type Service struct{ Repository Repository }
@@ -68,7 +68,7 @@ func (s Service) Create(ctx context.Context, owner, request string, input Create
 	input.Title = name
 	return s.Repository.Create(ctx, owner, request, input, fresh)
 }
-func (s Service) Patch(ctx context.Context, owner, id string, input PatchInput) (Project, error) {
+func (s Service) Patch(ctx context.Context, owner, id string, input PatchInput, fresh func(context.Context) error) (Project, error) {
 	if input.Expected == nil || *input.Expected < 0 || (input.Title == nil && input.Status == nil) {
 		return Project{}, fault.New(422, "validation_error", "需要项目版本和修改字段")
 	}
@@ -82,5 +82,5 @@ func (s Service) Patch(ctx context.Context, owner, id string, input PatchInput) 
 	if input.Status != nil && !slices.Contains([]string{"draft", "completed"}, *input.Status) {
 		return Project{}, fault.New(422, "validation_error", "项目状态无效")
 	}
-	return s.Repository.Patch(ctx, owner, id, input)
+	return s.Repository.Patch(ctx, owner, id, input, fresh)
 }
