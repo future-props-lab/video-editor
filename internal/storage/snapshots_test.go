@@ -2,6 +2,7 @@ package storage
 
 import (
 	"archive/zip"
+	"bytes"
 	"context"
 	"encoding/json"
 	"github.com/future-props-lab/video-editor/internal/document"
@@ -73,7 +74,7 @@ func TestSnapshotExportImportRemapsOriginalsAndRecoversCommittedDecision(t *test
 	}
 	actual, _ := io.ReadAll(copy)
 	copy.Close()
-	if hashBytes(source) != hashBytes(actual) {
+	if !bytes.Equal(source, actual) {
 		t.Fatal("snapshot changed original")
 	}
 	if err = s.Recover(ctx); err != nil {

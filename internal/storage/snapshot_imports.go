@@ -2,19 +2,16 @@ package storage
 
 import (
 	"context"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
-	"github.com/future-props-lab/fpl-core/packages/go/toolkit/zipguard"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/projectarchive"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/document"
 	"github.com/future-props-lab/video-editor/internal/project"
 	"github.com/google/uuid"
-	"io"
 	"os"
 	"strings"
 	"time"
@@ -31,14 +28,7 @@ func (s Snapshots) Import(ctx context.Context, owner string, input *os.File, fre
 	if err != nil {
 		return result, err
 	}
-	if _, err = input.Seek(0, 0); err != nil {
-		return result, err
-	}
-	hash := sha256.New()
-	if _, err = io.Copy(hash, snapshotReader{ctx, input}); err != nil {
-		return result, err
-	}
-	sourceSHA := hex.EncodeToString(hash.Sum(nil))
+	sourceSHA := parsed.SHA
 	batch := strings.ReplaceAll(uuid.NewString(), "-", "")
 	var existing bool
 	err = sqlite.Transaction(ctx, s.Projects.db, func(tx *sql.Tx) error {
@@ -82,37 +72,23 @@ func (s Snapshots) Import(ctx context.Context, owner string, input *os.File, fre
 		}
 	}()
 	manifest := assets.VideoArchiveManifest{ProjectID: uuid.MustParse(batch).String(), Files: []assets.ArchiveFileKey{}}
-	descriptors := map[string]SnapshotFile{}
-	for _, f := range parsed.Manifest.Assets {
-		descriptors[f.SourceID] = f
-	}
 	mapping := map[string]string{}
 	hashes := map[string]string{}
 	for ordinal, a := range parsed.Payload.Assets {
 		if err = assetFresh(ctx, fresh); err != nil {
 			return result, err
 		}
-		d := descriptors[a.ID]
-		staged, err := os.CreateTemp(s.Temporary, "snapshot-stage-")
+		d, ok := parsed.Archive.Asset(a.ID)
+		if !ok {
+			return result, snapshotInvalid("项目素材清单无效")
+		}
+		staged, err := parsed.Archive.StageAsset(ctx, s.Temporary, a.ID)
 		if err != nil {
-			return result, err
-		}
-		staged.Chmod(0600)
-		copyErr := zipguard.Copy(ctx, parsed.Files[a.ID], staged, d.Bytes)
-		if copyErr != nil {
-			staged.Close()
-			os.Remove(staged.Name())
-			return result, copyErr
-		}
-		if err = staged.Sync(); err != nil {
-			staged.Close()
-			os.Remove(staged.Name())
 			return result, err
 		}
 		description := assets.SnapshotArchiveDescription{ArchiveDescription: assets.ArchiveDescription{Filename: a.Filename, MIME: a.MIME, Bytes: a.Bytes, SHA: d.SHA}, DisplayName: a.Name}
 		record, e := s.Originals.StageVideoArchive(ctx, owner, key, ordinal, description, staged, fresh)
-		staged.Close()
-		os.Remove(staged.Name())
+		projectarchive.Discard(staged)
 		if e != nil {
 			return result, e
 		}
@@ -162,6 +138,11 @@ func (s Snapshots) Import(ctx context.Context, owner string, input *os.File, fre
 		return result, err
 	}
 	err = sqlite.Transaction(ctx, s.Projects.db, func(tx *sql.Tx) error {
+		// The writer may have waited behind another transaction. Recheck before
+		// recording the durable decision that recovery must finish unconditionally.
+		if err := assetFresh(ctx, fresh); err != nil {
+			return err
+		}
 		return exportWriteOne(ctx, tx, `UPDATE video_import_batches SET state='commit',manifest_sha256=?,result=?,updated_at=? WHERE owner_user_id=? AND batch_id=? AND source_sha256=? AND state='staging'`, manifestSHA, string(encoded), stamp(), owner, batch, sourceSHA)
 	})
 	if err != nil {

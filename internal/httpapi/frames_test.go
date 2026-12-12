@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/video-editor/internal/projectassets"
 )
 
@@ -28,38 +27,7 @@ func framesHost(t *testing.T, extractor FrameExtraction) (http.Handler, []*http.
 	t.Helper()
 	mux := http.NewServeMux()
 	(AssetFrames{Extractor: extractor}).Install(mux)
-	host, err := apphost.New(apphost.Config{Origin: "http://127.0.0.1:9363", CoreOrigin: "http://127.0.0.1:19310", Core: &ingestTestAuthority{}, SessionSecret: []byte(strings.Repeat("s", 32))})
-	if err != nil {
-		t.Fatal(err)
-	}
-	handler := host.Handler(mux)
-	login := httptest.NewRequest("POST", "http://127.0.0.1:9363/v1/app/login", strings.NewReader("{}"))
-	login.Header.Set("Origin", "http://127.0.0.1:9363")
-	w := httptest.NewRecorder()
-	handler.ServeHTTP(w, login)
-	if w.Code != 200 {
-		t.Fatal(w.Code, w.Body.String())
-	}
-	state := w.Result().Cookies()[0]
-	session := httptest.NewRequest("POST", "http://127.0.0.1:9363/v1/app/session", strings.NewReader(`{"ticket":"code","state":"`+state.Value+`"}`))
-	session.Header.Set("Origin", "http://127.0.0.1:9363")
-	session.AddCookie(state)
-	w = httptest.NewRecorder()
-	handler.ServeHTTP(w, session)
-	if w.Code != 200 {
-		t.Fatal(w.Code, w.Body.String())
-	}
-	cookies := []*http.Cookie{}
-	csrf := ""
-	for _, cookie := range w.Result().Cookies() {
-		if cookie.MaxAge >= 0 {
-			cookies = append(cookies, cookie)
-		}
-		if strings.HasSuffix(cookie.Name, "_csrf") {
-			csrf = cookie.Value
-		}
-	}
-	return handler, cookies, csrf
+	return signedVideoHost(t, mux, &ingestTestAuthority{})
 }
 
 func TestAssetFramesRouteRequiresSessionAndExtracts(t *testing.T) {

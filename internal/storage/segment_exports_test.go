@@ -2,6 +2,7 @@ package storage
 
 import (
 	"archive/zip"
+	"bytes"
 	"context"
 	"encoding/json"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
@@ -72,7 +73,7 @@ func TestNativeSegmentsPublishOneGroupAndDownloadExactBytesAfterRecovery(t *test
 		}
 		content, _ := io.ReadAll(original)
 		original.Close()
-		if hashBytes(data) != hashBytes(content) {
+		if !bytes.Equal(data, content) {
 			t.Fatal("download byte mismatch")
 		}
 	}

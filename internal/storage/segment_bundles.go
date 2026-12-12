@@ -106,7 +106,7 @@ func (s SegmentBundles) Download(ctx context.Context, owner, project, taskID str
 			return nil, err
 		}
 		hash := sha256.New()
-		n, err := io.Copy(io.MultiWriter(hash, entry), snapshotReader{ctx, io.NewSectionReader(input, 0, a.ByteSize+1)})
+		n, err := io.Copy(io.MultiWriter(hash, entry), segmentReader{ctx, io.NewSectionReader(input, 0, a.ByteSize+1)})
 		input.Close()
 		if err != nil {
 			return nil, err
@@ -127,4 +127,21 @@ func (s SegmentBundles) Download(ctx context.Context, owner, project, taskID str
 	file.Seek(0, 0)
 	success = true
 	return file, nil
+}
+
+type segmentReader struct {
+	context.Context
+	io.Reader
+}
+
+func (r segmentReader) Read(b []byte) (int, error) {
+	if err := r.Context.Err(); err != nil {
+		return 0, err
+	}
+	return r.Reader.Read(b)
+}
+
+func validSHA(s string) bool {
+	b, e := hex.DecodeString(s)
+	return e == nil && len(b) == 32 && s == strings.ToLower(s)
 }
