@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { LoadingState } from "@shared/ui/LoadingState";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { useState } from "react";
 import { Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";

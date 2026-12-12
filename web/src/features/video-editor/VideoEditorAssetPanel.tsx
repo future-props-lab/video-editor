@@ -2,7 +2,7 @@ import {
   LibraryBrowser,
   readLibraryFile,
 } from "@shared/ui/LibraryAttachmentPicker";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { CustomSelect, ConfirmDialog } from "@fpl/controls";
 import { textPresets, type TextPreset } from "./textModel";

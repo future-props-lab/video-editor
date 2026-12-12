@@ -1,4 +1,4 @@
-import { type TransferOptions } from "@platform/api/transfer";
+import type { TransferOptions } from "@fpl/transfer";
 import type { components } from "@generated/api";
 import {
   api,

@@ -1,4 +1,4 @@
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { VideoEditorCachedPreview } from "./VideoEditorCachedPreview";
 import { VideoEditorPreviewCacheControls } from "./VideoEditorPreviewCacheControls";
 import type { PreviewRenderControl } from "./usePreviewRender";
