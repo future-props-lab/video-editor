@@ -31,7 +31,8 @@
     "react-dom": "^19.1.0",
     "tailwindcss": "^4.3.3",
     "@fpl/core-ui": "file:../.runtime/core-source/packages/js/core-ui",
-    "@fpl/http-errors": "file:../.runtime/core-source/packages/js/sdk/http-errors"
+    "@fpl/http-errors": "file:../.runtime/core-source/packages/js/sdk/http-errors",
+    "@fpl/theme": "file:../.runtime/core-source/packages/js/design/theme"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
