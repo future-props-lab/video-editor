@@ -42,6 +42,7 @@ export function ProxyAudioChain({
       }
     | undefined
   >(undefined);
+  const mounted = useRef(false);
   const wasPlayingRef = useRef(false);
   const hasSweep = (transitions ?? []).some(
     (item) =>
@@ -74,12 +75,21 @@ export function ProxyAudioChain({
       .connect(context.destination);
     graph.current = { context, gain, lowpass, highpass };
   }, [hasSweep]);
-  useEffect(
-    () => () => {
-      void graph.current?.context.close();
-    },
-    [],
-  );
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const owned = graph.current;
+      // StrictMode reacquires this same media element before the microtask.
+      // A real unmount releases its graph once, even with queued replay cleanup.
+      queueMicrotask(() => {
+        if (!mounted.current && owned && graph.current === owned) {
+          graph.current = undefined;
+          void owned.context.close();
+        }
+      });
+    };
+  }, []);
   const clip = clips.find(
     (item) =>
       item.timelineStartUs <= playheadUs &&

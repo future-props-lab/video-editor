@@ -54,8 +54,9 @@ beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) { playing.add(this); trace.push("play"); return Promise.resolve(); });
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (this: HTMLMediaElement) { playing.delete(this); trace.push("pause"); });
 });
-afterEach(() => {
+afterEach(async () => {
   for (const root of roots) act(() => root.unmount());
+  await act(async () => { await Promise.resolve(); });
   vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren();
 });
 it("ordinary audio uses its original volume/rate and paused seek without a graph", () => {
@@ -100,15 +101,19 @@ it("active sweep resumes and plays; leaving a clip pauses the same node", () => 
   view.render({ ...p, playheadUs: 4_000_000 }); expect(playing.has(node)).toBe(false);
   view.render({ ...p, playheadUs: 1_000_000 }); expect(playing.has(node)).toBe(true);
 });
-it("same chain source change keeps its media node and graph; new key releases it", () => {
+it("same chain source change keeps its media node and graph; new key releases it", async () => {
   const p = { ...fixture(), transitions: [sweep()] }; const view = mount(p);
   const originalNode = view.node(); const originalContext = contexts[0];
   view.render({ ...p, source: "/tone-b.wav" });
   expect(view.node()).toBe(originalNode); expect(view.node().getAttribute("src")).toBe("/tone-b.wav");
   expect(contexts).toHaveLength(1); expect(originalContext.state).not.toBe("closed");
   view.render({ ...p, source: "/tone-b.wav" }, "new-chain");
-  expect(view.node()).not.toBe(originalNode); expect(contexts).toHaveLength(2); expect(originalContext.state).toBe("closed");
+  expect(view.node()).not.toBe(originalNode); expect(contexts).toHaveLength(2);
+  expect(originalContext.state).not.toBe("closed");
+  await act(async () => { await Promise.resolve(); });
+  expect(originalContext.state).toBe("closed");
   act(() => view.root.unmount()); roots = roots.filter(root => root !== view.root);
+  await act(async () => { await Promise.resolve(); });
   expect(contexts[1].state).toBe("closed"); expect(trace.filter(value => value === "close")).toHaveLength(2);
 });
 it("without AudioContext, sweep retains media volume and playback fallback", () => {
