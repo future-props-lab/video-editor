@@ -156,21 +156,7 @@ func (s ProjectRemovals) finalize(ctx context.Context, owner, id string) error {
 	})
 }
 func (s ProjectRemovals) Recover(ctx context.Context) error {
-	rows, err := s.Projects.db.QueryContext(ctx, `SELECT owner_user_id,project_id FROM video_go_project_removals_v1 WHERE phase='committed'`)
-	if err != nil {
-		return err
-	}
-	pending := [][2]string{}
-	for rows.Next() {
-		var p [2]string
-		if err = rows.Scan(&p[0], &p[1]); err != nil {
-			rows.Close()
-			return err
-		}
-		pending = append(pending, p)
-	}
-	err = rows.Err()
-	rows.Close()
+	pending, err := sqlite.StringPairs(ctx, s.Projects.db, `SELECT owner_user_id,project_id FROM video_go_project_removals_v1 WHERE phase='committed'`)
 	if err != nil {
 		return err
 	}

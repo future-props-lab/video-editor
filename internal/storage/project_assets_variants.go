@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/sourceassets"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/video-editor/internal/projectassets"
@@ -51,21 +52,7 @@ func (a ProjectAssetVariants) OpenVariant(ctx context.Context, owner, project, a
 	if !filename.Valid || filename.String == "" {
 		return result, fault.New(404, "not_found", "派生文件不存在")
 	}
-	rows, err := a.Store.db.QueryContext(ctx, `SELECT t.id FROM video_editor_tasks t JOIN video_media_dispatches d ON d.task_id=t.id JOIN video_go_media_attempts_v1 n ON n.task_id=t.id WHERE t.owner_user_id=? AND t.project_id=? AND t.kind='media' AND t.status='completed' AND d.owner_user_id=t.owner_user_id AND d.project_id=t.project_id AND d.asset_id=? AND d.historical=0 AND n.phase='completed' ORDER BY t.finished_at DESC,t.created_at DESC,t.id LIMIT 100`, owner, project, asset)
-	if err != nil {
-		return result, err
-	}
-	ids := []string{}
-	for rows.Next() {
-		var id string
-		if err = rows.Scan(&id); err != nil {
-			rows.Close()
-			return result, err
-		}
-		ids = append(ids, id)
-	}
-	err = rows.Err()
-	rows.Close()
+	ids, err := sqlite.Strings(ctx, a.Store.db, `SELECT t.id FROM video_editor_tasks t JOIN video_media_dispatches d ON d.task_id=t.id JOIN video_go_media_attempts_v1 n ON n.task_id=t.id WHERE t.owner_user_id=? AND t.project_id=? AND t.kind='media' AND t.status='completed' AND d.owner_user_id=t.owner_user_id AND d.project_id=t.project_id AND d.asset_id=? AND d.historical=0 AND n.phase='completed' ORDER BY t.finished_at DESC,t.created_at DESC,t.id LIMIT 100`, owner, project, asset)
 	if err != nil {
 		return result, err
 	}
