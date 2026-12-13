@@ -19,7 +19,7 @@ export const clipSourceTimeUs = (clip: VideoEditorClip, localUs: number) =>
   clip.sourceInUs + Math.floor(localUs * (clip.playbackRate ?? 1));
 export const timelineDuration = (timeline?: VideoEditorTimeline) =>
   Math.max(
-    1_000_000,
+    0,
     ...(timeline?.document.tracks ?? []).flatMap((track) =>
       (track.clips ?? []).map((clip) => clip.timelineStartUs + clip.durationUs),
     ),

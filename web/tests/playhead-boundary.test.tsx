@@ -126,3 +126,18 @@ it("shorten and undo never commit an out-of-range frame or seek revision", async
   expect(server.write).toHaveBeenCalledTimes(2);
   expectBounded();
 });
+
+
+it.each([0, 1, 500_000, 999_999])("real duration %i has no artificial one-second playback tail", async (durationUs) => {
+  const timeline = sampleTimeline(durationUs, 2);
+  if (!durationUs) timeline.document.tracks![0].clips = [];
+  await mount(timeline);
+  expect(latest.durationUs).toBe(durationUs);
+  expect(latest.playheadUs).toBe(durationUs);
+  for (const render of committed) {
+    expect(render.timeUs).toBeLessThanOrEqual(durationUs);
+    expect(Number(new URL(render.url).searchParams.get("timeUs"))).toBeLessThanOrEqual(durationUs);
+  }
+  await act(async () => latest.setPlayheadUs(1_000_000));
+  expect(latest.playheadUs).toBe(durationUs);
+});
