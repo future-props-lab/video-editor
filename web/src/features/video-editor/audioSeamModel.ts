@@ -1,3 +1,4 @@
+import { followingClipStates } from "./followingClipStates";
 import type {
   VideoEditorClip,
   VideoEditorOperation,
@@ -49,22 +50,7 @@ export function audioSeamOperations(
   fadeDurationUs: number,
 ): { redo: VideoEditorOperation[]; undo: VideoEditorOperation[] } {
   const tracks = timeline.document.tracks ?? [];
-  const track = tracks.find((item) => item.id === to.trackId);
-  const following = (track?.clips ?? []).filter(
-    (clip) => clip.id !== to.id && clip.timelineStartUs > to.timelineStartUs,
-  );
-  const followingIds = new Set(following.map((clip) => clip.id));
-  const linkedGroups = new Set(
-    following.map((clip) => clip.linkGroupId).filter(Boolean),
-  );
-  const originals = tracks
-    .flatMap((item) => item.clips ?? [])
-    .filter(
-      (clip) =>
-        clip.id === to.id ||
-        followingIds.has(clip.id) ||
-        (clip.linkGroupId && linkedGroups.has(clip.linkGroupId)),
-    );
+  const originals = followingClipStates(tracks, to);
   const existing = (timeline.document.transitions ?? []).find(
     (transition) =>
       transition.fromClipId === from.id && transition.toClipId === to.id,

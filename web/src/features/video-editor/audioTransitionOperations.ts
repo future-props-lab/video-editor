@@ -1,3 +1,4 @@
+import { followingClipStates } from "./followingClipStates";
 import type {
   VideoEditorClip,
   VideoEditorOperation,
@@ -19,24 +20,7 @@ export function audioTransitionOperations(
   const tracks = timeline.document.tracks ?? [];
   const movesClips =
     from.timelineStartUs + from.durationUs - durationUs !== to.timelineStartUs;
-  const track = tracks.find((item) => item.id === to.trackId);
-  const following = (track?.clips ?? []).filter(
-    (clip) => clip.id !== to.id && clip.timelineStartUs > to.timelineStartUs,
-  );
-  const followingIds = new Set(following.map((clip) => clip.id));
-  const linkedGroups = new Set(
-    following.map((clip) => clip.linkGroupId).filter(Boolean),
-  );
-  const originals = movesClips
-    ? tracks
-        .flatMap((item) => item.clips ?? [])
-        .filter(
-          (clip) =>
-            clip.id === to.id ||
-            followingIds.has(clip.id) ||
-            (clip.linkGroupId && linkedGroups.has(clip.linkGroupId)),
-        )
-    : [];
+  const originals = movesClips ? followingClipStates(tracks, to) : [];
   const id = existing?.id ?? crypto.randomUUID();
   return {
     id,
