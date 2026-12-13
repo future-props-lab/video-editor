@@ -1,3 +1,4 @@
+import { defaultTransform } from "./clipTransformDefaults";
 import { clipPropertyAt } from "./editorModel";
 import type {
   VideoEditorClip,
@@ -99,14 +100,9 @@ export function textClipOperations(
     volume: 1,
     keyframes: [],
     transform: {
-      x: 960,
+      ...defaultTransform,
       y: preset === "subtitle" ? 1000 : 540,
       anchor: preset === "subtitle" ? "bottomCenter" : "center",
-      scaleX: 1,
-      scaleY: 1,
-      rotation: 0,
-      opacity: 1,
-      brightness: 1,
     },
   };
   redo.push({ type: "addClip", clip });
@@ -161,16 +157,7 @@ export function textPositionOperations(
       );
     }
   } else {
-    const transform = clip.transform ?? {
-      x: 960,
-      y: 540,
-      anchor: "center" as const,
-      scaleX: 1,
-      scaleY: 1,
-      rotation: 0,
-      opacity: 1,
-      brightness: 1,
-    };
+    const transform = clip.transform ?? { ...defaultTransform };
     redo.push({
       type: "updateClip",
       clipId: clip.id,

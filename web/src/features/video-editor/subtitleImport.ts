@@ -1,3 +1,4 @@
+import { defaultTransform } from "./clipTransformDefaults";
 import type {
   VideoEditorClip,
   VideoEditorOperation,
@@ -335,14 +336,9 @@ function subtitleClip(
     volume: 1,
     muted: false,
     transform: {
-      x: 960,
+      ...defaultTransform,
       y: 1000,
-      scaleX: 1,
-      scaleY: 1,
-      rotation: 0,
-      opacity: 1,
       anchor: "bottomCenter",
-      brightness: 1,
     },
     keyframes: [],
   };

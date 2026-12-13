@@ -1,7 +1,7 @@
 import { Maximize, ScanLine } from "lucide-react";
 import type { VideoEditorOperation, VideoEditorTrack } from "./types";
 import type { TimelineEditBuilder } from "./timelineSaveQueue";
-import { defaultTransform } from "./transformModel";
+import { defaultTransform } from "./clipTransformDefaults";
 
 export function VideoEditorFitActions({
   tracks,

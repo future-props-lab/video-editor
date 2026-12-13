@@ -1,3 +1,4 @@
+import { defaultTransform } from "./clipTransformDefaults";
 import type {
   VideoEditorAsset,
   VideoEditorClip,
@@ -195,16 +196,7 @@ const baseClip = (
   fitMode: "cover",
   flipX: false,
   volume: 1,
-  transform: {
-    x: 960,
-    y: 540,
-    scaleX: 1,
-    scaleY: 1,
-    rotation: 0,
-    opacity: 1,
-    anchor: "center",
-    brightness: 1,
-  },
+  transform: { ...defaultTransform },
   keyframes: [],
   muted: false,
   ...((asset.mediaKind === "video" || asset.mediaKind === "image") &&

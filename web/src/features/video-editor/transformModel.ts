@@ -1,3 +1,4 @@
+import { defaultTransform } from "./clipTransformDefaults";
 import { previewTransitionEffectForClip } from "./previewTransitions";
 import { clipPropertyAt } from "./editorModel";
 import type {
@@ -7,16 +8,6 @@ import type {
 } from "./types";
 import type { TimelineEdit, TimelineEditBuilder } from "./timelineSaveQueue";
 
-export const defaultTransform = {
-  x: 960,
-  y: 540,
-  scaleX: 1,
-  scaleY: 1,
-  rotation: 0,
-  opacity: 1,
-  brightness: 1,
-  anchor: "center" as const,
-};
 export type ClipTransform = Omit<typeof defaultTransform, "anchor"> & {
   anchor: "center" | "topLeft" | "bottomCenter";
 };
