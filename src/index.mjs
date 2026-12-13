@@ -1,3 +1,4 @@
+import { watchApplicationReady } from "@dsh-plugin-fpl/dsh-core/dsh-runtime/application-ready";
 /** DSH lifecycle adapter. The independent application owns its own process and data. */
 import Schema from "@deepseek-ai/schemastery";
 import { readFileSync } from "node:fs";
@@ -69,9 +70,6 @@ export const apply = (ctx, config = {}) => {
       }));
     });
     yield () => skillScope.dispose();
-    let disposed = false,
-      unregister,
-      state;
     const tools = [
       {
         name: "list_projects",
@@ -144,10 +142,10 @@ export const apply = (ctx, config = {}) => {
         },
       },
     ];
-    const register = (ready) => {
-      if (disposed || state === ready) return;
-      unregister?.();
-      unregister = ctx.dshCore.registerApplication({
+    yield watchApplicationReady({
+      endpoint,
+      application: "dsh-video-editor",
+      register: (ready) => ctx.dshCore.registerApplication({
         id: "video-editor",
         name: "视频剪辑工坊",
         tools,
@@ -165,31 +163,7 @@ export const apply = (ctx, config = {}) => {
               }
             : {}),
         },
-      });
-      state = ready;
-    };
-    const probe = async () => {
-      try {
-        const response = await fetch(new URL("/ready", endpoint), {
-          signal: AbortSignal.timeout(2000),
-          redirect: "error",
-        });
-        const result = response.ok ? await response.json() : null;
-        register(
-          result?.status === "ready" &&
-            result?.application === "dsh-video-editor",
-        );
-      } catch {
-        register(false);
-      }
-    };
-    register(false);
-    void probe();
-    const timer = setInterval(() => void probe(), 5000);
-    yield () => {
-      disposed = true;
-      clearInterval(timer);
-      unregister?.();
-    };
+      }),
+    });
   })();
 };
