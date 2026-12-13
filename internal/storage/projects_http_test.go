@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/fpl-core/packages/go/core-client"
 	"github.com/future-props-lab/video-editor/internal/httpapi"
 	"github.com/future-props-lab/video-editor/internal/project"
@@ -21,11 +22,15 @@ import (
 type projectWriteAuthority struct {
 	mediaHTTPAuthority
 	calls, revokeAt int
+	unavailable     bool
 }
 
 func (a *projectWriteAuthority) Introspect(ctx context.Context, token string) (client.Session, error) {
 	a.calls++
 	if a.calls == a.revokeAt {
+		if a.unavailable {
+			return client.Session{}, &client.Error{Status: 503, Code: "unavailable"}
+		}
 		return client.Session{}, &client.Error{Status: 401, Code: "unauthorized"}
 	}
 	return a.mediaHTTPAuthority.Introspect(ctx, token)
@@ -43,7 +48,7 @@ func TestProjectHTTPWrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	(httpapi.Projects{Service: project.Service{Repository: store}}).Install(mux)
+	(httpapi.Projects{Remover: ProjectRemovals{Projects: store, Originals: store.Files.(*assets.Store)}, Service: project.Service{Repository: store}}).Install(mux)
 	handler := host.Handler(mux)
 	session, err := auth.Introspect(context.Background(), "synthetic-media-http")
 	if err != nil {
@@ -52,8 +57,7 @@ func TestProjectHTTPWrite(t *testing.T) {
 	mac := hmac.New(sha256.New, []byte(strings.Repeat("s", 32)))
 	mac.Write([]byte(session.ID))
 	csrf := hex.EncodeToString(mac.Sum(nil))
-	call := func(t *testing.T, method, path, id, body string, want int) project.Project {
-		t.Helper()
+	request := func(method, path, id, body string) *httptest.ResponseRecorder {
 		auth.calls = 0
 		r := httptest.NewRequest(method, origin+path, strings.NewReader(body))
 		r.Header.Set("Origin", origin)
@@ -63,6 +67,11 @@ func TestProjectHTTPWrite(t *testing.T) {
 		r.AddCookie(&http.Cookie{Name: "dsh_video_editor_session", Value: "synthetic-media-http"})
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, r)
+		return w
+	}
+	call := func(t *testing.T, method, path, id, body string, want int) project.Project {
+		t.Helper()
+		w := request(method, path, id, body)
 		if w.Code != want {
 			t.Fatalf("%s status %d, want %d", method, w.Code, want)
 		}
@@ -165,6 +174,44 @@ func TestProjectHTTPWrite(t *testing.T) {
 		t.Fatal("missing patch")
 	}
 	call(t, "PATCH", path, "", patch, 409)
+
+	t.Run("check access again before returning project data", func(t *testing.T) {
+		t.Cleanup(func() { auth.revokeAt = 0; auth.unavailable = false })
+		for _, tc := range []struct {
+			name, method, url, body string
+			check, want             int
+		}{
+			{"list", "GET", base, "", 2, 200},
+			{"detail", "GET", path, "", 2, 200},
+			{"timeline", "GET", path + "/timeline", "", 2, 200},
+			// Entry, transaction admission and the read of the conflicting snapshot.
+			{"conflict", "PATCH", path, patch, 3, 409},
+			{"delete conflict", "DELETE", path + "?expected_revision=0", "", 3, 409},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				auth.revokeAt = 0
+				ok := request(tc.method, tc.url, "", tc.body)
+				if ok.Code != tc.want || !strings.Contains(ok.Body.String(), first.ID) {
+					t.Fatalf("expected project in status %d, got %d", tc.want, ok.Code)
+				}
+				auth.revokeAt = tc.check
+				for status, code := range map[int]string{401: "core_identity_revoked", 503: "core_identity_unavailable"} {
+					auth.unavailable = status == 503
+					w := request(tc.method, tc.url, "", tc.body)
+					var problem map[string]json.RawMessage
+					if w.Code != status || json.Unmarshal(w.Body.Bytes(), &problem) != nil || string(problem["code"]) != `"`+code+`"` {
+						t.Errorf("expected %d %s, got %d %s", status, code, w.Code, problem["code"])
+						continue
+					}
+					for _, field := range []string{"items", "current", "id", "projectId", "project_id", "document", "nodes"} {
+						if problem[field] != nil {
+							t.Errorf("authorization error exposed %s", field)
+						}
+					}
+				}
+			})
+		}
+	})
 
 	t.Run("replay waits only for this project's initial references", func(t *testing.T) {
 		ctx := t.Context()
