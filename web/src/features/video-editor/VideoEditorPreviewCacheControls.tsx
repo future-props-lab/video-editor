@@ -1,3 +1,4 @@
+import { isVideoTaskActive } from "./videoTaskStatus";
 import type { PreviewRenderControl } from "./usePreviewRender";
 
 export function VideoEditorPreviewCacheControls({
@@ -9,7 +10,7 @@ export function VideoEditorPreviewCacheControls({
 }) {
   const tasks = control.query.data?.items ?? [];
   const running = tasks.find((task) =>
-    ["queued", "running"].includes(task.status),
+    isVideoTaskActive(task.status),
   );
   const ready = tasks.some((task) => task.valid) && !control.dirty;
   const failed = tasks.find((task) => task.status === "failed");

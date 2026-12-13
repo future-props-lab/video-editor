@@ -1,3 +1,4 @@
+import { isVideoTaskActive } from "./videoTaskStatus";
 import { ProgressBar } from "@shared/ui/LoadingState";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -70,12 +71,12 @@ export function VideoEditorClipMergeDialog({
     queryFn: () => getVideoEditorClipMerge(projectId, task!.id),
     enabled: Boolean(task),
     refetchInterval: (query) =>
-      ["queued", "running"].includes(query.state.data?.status ?? "queued")
+      isVideoTaskActive(query.state.data?.status ?? "queued")
         ? 1000
         : false,
   });
   const current = poll.data ?? task;
-  const active = current && ["queued", "running"].includes(current.status);
+  const active = current && isVideoTaskActive(current.status);
   const close = async () => {
     if (pending) return;
     stopApply.current = true;

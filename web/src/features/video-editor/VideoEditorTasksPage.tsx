@@ -1,3 +1,4 @@
+import { isVideoTaskActive } from "./videoTaskStatus";
 import { useVisualTargetRefresh } from "./useVisualTargetRefresh";
 import type { ReactNode } from "react";
 import { LoadingScene } from "@shared/ui/LoadingScene";
@@ -49,8 +50,6 @@ const filters = [
   { id: "completed", label: "已完成" },
   { id: "other", label: "失败 / 取消" },
 ] as const;
-const isActive = (task: VideoEditorTask) =>
-  ["queued", "running"].includes(task.status);
 function taskTitle(task: VideoEditorTask) {
   if (task.kind === "clip_merge")
     return `片段合并：${task.resultDetail?.name ?? "视频"}`;
@@ -164,7 +163,7 @@ export function VideoEditorTasksPage({
   const matchesFilter = (task: VideoEditorTask, value = filter) =>
     value === "all" ||
     (value === "active"
-      ? isActive(task)
+      ? isVideoTaskActive(task.status)
       : value === "completed"
         ? task.status === "completed"
         : ["failed", "cancelled"].includes(task.status));
@@ -176,7 +175,7 @@ export function VideoEditorTasksPage({
         .includes(search.trim().toLowerCase()),
   );
   const deletable = (task: VideoEditorTask) =>
-    canWrite && task.kind === "render" && !isActive(task);
+    canWrite && task.kind === "render" && !isVideoTaskActive(task.status);
   const selectable = visible.filter(deletable);
   const selectedSet = new Set(selectedIds);
   const selectedTasks = all.filter(
@@ -368,7 +367,7 @@ export function VideoEditorTasksPage({
         {visible.map((task) => {
           const StatusIcon = statuses[task.status].icon;
           const Icon = task.kind === "segment_export" ? Layers3 : Film;
-          const active = isActive(task);
+          const active = isVideoTaskActive(task.status);
           const progress = Math.max(0, Math.min(100, task.progress));
           const title = taskTitle(task);
           return (

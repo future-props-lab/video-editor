@@ -1,3 +1,4 @@
+import { isVideoTaskActive } from "./videoTaskStatus";
 import { useVisualTargetRefresh } from "./useVisualTargetRefresh";
 import { LoadingScene } from "@shared/ui/LoadingScene";
 import { ProgressBar } from "@shared/ui/LoadingState";
@@ -178,13 +179,13 @@ export function VideoEditorSegmentExportDialog({
       getVideoEditorSegmentExport(projectId, createdTask?.id ?? ""),
     refetchInterval: (query) => {
       const status = query.state.data?.status ?? createdTask?.status;
-      return status === "queued" || status === "running" ? 1000 : false;
+      return isVideoTaskActive(status) ? 1000 : false;
     },
   });
   const trackedTask = task.data ?? createdTask;
   useVisualTargetRefresh(trackedTask ? [trackedTask] : undefined);
   const taskActive =
-    trackedTask?.status === "queued" || trackedTask?.status === "running";
+    isVideoTaskActive(trackedTask?.status);
   const mutation = useMutation({
     mutationFn: () =>
       createVideoEditorSegmentExport(

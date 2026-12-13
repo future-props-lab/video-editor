@@ -1,3 +1,4 @@
+import { isVideoTaskActive } from "./videoTaskStatus";
 import {
   useCallback,
   useEffect,
@@ -49,7 +50,7 @@ export function usePreviewRender({
     enabled: revision !== undefined,
     refetchInterval: (query) =>
       query.state.data?.items.some((task) =>
-        ["queued", "running"].includes(task.status),
+        isVideoTaskActive(task.status),
       )
         ? 1000
         : false,

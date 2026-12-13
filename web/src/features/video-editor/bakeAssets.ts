@@ -1,3 +1,4 @@
+import { isVideoTaskActive } from "./videoTaskStatus";
 import { apiErrorMessage } from "@platform/api/errors";
 import { createVideoEditorAssetBake, getVideoEditorAssetBake } from "./api";
 import type { VideoEditorAsset } from "./types";
@@ -50,7 +51,7 @@ export async function bakeSelectedAssets(
         asset.id,
         asset.revision ?? 0,
       );
-      while (task.status === "queued" || task.status === "running") {
+      while (isVideoTaskActive(task.status)) {
         await new Promise((resolve) => window.setTimeout(resolve, 1000));
         task = await getVideoEditorAssetBake(projectId, task.id);
       }
