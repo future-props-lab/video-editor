@@ -344,7 +344,9 @@ export function VideoEditorInspector({
             commit={commit}
           />
         ) : null}
-        {clip.kind === "audio" || clip.kind === "video" || clip.kind === "image" ? (
+        {clip.kind === "audio" ||
+        clip.kind === "video" ||
+        clip.kind === "image" ? (
           <section className="ve-inspector-section">
             <div className="ve-section-heading">
               <div>
@@ -399,9 +401,10 @@ export function VideoEditorInspector({
                                     clipId: clip.id,
                                     edge,
                                     transition: {
-                                      kind: clip.kind === "audio"
-                                        ? "audio-crossfade"
-                                        : "crossfade",
+                                      kind:
+                                        clip.kind === "audio"
+                                          ? "audio-crossfade"
+                                          : "crossfade",
                                       durationUs,
                                       direction: "left",
                                       easing: "linear",
@@ -428,7 +431,9 @@ export function VideoEditorInspector({
                         }
                       >
                         {transition
-                          ? clip.kind === "audio" ? "关闭" : "取消"
+                          ? clip.kind === "audio"
+                            ? "关闭"
+                            : "取消"
                           : "启用"}
                       </button>
                     </div>
@@ -469,20 +474,26 @@ export function VideoEditorInspector({
                             [edge]: next,
                           }));
                           if (transition)
-                            void update(
-                              {
-                                [edge === "in"
-                                  ? "transitionIn"
-                                  : "transitionOut"]: {
-                                  ...transition,
-                                  durationUs: next,
+                            void commit(
+                              [
+                                {
+                                  type: "setTransition",
+                                  clipId: clip.id,
+                                  edge,
+                                  transition: {
+                                    ...transition,
+                                    durationUs: next,
+                                  },
                                 },
-                              },
-                              {
-                                [edge === "in"
-                                  ? "transitionIn"
-                                  : "transitionOut"]: transition,
-                              },
+                              ],
+                              [
+                                {
+                                  type: "setTransition",
+                                  clipId: clip.id,
+                                  edge,
+                                  transition,
+                                },
+                              ],
                             );
                         }}
                       />
