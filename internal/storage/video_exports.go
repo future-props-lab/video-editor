@@ -4,10 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+
 	"slices"
 	"strings"
 
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/video-editor/internal/document"
 	"github.com/future-props-lab/video-editor/internal/exporting"
 )
@@ -145,15 +147,5 @@ func (s *Projects) ExportTasks(ctx context.Context, owner, projectID string) ([]
 }
 func exportWriteOne(ctx context.Context, tx *sql.Tx, statement string, args ...any) error {
 	result, err := tx.ExecContext(ctx, statement, args...)
-	if err != nil {
-		return err
-	}
-	count, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if count != 1 {
-		return fault.New(503, "render_write_unconfirmed", "成片任务或回执写入未确认")
-	}
-	return nil
+	return sqlite.RequireOne(result, err, fault.New(503, "render_write_unconfirmed", "成片任务或回执写入未确认"))
 }

@@ -110,15 +110,8 @@ func (s *Projects) CommitTimeline(ctx context.Context, owner, id string, batch d
 		}
 		now := stamp()
 		changed, err := tx.ExecContext(ctx, `UPDATE video_editor_timelines SET document=?,revision=?,updated_at=? WHERE project_id=? AND revision=?`, string(raw), batch.Expected+1, now, id, batch.Expected)
-		if err != nil {
+		if err := sqlite.RequireOne(changed, err, fault.New(409, "revision_conflict", "时间线已更新")); err != nil {
 			return err
-		}
-		n, err := changed.RowsAffected()
-		if err != nil {
-			return err
-		}
-		if n != 1 {
-			return fault.New(409, "revision_conflict", "时间线已更新")
 		}
 		if _, err := tx.ExecContext(ctx, `INSERT INTO video_editor_operation_batches(id,owner_user_id,project_id,request_id,base_revision,result_revision,operations,created_at) VALUES(?,?,?,?,?,?,?,?)`, uuid.NewString(), owner, id, batch.Request, batch.Expected, batch.Expected+1, string(ops), now); err != nil {
 			return err

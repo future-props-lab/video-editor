@@ -45,17 +45,7 @@ func (r *ProjectAssetPublication) Prior(ctx context.Context, scope projectassets
 }
 func projectAssetWriteOne(ctx context.Context, tx *sql.Tx, statement string, args ...any) error {
 	result, err := tx.ExecContext(ctx, statement, args...)
-	if err != nil {
-		return err
-	}
-	count, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if count != 1 {
-		return fault.New(503, "asset_write_unconfirmed", "素材或回执写入未确认")
-	}
-	return nil
+	return sqlite.RequireOne(result, err, fault.New(503, "asset_write_unconfirmed", "素材或回执写入未确认"))
 }
 func (r *ProjectAssetPublication) Publish(ctx context.Context, scope projectassets.PublicationScope, candidates []projectassets.Candidate) (originals []projectassets.Original, created bool, problem error) {
 	if err := scope.Validate(); err != nil {
