@@ -69,7 +69,7 @@ export function useVideoEditor(projectId: string) {
   const [selectedClipIds, setSelectedClipIds] = useState<string[]>(
     initialWorkspacePreferences.selectedClipIds,
   );
-  const [playheadUs, setPlayheadState] = useState(
+  const [rawPlayheadUs, setPlayheadState] = useState(
     initialWorkspacePreferences.playheadUs,
   );
   const [playing, setPlaying] = useState(false);
@@ -201,6 +201,9 @@ export function useVideoEditor(projectId: string) {
   const undo = useCallback(() => saveQueue.enqueue("undo"), [saveQueue]);
   const redo = useCallback(() => saveQueue.enqueue("redo"), [saveQueue]);
   const durationUs = timelineDuration(timeline.data);
+  // Bound consumers in this render; the effect below reconciles the stored clock.
+  // While loading, preserve the saved cursor until the real duration is known.
+  const playheadUs = timeline.data ? Math.min(rawPlayheadUs, durationUs) : rawPlayheadUs;
   const setPlayheadUs = useCallback(
     (update: number | ((value: number) => number)) => {
       const requested =
