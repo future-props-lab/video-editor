@@ -1,3 +1,4 @@
+import { lastFrameUs, stepFrameUs } from "./frameTime";
 import { useTransferProgress } from "@fpl/transfer/react";
 import { VideoEditorCachedPreview } from "./VideoEditorCachedPreview";
 import { VideoEditorPreviewCacheControls } from "./VideoEditorPreviewCacheControls";
@@ -45,7 +46,6 @@ import {
   clipPropertyAt,
   clipSourceTimeUs,
   formatTime,
-  frameUs,
   timelineDuration,
 } from "./editorModel";
 import {
@@ -296,8 +296,8 @@ export function VideoEditorPreview({
     projectId: string;
     revision: number;
     timeUs: number;
-    durationUs: number;
-    stepUs: number;
+    lastFrameUs: number;
+    fps: number;
     width: number;
     height: number;
   }>();
@@ -565,13 +565,12 @@ export function VideoEditorPreview({
             title="导出当前节目帧"
             onClick={() => {
               setPlaying(false);
-              const stepUs = frameUs(fps);
               setFrameExport({
                 projectId,
                 revision: timeline.revision,
                 timeUs: playheadUs,
-                durationUs: timelineDuration(timeline),
-                stepUs,
+                lastFrameUs: lastFrameUs(timelineDuration(timeline), fps),
+                fps,
                 width: timeline.document.settings?.width ?? 1920,
                 height: timeline.document.settings?.height ?? 1080,
               });
@@ -831,7 +830,7 @@ export function VideoEditorPreview({
           aria-label="上一帧"
           onClick={() => {
             setPlaying(false);
-            setPlayheadUs((value) => Math.max(0, value - frameUs(fps)));
+            setPlayheadUs((value) => stepFrameUs(value, fps, -1));
           }}
         >
           <SkipBack aria-hidden />
@@ -847,7 +846,7 @@ export function VideoEditorPreview({
           aria-label="下一帧"
           onClick={() => {
             setPlaying(false);
-            setPlayheadUs((value) => value + frameUs(fps));
+            setPlayheadUs((value) => stepFrameUs(value, fps, 1));
           }}
         >
           <SkipForward aria-hidden />
@@ -870,10 +869,8 @@ export function VideoEditorPreview({
           baseName={`${projectTitle}-frame`}
           destination="下载到本机，并加入当前剪辑的素材区"
           initialTime={frameExport.timeUs / 1_000_000}
-          maxTime={
-            Math.max(0, frameExport.durationUs - frameExport.stepUs) / 1_000_000
-          }
-          step={frameExport.stepUs / 1_000_000}
+          maxTime={frameExport.lastFrameUs / 1_000_000}
+          step={1 / frameExport.fps}
           loadSnapshot={async (capturedAt, signal) => ({
             blob: await runTransfer((onProgress) =>
               fetchApiBlob(

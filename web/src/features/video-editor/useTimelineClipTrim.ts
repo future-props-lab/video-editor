@@ -6,7 +6,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { clipTrimPreview, type TrimEdge } from "./clipTrim";
-import { frameUs } from "./editorModel";
+import { stepFrameUs } from "./frameTime";
 import type { VideoEditorClip, VideoEditorOperation } from "./types";
 
 type Options = Omit<
@@ -140,10 +140,8 @@ export function useTimelineClipTrim(options: Options) {
         edge,
         snapEnabled: false,
         candidateUs:
-          boundary +
-          (event.key === "ArrowRight" ? 1 : -1) *
-            frameUs(options.fps) *
-            (event.shiftKey ? 10 : 1),
+          stepFrameUs(boundary, options.fps,
+            (event.key === "ArrowRight" ? 1 : -1) * (event.shiftKey ? 10 : 1)),
       }),
     );
   };

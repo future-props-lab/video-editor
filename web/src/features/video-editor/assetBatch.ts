@@ -1,4 +1,5 @@
-import { frameUs, operationsForAsset } from "./editorModel";
+import { operationsForAsset } from "./editorModel";
+import { ceilFrameUs } from "./frameTime";
 import type { VideoEditorAsset, VideoEditorTimelineDocument } from "./types";
 import type { TimelineEditBuilder } from "./timelineSaveQueue";
 
@@ -19,8 +20,7 @@ function assetBatchEdit(
 ) {
   const tracks = document.tracks ?? [];
   const fps = document.settings?.fps ?? 30;
-  const nextFrame = (value: number) =>
-    Math.ceil(value / frameUs(fps)) * frameUs(fps);
+  const nextFrame = (value: number) => ceilFrameUs(value, fps);
   let cursor = nextFrame(
     Math.max(
       playheadUs,

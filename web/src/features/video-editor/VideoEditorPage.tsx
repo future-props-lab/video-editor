@@ -28,7 +28,8 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { operationsForAsset, newTrack, snapUs } from "./editorModel";
+import { operationsForAsset, newTrack } from "./editorModel";
+import { insertionTimeUs, snapUs } from "./frameTime";
 import { VideoEditorAssetPanel } from "./VideoEditorAssetPanel";
 import { VideoEditorBatchInspector } from "./VideoEditorBatchInspector";
 import { VideoEditorExportDialog } from "./VideoEditorExportDialog";
@@ -317,7 +318,7 @@ export function VideoEditorPage({
       const operations = operationsForAsset(
         asset,
         current.document.tracks ?? [],
-        trackId ? startUs : snapUs(startUs, currentFps),
+        trackId ? startUs : insertionTimeUs(startUs, currentFps, current.document.tracks ?? []),
         trackId,
       );
       return {
@@ -375,7 +376,7 @@ export function VideoEditorPage({
         trackId: track.id,
         kind,
         name: "黑幕",
-        timelineStartUs: snapUs(playheadUs, fps),
+        timelineStartUs: insertionTimeUs(playheadUs, fps, current.document.tracks ?? []),
         durationUs: snapUs(3_000_000, fps),
         sourceInUs: 0,
         playbackRate: 1,

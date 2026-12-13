@@ -1,4 +1,4 @@
-import { frameUs } from "./editorModel";
+import { frameIndex, frameTimeUs } from "./frameTime";
 import { linkedClipIds, snapClipPosition } from "./timelineSnap";
 import { trimTimedEffects } from "./timedEffects";
 import type {
@@ -44,7 +44,12 @@ export function clipTrimPreview({
     const rate = item.playbackRate ?? 1;
     const start = item.timelineStartUs;
     const end = start + item.durationUs;
-    const minDuration = Math.min(frameUs(fps), item.durationUs);
+    const index = Math.max(edge === "start" ? 1 : 0,
+      frameIndex(edge === "start" ? end : start, fps));
+    const frameSpan = edge === "start"
+      ? frameTimeUs(index, fps) - frameTimeUs(index - 1, fps)
+      : frameTimeUs(index + 1, fps) - frameTimeUs(index, fps);
+    const minDuration = Math.min(Math.max(1, frameSpan), item.durationUs);
     if (edge === "start") {
       minimum = Math.max(
         minimum,

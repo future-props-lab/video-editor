@@ -1,5 +1,6 @@
 import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
-import { formatTime, frameUs } from "./editorModel";
+import { formatTime } from "./editorModel";
+import { frameIndex, frameTimeUs, stepFrameUs } from "./frameTime";
 import {
   useCallback,
   useEffect,
@@ -58,8 +59,8 @@ export function VideoEditorSourceMonitor({
   const [playing, setPlaying] = useState(false);
   const [playheadUs, setPlayheadUs] = useState(0);
   const durationUs = sourceDurationUs(asset);
+  const lastSeekIndex = Math.max(1, Math.ceil((durationUs * fps) / 1_000_000));
   const mediaUrl = sourceMediaUrl(asset);
-  const stepUs = frameUs(fps);
   const isImage = asset.mediaKind === "image";
   const isAudio = asset.mediaKind === "audio";
   const isVideo = asset.mediaKind === "video";
@@ -207,7 +208,7 @@ export function VideoEditorSourceMonitor({
         event.stopPropagation();
         stopPlayback();
         const direction = event.code === "ArrowLeft" ? -1 : 1;
-        seekMedia(playheadRef.current + direction * stepUs);
+        seekMedia(stepFrameUs(playheadRef.current, fps, direction));
       }
     };
     window.addEventListener("keydown", keydown, true);
@@ -315,7 +316,7 @@ export function VideoEditorSourceMonitor({
           disabled={!canScrub}
           onClick={() => {
             stopPlayback();
-            seekMedia(playheadUs - stepUs);
+            seekMedia(stepFrameUs(playheadUs, fps, -1));
           }}
         >
           <SkipBack aria-hidden />
@@ -333,7 +334,7 @@ export function VideoEditorSourceMonitor({
           disabled={!canScrub}
           onClick={() => {
             stopPlayback();
-            seekMedia(playheadUs + stepUs);
+            seekMedia(stepFrameUs(playheadUs, fps, 1));
           }}
         >
           <SkipForward aria-hidden />
@@ -342,9 +343,9 @@ export function VideoEditorSourceMonitor({
           className="ve-transport-seek"
           type="range"
           min={0}
-          max={Math.max(durationUs, 1)}
-          step={stepUs}
-          value={Math.min(playheadUs, Math.max(durationUs, 1))}
+          max={lastSeekIndex}
+          step={1}
+          value={playheadUs >= durationUs ? lastSeekIndex : frameIndex(playheadUs, fps)}
           disabled={!canScrub}
           aria-label="素材播放位置"
           style={
@@ -358,11 +359,11 @@ export function VideoEditorSourceMonitor({
           }
           onInput={(event) => {
             stopPlayback();
-            seekMedia(Number(event.currentTarget.value));
+            seekMedia(frameTimeUs(Number(event.currentTarget.value), fps));
           }}
           onChange={(event) => {
             stopPlayback();
-            seekMedia(Number(event.currentTarget.value));
+            seekMedia(frameTimeUs(Number(event.currentTarget.value), fps));
           }}
         />
         <strong>

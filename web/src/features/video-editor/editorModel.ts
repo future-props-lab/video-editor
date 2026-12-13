@@ -14,9 +14,7 @@ import {
   audioSweepFrequency,
 } from "./audioTransitionCurves";
 
-export const frameUs = (fps: number) => Math.round(1_000_000 / fps);
-export const snapUs = (value: number, fps: number) =>
-  Math.max(0, Math.round(value / frameUs(fps)) * frameUs(fps));
+export { frameUs, snapUs } from "./frameTime";
 export const clipSourceTimeUs = (clip: VideoEditorClip, localUs: number) =>
   clip.sourceInUs + Math.floor(localUs * (clip.playbackRate ?? 1));
 export const timelineDuration = (timeline?: VideoEditorTimeline) =>

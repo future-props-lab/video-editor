@@ -19,7 +19,8 @@ import {
   snapshotClipsForClipboard,
   type ClipClipboardSnapshot,
 } from "./clipClipboard";
-import { frameUs, timelineDuration } from "./editorModel";
+import { timelineDuration } from "./editorModel";
+import { stepFrameUs } from "./frameTime";
 import {
   BATCH_OPS_LIMIT,
   buildBatchClipOperations,
@@ -255,7 +256,7 @@ export function useVideoEditor(projectId: string) {
   }, [durationUs, timeline.data]);
 
   const moveSelectedClips = useCallback(
-    (deltaUs: number) => {
+    (deltaUs: number, frameCount?: number) => {
       if (!selectedClipIds.length) return;
       void commit((current) => {
         const clips = (current.document.tracks ?? []).flatMap(
@@ -263,6 +264,11 @@ export function useVideoEditor(projectId: string) {
         );
         const movingIds = linkedClipIds(clips, selectedClipIds);
         const moving = clips.filter((clip) => movingIds.has(clip.id));
+        if (!moving.length) return { redo: [], undo: [] };
+        const anchorUs = Math.min(...moving.map((clip) => clip.timelineStartUs));
+        if (frameCount !== undefined) {
+          deltaUs = stepFrameUs(anchorUs, current.document.settings?.fps ?? 30, frameCount) - anchorUs;
+        }
         const nextStarts = new Map(
           moving.map((clip) => [
             clip.id,
@@ -459,11 +465,12 @@ export function useVideoEditor(projectId: string) {
         // unexpectedly disable timeline scrubbing.
         if (event.altKey && selectedClipIds.length) {
           moveSelectedClips(
-            direction * (event.shiftKey ? 1_000_000 : frameUs(fps)),
+            direction * (event.shiftKey ? 1_000_000 : 0),
+            event.shiftKey ? undefined : direction,
           );
         } else {
           setPlayheadUs((value) =>
-            Math.max(0, Math.min(durationUs, value + direction * frameUs(fps))),
+            Math.max(0, Math.min(durationUs, stepFrameUs(value, fps, direction))),
           );
         }
       }

@@ -1,4 +1,4 @@
-import { snapUs } from "./editorModel";
+import { insertionTimeUs } from "./frameTime";
 import { canPlaceClip } from "./timelineSnap";
 import type {
   VideoEditorClip,
@@ -92,7 +92,7 @@ export function pasteClipsOperations({
     (left, right) => left.timelineStartUs - right.timelineStartUs,
   );
   const baseStartUs = ordered[0]!.timelineStartUs;
-  const playheadSnapped = snapUs(playheadUs, fps);
+  const playheadSnapped = insertionTimeUs(playheadUs, fps, tracks);
   const workingTracks: VideoEditorTrack[] = tracks.map((track) => ({
     ...track,
     clips: [...(track.clips ?? [])],
@@ -106,10 +106,7 @@ export function pasteClipsOperations({
     if (!target) {
       return { error: "没有可用的目标轨道，请先解锁兼容轨道后再粘贴" };
     }
-    const timelineStartUs = snapUs(
-      playheadSnapped + (item.timelineStartUs - baseStartUs),
-      fps,
-    );
+    const timelineStartUs = playheadSnapped + (item.timelineStartUs - baseStartUs);
     const newClipId = newClipIds?.[index] ?? crypto.randomUUID();
     const clip = buildPastedClip(item, newClipId, target.id, timelineStartUs);
     if (

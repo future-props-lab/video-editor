@@ -1,5 +1,6 @@
 import { defaultTransform } from "./clipTransformDefaults";
 import { clipPropertyAt } from "./editorModel";
+import { insertionTimeUs } from "./frameTime";
 import type {
   VideoEditorClip,
   VideoEditorOperation,
@@ -27,9 +28,7 @@ export function textClipOperations(
   fps: number,
   preset: TextPreset,
 ) {
-  const start = Math.round(
-    (Math.round((playheadUs * fps) / 1_000_000) * 1_000_000) / fps,
-  );
+  const start = insertionTimeUs(playheadUs, fps, tracks);
   const duration = 3_000_000;
   const ordered = [...tracks].sort((a, b) => a.order - b.order);
   // Only reuse the uppermost visual layer: text must remain above all picture tracks.
