@@ -344,145 +344,16 @@ export function VideoEditorInspector({
             commit={commit}
           />
         ) : null}
-        {clip.kind === "audio" ? (
+        {clip.kind === "audio" || clip.kind === "video" || clip.kind === "image" ? (
           <section className="ve-inspector-section">
             <div className="ve-section-heading">
               <div>
-                <h3>音频转场</h3>
-                <p>可放在片段头、片段尾或重叠片段之间</p>
-              </div>
-            </div>
-            <div className="ve-transition-grid">
-              {(["in", "out"] as const).map((edge) => {
-                const transition =
-                  edge === "in" ? clip.transitionIn : clip.transitionOut;
-                const durationUs = Math.min(
-                  transitionDurations[edge],
-                  clip.durationUs,
-                  10_000_000,
-                );
-                const edgeLabel = edge === "in" ? "片段头" : "片段尾";
-                return (
-                  <div
-                    className={`ve-transition-card${transition ? " is-active" : ""}`}
-                    key={edge}
-                  >
-                    <div className="ve-transition-card-header">
-                      <div>
-                        <strong>{edgeLabel}</strong>
-                        <small>{transition ? "音频淡化" : "未设置"}</small>
-                      </div>
-                      <button
-                        type="button"
-                        aria-pressed={Boolean(transition)}
-                        onClick={() =>
-                          void commit(
-                            [
-                              transition
-                                ? {
-                                    type: "setTransition",
-                                    clipId: clip.id,
-                                    edge,
-                                  }
-                                : {
-                                    type: "setTransition",
-                                    clipId: clip.id,
-                                    edge,
-                                    transition: {
-                                      kind: "audio-crossfade",
-                                      durationUs,
-                                      direction: "left",
-                                      easing: "linear",
-                                    },
-                                  },
-                            ],
-                            transition
-                              ? [
-                                  {
-                                    type: "setTransition",
-                                    clipId: clip.id,
-                                    edge,
-                                    transition,
-                                  },
-                                ]
-                              : [
-                                  {
-                                    type: "setTransition",
-                                    clipId: clip.id,
-                                    edge,
-                                  },
-                                ],
-                          )
-                        }
-                      >
-                        {transition ? "关闭" : "启用"}
-                      </button>
-                    </div>
-                    <label>
-                      <span>
-                        持续时间 <small>秒</small>
-                      </span>
-                      <input
-                        aria-label={`${edgeLabel}时长（秒）`}
-                        type="number"
-                        min="0"
-                        max={(clip.durationUs / 1_000_000).toFixed(3)}
-                        step="0.1"
-                        value={(durationUs / 1_000_000).toFixed(3)}
-                        onChange={(event) =>
-                          setTransitionDurations((current) => ({
-                            ...current,
-                            [edge]: Math.max(
-                              0,
-                              Math.min(
-                                clip.durationUs,
-                                numberValue(event) * 1_000_000,
-                              ),
-                            ),
-                          }))
-                        }
-                        onBlur={(event) => {
-                          const next = Math.max(
-                            0,
-                            Math.min(
-                              clip.durationUs,
-                              numberValue(event) * 1_000_000,
-                            ),
-                          );
-                          setTransitionDurations((current) => ({
-                            ...current,
-                            [edge]: next,
-                          }));
-                          if (transition)
-                            void update(
-                              {
-                                [edge === "in"
-                                  ? "transitionIn"
-                                  : "transitionOut"]: {
-                                  ...transition,
-                                  durationUs: next,
-                                },
-                              },
-                              {
-                                [edge === "in"
-                                  ? "transitionIn"
-                                  : "transitionOut"]: transition,
-                              },
-                            );
-                        }}
-                      />
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ) : clip.kind === "video" || clip.kind === "image" ? (
-          <section className="ve-inspector-section">
-            <div className="ve-section-heading">
-              <div>
-                <h3>转场</h3>
-                <p>可放在片段头、片段尾或片段之间</p>
+                <h3>{clip.kind === "audio" ? "音频转场" : "转场"}</h3>
+                <p>
+                  {clip.kind === "audio"
+                    ? "可放在片段头、片段尾或重叠片段之间"
+                    : "可放在片段头、片段尾或片段之间"}
+                </p>
               </div>
             </div>
             <div className="ve-transition-grid">
@@ -496,7 +367,9 @@ export function VideoEditorInspector({
                 );
                 const edgeLabel = edge === "in" ? "片段头" : "片段尾";
                 const kindLabel = transition
-                  ? transitionLabel(transition.kind)
+                  ? clip.kind === "audio"
+                    ? "音频淡化"
+                    : transitionLabel(transition.kind)
                   : "未设置";
                 return (
                   <div
@@ -511,7 +384,7 @@ export function VideoEditorInspector({
                       <button
                         type="button"
                         aria-pressed={Boolean(transition)}
-                        disabled={disabled}
+                        disabled={clip.kind === "audio" ? undefined : disabled}
                         onClick={() =>
                           void commit(
                             [
@@ -526,7 +399,9 @@ export function VideoEditorInspector({
                                     clipId: clip.id,
                                     edge,
                                     transition: {
-                                      kind: "crossfade",
+                                      kind: clip.kind === "audio"
+                                        ? "audio-crossfade"
+                                        : "crossfade",
                                       durationUs,
                                       direction: "left",
                                       easing: "linear",
@@ -552,7 +427,9 @@ export function VideoEditorInspector({
                           )
                         }
                       >
-                        {transition ? "取消" : "启用"}
+                        {transition
+                          ? clip.kind === "audio" ? "关闭" : "取消"
+                          : "启用"}
                       </button>
                     </div>
                     <label>
@@ -565,7 +442,7 @@ export function VideoEditorInspector({
                         min="0"
                         max={(clip.durationUs / 1_000_000).toFixed(3)}
                         step="0.1"
-                        disabled={disabled}
+                        disabled={clip.kind === "audio" ? undefined : disabled}
                         value={(durationUs / 1_000_000).toFixed(3)}
                         onChange={(event) =>
                           setTransitionDurations((current) => ({
@@ -610,7 +487,7 @@ export function VideoEditorInspector({
                         }}
                       />
                     </label>
-                    {onOpenClipEdgeTransition ? (
+                    {clip.kind !== "audio" && onOpenClipEdgeTransition ? (
                       <button
                         type="button"
                         className="ve-transition-card-link"
