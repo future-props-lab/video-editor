@@ -1,4 +1,9 @@
 import {
+  updateVisualSeam, addVisualSeam, removeVisualSeam,
+  changeVisualClipEdge, visualClipEdgeTransition,
+  type VisualTransitionCommand,
+} from "./visualTransitionCommands";
+import {
   transitionDefinitions as definitions,
   transitionCategories as categories,
   directionalTransition,
@@ -243,6 +248,7 @@ export function VideoEditorTransitionPanel({
       : "left";
   };
 
+  const commitCommand = (command: VisualTransitionCommand) => commit(command.redo, command.undo);
   const pickKind = (next: TransitionKind) => {
     audition.stop();
     setAudioError("");
@@ -251,246 +257,75 @@ export function VideoEditorTransitionPanel({
     if (audioContext || disabled) return;
     const direction = transitionDirection(next);
     if (selectedTransition) {
-      void commit(
-        [
-          {
-            type: "updateTransition",
-            transitionId: selectedTransition.id,
-            patch: { kind: next, direction },
-          },
-        ],
-        [
-          {
-            type: "updateTransition",
-            transitionId: selectedTransition.id,
-            patch: {
-              kind: selectedTransition.kind,
-              direction: selectedTransition.direction,
-            },
-          },
-        ],
-      );
+      void commitCommand(updateVisualSeam(selectedTransition, { kind: next, direction }));
       return;
     }
     if (selectedClip && activeEdgeTransition) {
-      const previous = activeEdgeTransition;
-      void commit(
-        [
-          {
-            type: "setTransition",
-            clipId: selectedClip.id,
-            edge: edgeFocus,
-            transition: {
-              ...previous,
-              kind: next as VideoEditorTransition["kind"],
-              direction,
-            },
-          },
-        ],
-        [
-          {
-            type: "setTransition",
-            clipId: selectedClip.id,
-            edge: edgeFocus,
-            transition: previous,
-          },
-        ],
-      );
+      void commitCommand(changeVisualClipEdge(selectedClip.id, edgeFocus, {
+        ...activeEdgeTransition, kind: next as VideoEditorTransition["kind"], direction,
+      }, activeEdgeTransition));
     }
   };
 
   const applyBetween = () => {
-    if (
-      disabled ||
-      audioNeedsSeparation ||
-      !canApplyBetween ||
-      !currentFromClip ||
-      !currentToClip
-    ) {
-      return;
-    }
+    if (disabled || audioNeedsSeparation || !canApplyBetween || !currentFromClip || !currentToClip) return;
     if (audioContext) {
       audition.stop();
       const { redo, undo, id } = audioTransitionOperations(
-        timeline ??
-          ({
-            document: {
-              tracks: tracks.map((track) => ({
-                ...track,
-                clips: clips.filter((clip) => clip.trackId === track.id),
-              })),
-              transitions,
-            },
-          } as VideoEditorTimeline),
-        currentFromClip,
-        currentToClip,
-        selectedTransition,
-        selectedDefinition.kind as (typeof audioTransitionKinds)[number],
-        audioDurationUs,
-        audioEasing,
+        timeline ?? ({ document: {
+          tracks: tracks.map((track) => ({ ...track, clips: clips.filter((clip) => clip.trackId === track.id) })),
+          transitions,
+        } } as VideoEditorTimeline),
+        currentFromClip, currentToClip, selectedTransition,
+        selectedDefinition.kind as (typeof audioTransitionKinds)[number], audioDurationUs, audioEasing,
       );
-      void commit(redo, undo)
-        .then(() => onSelectTransition(id))
-        .catch((error: unknown) =>
-          setAudioError(
-            error instanceof Error ? error.message : "音频转场应用失败",
-          ),
-        );
+      void commit(redo, undo).then(() => onSelectTransition(id)).catch((error: unknown) =>
+        setAudioError(error instanceof Error ? error.message : "音频转场应用失败"),
+      );
       return;
     }
     if (selectedTransition) {
-      void commit(
-        [
-          {
-            type: "updateTransition",
-            transitionId: selectedTransition.id,
-            patch: {
-              kind: selectedDefinition.kind,
-              direction: transitionDirection(selectedDefinition.kind),
-            },
-          },
-        ],
-        [
-          {
-            type: "updateTransition",
-            transitionId: selectedTransition.id,
-            patch: {
-              kind: selectedTransition.kind,
-              direction: selectedTransition.direction,
-            },
-          },
-        ],
-      );
+      void commitCommand(updateVisualSeam(selectedTransition, {
+        kind: selectedDefinition.kind, direction: transitionDirection(selectedDefinition.kind),
+      }));
       return;
     }
     const next: VideoEditorTimelineTransition = {
-      id: crypto.randomUUID(),
-      kind: selectedDefinition.kind,
-      durationUs: Math.min(
-        transitionDefaultDuration(selectedDefinition.kind),
-        maxBetweenDurationUs,
-      ),
-      placement: "between",
-      fromClipId: currentFromClip.id,
-      toClipId: currentToClip.id,
-      direction: transitionDirection(selectedDefinition.kind),
-      easing: "ease-in-out",
+      id: crypto.randomUUID(), kind: selectedDefinition.kind,
+      durationUs: Math.min(transitionDefaultDuration(selectedDefinition.kind), maxBetweenDurationUs),
+      placement: "between", fromClipId: currentFromClip.id, toClipId: currentToClip.id,
+      direction: transitionDirection(selectedDefinition.kind), easing: "ease-in-out",
     };
-    void commit(
-      [{ type: "addTransition", transition: next }],
-      [{ type: "removeTransition", transitionId: next.id }],
-    ).then(() => onSelectTransition(next.id));
+    void commitCommand(addVisualSeam(next)).then(() => onSelectTransition(next.id));
   };
 
   const applyClipEdge = (edge: ClipEdge) => {
     if (disabled || !selectedClip) return;
     onFocusClipEdge?.(edge);
-    const previous =
-      edge === "in" ? selectedClip.transitionIn : selectedClip.transitionOut;
-    const next: VideoEditorTransition = {
-      kind:
-        selectedClip.kind === "audio"
-          ? "audio-crossfade"
-          : (selectedDefinition.kind as VideoEditorTransition["kind"]),
-      durationUs: Math.min(
-        previous?.durationUs ??
-          transitionDefaultDuration(selectedDefinition.kind),
-        maxClipDurationUs,
-      ),
-      direction: transitionDirection(selectedDefinition.kind),
-      easing: previous?.easing ?? "ease-in-out",
-    };
-    void commit(
-      [
-        {
-          type: "setTransition",
-          clipId: selectedClip.id,
-          edge,
-          transition: next,
-        },
-      ],
-      previous
-        ? [
-            {
-              type: "setTransition",
-              clipId: selectedClip.id,
-              edge,
-              transition: previous,
-            },
-          ]
-        : [{ type: "setTransition", clipId: selectedClip.id, edge }],
-    );
+    const previous = edge === "in" ? selectedClip.transitionIn : selectedClip.transitionOut;
+    const next = visualClipEdgeTransition(selectedClip, edge, selectedDefinition.kind,
+      transitionDirection(selectedDefinition.kind), maxClipDurationUs);
+    void commitCommand(changeVisualClipEdge(selectedClip.id, edge, next, previous));
   };
 
   const updateSeam = (patch: Partial<VideoEditorTimelineTransition>) => {
     if (!selectedTransition || disabled) return;
-    const previous = Object.fromEntries(
-      Object.keys(patch).map((key) => [
-        key,
-        selectedTransition[key as keyof VideoEditorTimelineTransition],
-      ]),
-    );
-    void commit(
-      [
-        {
-          type: "updateTransition",
-          transitionId: selectedTransition.id,
-          patch,
-        },
-      ],
-      [
-        {
-          type: "updateTransition",
-          transitionId: selectedTransition.id,
-          patch: previous,
-        },
-      ],
-    );
+    void commitCommand(updateVisualSeam(selectedTransition, patch));
   };
 
   const updateClipEdge = (patch: Partial<VideoEditorTransition>) => {
     if (!selectedClip || !activeEdgeTransition || disabled) return;
-    const previous = activeEdgeTransition;
-    void commit(
-      [
-        {
-          type: "setTransition",
-          clipId: selectedClip.id,
-          edge: edgeFocus,
-          transition: { ...previous, ...patch },
-        },
-      ],
-      [
-        {
-          type: "setTransition",
-          clipId: selectedClip.id,
-          edge: edgeFocus,
-          transition: previous,
-        },
-      ],
-    );
+    void commitCommand(changeVisualClipEdge(selectedClip.id, edgeFocus,
+      { ...activeEdgeTransition, ...patch }, activeEdgeTransition));
   };
 
   const removeSeam = () => {
     if (!selectedTransition || disabled) return;
-    void commit(
-      [{ type: "removeTransition", transitionId: selectedTransition.id }],
-      [{ type: "addTransition", transition: selectedTransition }],
-    ).then(() => onSelectTransition(undefined));
+    void commitCommand(removeVisualSeam(selectedTransition)).then(() => onSelectTransition(undefined));
   };
   const removeClipEdge = () => {
     if (!selectedClip || !activeEdgeTransition || disabled) return;
-    void commit(
-      [{ type: "setTransition", clipId: selectedClip.id, edge: edgeFocus }],
-      [
-        {
-          type: "setTransition",
-          clipId: selectedClip.id,
-          edge: edgeFocus,
-          transition: activeEdgeTransition,
-        },
-      ],
-    );
+    void commitCommand(changeVisualClipEdge(selectedClip.id, edgeFocus, undefined, activeEdgeTransition));
   };
 
   const editingParams = selectedTransition
