@@ -6,42 +6,9 @@ import {
   type AudioTransitionKind,
 } from "./audioTransitionCurves";
 import type { VideoEditorClip } from "./types";
+import { loadAuditionAudio, seekAuditionAudio } from "./audioTransitionMedia";
 
 type Session = { stop: () => void };
-
-function loaded(audio: HTMLAudioElement): Promise<void> {
-  if (audio.readyState >= 1) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    audio.addEventListener("loadedmetadata", () => resolve(), { once: true });
-    audio.addEventListener(
-      "error",
-      () => reject(new Error("音频预听加载失败")),
-      {
-        once: true,
-      },
-    );
-    audio.load();
-  });
-}
-
-function seek(audio: HTMLAudioElement, time: number): Promise<void> {
-  if (Math.abs(audio.currentTime - time) < 0.01) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const timeout = window.setTimeout(
-      () => reject(new Error("音频定位超时")),
-      5000,
-    );
-    audio.addEventListener(
-      "seeked",
-      () => {
-        window.clearTimeout(timeout);
-        resolve();
-      },
-      { once: true },
-    );
-    audio.currentTime = time;
-  });
-}
 
 export function useAudioTransitionAudition() {
   const session = useRef<Session | undefined>(undefined);
@@ -90,23 +57,37 @@ export function useAudioTransitionAudition() {
     const timers: number[] = [];
     let interval: number | undefined;
     let stopped = false;
+    const controller = new AbortController();
     const current: Session = {
       stop: () => {
-        if (stopped) return;
-        stopped = true;
-        timers.forEach(window.clearTimeout);
-        if (interval !== undefined) window.clearInterval(interval);
+        // A pending play() can settle after stop; always silence this pair.
         left.pause();
         right.pause();
+        if (stopped) return;
+        stopped = true;
+        controller.abort();
+        timers.forEach(window.clearTimeout);
+        if (interval !== undefined) window.clearInterval(interval);
         left.removeAttribute("src");
         right.removeAttribute("src");
-        void context.close();
+        void context.close().catch(() => {});
       },
+    };
+    const isCurrent = () => !stopped && session.current === current;
+    const retire = () => {
+      current.stop();
+      if (session.current === current) {
+        session.current = undefined;
+        setPlaying(false);
+      }
     };
     session.current = current;
     try {
-      await Promise.all([loaded(left), loaded(right)]);
-      if (stopped) return;
+      await Promise.all([
+        loadAuditionAudio(left, controller.signal),
+        loadAuditionAudio(right, controller.signal),
+      ]);
+      if (!isCurrent()) return;
       const seamSeconds = durationUs / 1_000_000;
       const beforeSeconds = Math.min(
         from.durationUs / 1_000_000,
@@ -114,26 +95,28 @@ export function useAudioTransitionAudition() {
       );
       const sourceEndUs = from.sourceInUs + from.durationUs * left.playbackRate;
       await Promise.all([
-        seek(
+        seekAuditionAudio(
           left,
           (sourceEndUs - beforeSeconds * 1_000_000 * left.playbackRate) /
             1_000_000,
+          controller.signal,
         ),
-        seek(right, to.sourceInUs / 1_000_000),
+        seekAuditionAudio(right, to.sourceInUs / 1_000_000, controller.signal),
       ]);
-      if (stopped) return;
+      if (!isCurrent()) return;
       await context.resume();
+      if (!isCurrent()) return;
       await left.play();
-      if (stopped) return;
+      if (!isCurrent()) { current.stop(); return; }
       setPlaying(true);
       const delayMs = Math.max(0, (beforeSeconds - seamSeconds) * 1000);
       timers.push(
         window.setTimeout(() => {
-          if (stopped) return;
+          if (!isCurrent()) return;
           void right
             .play()
             .then(() => {
-              if (stopped) return;
+              if (!isCurrent()) { current.stop(); return; }
               const started = context.currentTime;
               const update = () => {
                 const progress = audioTransitionProgress(
@@ -162,12 +145,13 @@ export function useAudioTransitionAudition() {
               update();
               interval = window.setInterval(update, 20);
             })
-            .catch(stop);
+            .catch(retire);
         }, delayMs),
       );
-      timers.push(window.setTimeout(stop, beforeSeconds * 1000 + 1000));
+      timers.push(window.setTimeout(retire, beforeSeconds * 1000 + 1000));
     } catch (error) {
-      stop();
+      if (!isCurrent()) { current.stop(); return; }
+      retire();
       throw error;
     }
   };
