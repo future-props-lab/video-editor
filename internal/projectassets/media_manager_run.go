@@ -3,6 +3,7 @@ package projectassets
 import (
 	"context"
 	"errors"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/video-editor/internal/contracts"
 	"os"
 	"path/filepath"
@@ -10,7 +11,9 @@ import (
 )
 
 func (m *MediaManager) run(ctx context.Context, job *mediaJob, handle OwnedMedia, fresh func(context.Context) error) {
+	fault.Step(ctx, job.plan.ID, "素材任务已排队", "queued", "")
 	var problem error
+	defer func() { fault.Report(ctx, job.plan.ID, "素材交付", problem) }()
 	defer func() { job.cancel(); m.mu.Lock(); job.problem = problem; close(job.done); m.mu.Unlock() }()
 	select {
 	case m.slots <- struct{}{}:
@@ -25,6 +28,7 @@ func (m *MediaManager) run(ctx context.Context, job *mediaJob, handle OwnedMedia
 			problem = err
 			return
 		}
+		fault.Report(ctx, job.plan.ID, "领取素材任务", err)
 		status := "failed"
 		if errors.Is(err, context.Canceled) {
 			status = "cancelled"
@@ -62,6 +66,7 @@ func (m *MediaManager) run(ctx context.Context, job *mediaJob, handle OwnedMedia
 	for _, variant := range []string{"proxy", "thumbnail", "waveform"} {
 		file, err := os.CreateTemp(m.config.TemporaryRoot, "media-output-*")
 		if err != nil {
+			fault.Report(ctx, job.plan.ID, "素材处理", err)
 			problem = m.complete(job, handle, result, outputs, err, fresh)
 			return
 		}
@@ -70,6 +75,7 @@ func (m *MediaManager) run(ctx context.Context, job *mediaJob, handle OwnedMedia
 		// engine receives it. A replaced ancestor cannot redirect publication.
 		anchored, err := m.temporary.Open(filepath.Base(file.Name()), 0)
 		if err != nil {
+			fault.Report(ctx, job.plan.ID, "素材处理", err)
 			problem = m.complete(job, handle, result, outputs, err, fresh)
 			return
 		}
@@ -89,11 +95,16 @@ func (m *MediaManager) run(ctx context.Context, job *mediaJob, handle OwnedMedia
 	source, err := ReadVerifiedOriginal(ctx, m.config.Originals, plan.Owner, plan.Project, fact)
 	if err == nil {
 		if err = handle.Check(ctx, fresh); err == nil {
+			fault.Step(ctx, job.plan.ID, "素材原件已校验，开始处理", "processing", "")
 			result, err = m.config.Renderer.Process(ctx, plan.Descriptor, source, outputs)
 		}
 		source.Close()
 	}
+	fault.Report(ctx, job.plan.ID, "素材处理", err)
 	problem = m.complete(job, handle, result, outputs, err, fresh)
+	if problem == nil && err == nil {
+		fault.Step(ctx, job.plan.ID, "素材结果已保存", "saved", "")
+	}
 	retain = problem != nil
 }
 func (m *MediaManager) complete(job *mediaJob, handle OwnedMedia, result MediaResult, outputs map[string]*os.File, execution error, fresh func(context.Context) error) error {

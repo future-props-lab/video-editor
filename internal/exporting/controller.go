@@ -118,13 +118,19 @@ func (c *Controller) preserve(ctx context.Context, id string, owned OwnedExport,
 	}
 	return raw, c.Repository.ObserveExport(ctx, raw)
 }
-func (c *Controller) finish(id string, owned OwnedExport, observation Observation) {
-	ctx := context.Background()
+func (c *Controller) finish(parent context.Context, id string, owned OwnedExport, observation Observation) {
+	ctx := context.WithoutCancel(parent)
 	raw, err := c.preserve(ctx, id, owned, observation)
 	if err != nil {
+		fault.Report(ctx, id, "保存导出回执", err)
 		return
 	}
 	_, err = c.Repository.SettleObservedExport(ctx, raw, c.Publisher.Repository)
+	if err != nil {
+		fault.Report(ctx, id, "保存导出结果", err)
+	} else {
+		fault.Step(ctx, id, "导出回执已保存", "settled", "状态 "+observation.Phase)
+	}
 	if err == nil && observation.Phase == "completed" && !observation.Cache {
 		if cleaner, ok := c.Journal.(interface {
 			ConfirmCompleted(context.Context, string, Output) error
@@ -134,13 +140,16 @@ func (c *Controller) finish(id string, owned OwnedExport, observation Observatio
 	}
 }
 func (c *Controller) run(ctx context.Context, id, owner, project string, owned OwnedExport, fresh func(context.Context) error) {
-	evidenceCtx := context.Background()
+	evidenceCtx := context.WithoutCancel(ctx)
+	fault.Step(ctx, id, "已创建导出任务", "admitted", "")
 	if _, err := c.preserve(evidenceCtx, id, owned, Observation{Phase: "admitted"}); err != nil {
+		fault.Report(ctx, id, "保存导出进度", err)
 		return
 	}
 	output, err := c.Journal.OpenOutput(evidenceCtx, id)
 	if err != nil {
-		c.finish(id, owned, Observation{Phase: "failed", Problem: "私有导出原件准备失败"})
+		fault.Report(ctx, id, "准备导出原件", err)
+		c.finish(ctx, id, owned, Observation{Phase: "failed", Problem: "私有导出原件准备失败"})
 		return
 	}
 	defer output.Close()
@@ -148,11 +157,12 @@ func (c *Controller) run(ctx context.Context, id, owner, project string, owned O
 	case c.execution <- struct{}{}:
 		defer func() { <-c.execution }()
 	case <-ctx.Done():
-		c.finish(id, owned, Observation{Phase: "cancelled", Problem: "导出在执行前取消"})
+		c.finish(ctx, id, owned, Observation{Phase: "cancelled", Problem: "导出在执行前取消"})
 		return
 	}
 	request, err := owned.Issue(ctx, fresh)
 	if err != nil {
+		fault.Report(ctx, id, "领取导出任务", err)
 		phase := "unknown"
 		message := "导出领取结果未确认，请查询原任务"
 		var unknown *IssueOutcomeUnknown
@@ -160,42 +170,48 @@ func (c *Controller) run(ctx context.Context, id, owner, project string, owned O
 			phase = "cancelled"
 			message = "导出已取消，尚未启动引擎"
 		}
-		c.finish(id, owned, Observation{Phase: phase, Problem: message})
+		c.finish(ctx, id, owned, Observation{Phase: phase, Problem: message})
 		return
 	}
 	if _, err = c.preserve(evidenceCtx, id, owned, Observation{Phase: "issued"}); err != nil {
+		fault.Report(ctx, id, "保存导出进度", err)
 		return
 	}
 	if err = owned.Check(ctx, fresh); err != nil {
-		c.finishBeforePublish(id, owned, Output{}, err)
+		c.finishBeforePublish(ctx, id, owned, Output{}, err)
 		return
 	}
+	fault.Step(ctx, id, "开始渲染成片", "render", "")
 	observed, err := c.Engine.Render(ctx, owner, project, request, output)
 	if err != nil {
-		c.finishBeforePublish(id, owned, observed, err)
+		c.finishBeforePublish(ctx, id, owned, observed, err)
 		return
 	}
 	if observed.Partial || observed.Truncated || observed.ByteSize <= 0 || !json.Valid(observed.Probe) {
-		c.finishBeforePublish(id, owned, observed, fmt.Errorf("renderer did not confirm a complete movie"))
+		c.finishBeforePublish(ctx, id, owned, observed, fmt.Errorf("renderer did not confirm a complete movie"))
 		return
 	}
 	if _, err = c.preserve(evidenceCtx, id, owned, Observation{Phase: "rendered", Output: observed}); err != nil {
+		fault.Report(ctx, id, "保存导出进度", err)
 		return
 	}
 	if err = owned.Check(ctx, fresh); err != nil {
-		c.finishBeforePublish(id, owned, observed, err)
+		c.finishBeforePublish(ctx, id, owned, observed, err)
 		return
 	}
+	fault.Step(ctx, id, "成片已渲染并校验", "rendered", "")
 	if request.Preview {
-		c.finish(id, owned, Observation{Phase: "completed", Output: observed, Cache: true})
+		c.finish(ctx, id, owned, Observation{Phase: "completed", Output: observed, Cache: true})
 		return
 	}
 	if _, err = c.preserve(evidenceCtx, id, owned, Observation{Phase: "publishing", Output: observed}); err != nil {
+		fault.Report(ctx, id, "保存导出进度", err)
 		return
 	}
+	fault.Step(ctx, id, "开始发布导出文件", "publish", "")
 	if len(request.Segments) > 0 {
 		if c.Segments == nil {
-			c.finishBeforePublish(id, owned, observed, fmt.Errorf("segment publisher unavailable"))
+			c.finishBeforePublish(ctx, id, owned, observed, fmt.Errorf("segment publisher unavailable"))
 			return
 		}
 		published, err := c.Segments.PublishSegments(ctx, owner, project, id, request, observed, output, func(check context.Context) error { return owned.Check(check, fresh) })
@@ -207,21 +223,24 @@ func (c *Controller) run(ctx context.Context, id, owner, project string, owned O
 				}
 				handoff, err = c.Handoffs.Deliver(ctx, owner, project, id, request, published, func(check context.Context) error { return owned.Check(check, fresh) })
 				if errors.Is(err, ErrSegmentAborted) {
-					c.finish(id, owned, Observation{Phase: "cancelled", Output: observed, Problem: "视觉分段交接已取消，原件已保留"})
+					c.finish(ctx, id, owned, Observation{Phase: "cancelled", Output: observed, Problem: "视觉分段交接已取消，原件已保留"})
 					return
 				}
 				if err != nil || handoff == nil {
+					fault.Report(ctx, id, "交接视觉分段", err)
 					return
 				}
 			}
-			c.finish(id, owned, Observation{Phase: "completed", Output: observed, Segments: published, Handoff: handoff})
+			c.finish(ctx, id, owned, Observation{Phase: "completed", Output: observed, Segments: published, Handoff: handoff})
 			return
 		}
 		if err != nil {
 			var rollback *PublicationRollback
 			var unsubmitted *PublicationNotSubmitted
 			if errors.As(err, &rollback) || errors.As(err, &unsubmitted) {
-				c.finishBeforePublish(id, owned, observed, err)
+				c.finishBeforePublish(ctx, id, owned, observed, err)
+			} else {
+				fault.Report(ctx, id, "分段发布待核对", err)
 			}
 		}
 		return
@@ -240,28 +259,31 @@ func (c *Controller) run(ctx context.Context, id, owner, project string, owned O
 				return
 			}
 		}
-		c.finish(id, owned, Observation{Phase: "completed", Output: observed, Published: &published})
+		c.finish(ctx, id, owned, Observation{Phase: "completed", Output: observed, Published: &published})
 		return
 	}
 	if err != nil {
 		var rollback *PublicationRollback
 		var unsubmitted *PublicationNotSubmitted
 		if errors.As(err, &rollback) || errors.As(err, &unsubmitted) {
-			c.finishBeforePublish(id, owned, observed, err)
+			c.finishBeforePublish(ctx, id, owned, observed, err)
+		} else {
+			fault.Report(ctx, id, "成片发布待核对", err)
 		}
 		// An uncertain publication stays at publishing. Recovery may query Prior;
 		// neither this process nor a restart repeats Publish or Render.
 		return
 	}
 }
-func (c *Controller) finishBeforePublish(id string, owned OwnedExport, output Output, err error) {
+func (c *Controller) finishBeforePublish(ctx context.Context, id string, owned OwnedExport, output Output, err error) {
+	fault.Report(ctx, id, "成片导出", err)
 	phase, message := "failed", "本地导出未完成，已观察原件保留供核对"
 	if engineUnconfirmed(err) {
 		phase, message = "unknown", "本地观察或进程回收未确认；保留原任务与原件，不会自动重新渲染"
 	} else if errors.Is(err, context.Canceled) {
 		phase, message = "cancelled", "本地导出已取消，已观察原件保留供核对"
 	}
-	c.finish(id, owned, Observation{Phase: phase, Output: output, Problem: message})
+	c.finish(ctx, id, owned, Observation{Phase: phase, Output: output, Problem: message})
 }
 func (c *Controller) CancelExport(ctx context.Context, owner, project, id string, fresh func(context.Context) error) (Task, error) {
 	if fresh == nil {
